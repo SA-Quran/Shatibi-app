@@ -1517,6 +1517,27 @@ img{-webkit-user-drag:none}
 .svf-bar{background:var(--hero-2)}
 
 </style>
+<style id="patch-css">
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+.tap{transition:transform .14s cubic-bezier(.2,.8,.2,1),opacity .14s,background-color .2s,box-shadow .2s}
+.tap:active{transform:scale(.97)}
+.input{transition:border-color .2s,box-shadow .25s,background-color .2s}
+.list>.li{content-visibility:auto;contain-intrinsic-size:auto 64px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* حذف شريط الاتصال الأصفر والمؤشر الأخضر */
+.offline-bar,#offlineBar,.conn{display:none!important}
+/* زر الإغلاق في معاينة الورقة: كان أبيض فوق ورقة بيضاء فيختفي */
+.svf2-x{background:rgba(13,66,54,.96)!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 4px 18px rgba(0,0,0,.6)!important;z-index:30!important;width:48px!important;height:48px!important;font-size:22px!important;font-weight:700;line-height:1;display:grid;place-items:center}
+.svf2-bar{z-index:30}
+.svf2-tip{z-index:29}
+/* مسارات الخاتم */
+.kopts.one{grid-template-columns:1fr!important}
+.kopts.one .kopt{text-align:right}
+.attn-note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--lime-soft,#e9f3d9);color:var(--lime-ink,#2c4a12);font-weight:600;line-height:1.8;font-size:14px}
+.pgmini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+</style>
+<script>window.__APPKEY='examiner';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
 </head>
 <body>
@@ -1773,7 +1794,7 @@ if (S.fbReady) {
     const bar = S.$('#offlineBar');
     if (bar) {
       const show = !S.online && (everConnected || Date.now() - bootAt > 4000);
-      bar.classList.toggle('on', show);
+      /* الشريط محذوف */
     }
     connSubs.forEach((f) => f(S.online));
   });
@@ -1782,7 +1803,6 @@ if (S.fbReady) {
   window.addEventListener('online', retry);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.online) retry(); });
   document.addEventListener('click', (e) => { if (e.target.closest('#offlineBar')) { S.toast && S.toast('جارٍ إعادة المحاولة…'); retry(); } });
-  S.onConn((on) => { if (on && everConnected && S._wasOff) S.toast && S.toast('عاد الاتصال'); S._wasOff = !on; });
   // لم يتصل خلال 9 ثوانٍ والجهاز متصل بالشبكة: أعد التحميل مرة واحدة بوضع الاستطلاع الطويل
   setTimeout(() => {
     try {
@@ -1792,13 +1812,13 @@ if (S.fbReady) {
   }, 9000);
   setTimeout(() => S.$$('.conn').forEach(paintConn), 9100);
   // إظهار شريط الانقطاع إن لم يتصل أبداً
-  setTimeout(() => { const bar = S.$('#offlineBar'); if (bar && !S.online) bar.classList.add('on'); }, 4500);
+
 }
 function paintConn(el) {
   el.classList.toggle('on', S.online); el.classList.toggle('off', !S.online);
   el.innerHTML = `<span class="dot"></span>${S.online ? 'متصل' : (!everConnected && Date.now() - bootAt < 9000 ? 'جارٍ الاتصال…' : 'غير متصل')}`;
 }
-S.connPill = (glass) => { const s = document.createElement('span'); s.className = 'conn' + (glass ? ' glass' : ''); paintConn(s); return s.outerHTML; };
+S.connPill = () => '';
 S.refreshConn = () => S.$$('.conn').forEach(paintConn);
 
 // تنفيذ كتابة: عند الانقطاع لا ننتظر — Firebase يرسلها تلقائياً عند العودة
@@ -2075,7 +2095,7 @@ S.animateRings = (root = document) => requestAnimationFrame(() => setTimeout(() 
 S.L = {
   listen: (v) => (v === 'tasmee' ? 'التصحيح على الشيخ' : v === 'listen' ? 'الاستماع من قارئ متقن مجود' : '—'),
   listenShort: (v) => (v === 'tasmee' ? 'تسميع' : v === 'listen' ? 'استماع' : '—'),
-  yn: (v) => (v === 'yes' ? 'نعم' : v === 'no' ? 'لا' : '—'),
+  yn: (v) => (v === 'yes' ? 'نعم' : v === 'no' ? 'لا' : v === 'none' ? 'لا يوجد' : '—'),
   repeat: (v) => (v == null || v === '' ? '—' : Number(v) ? `${v} مرة` : 'لم يكرر'),
   six: (v) => (v === 'yes' ? 'نعم' : v === 'no' ? 'لا' : v === 'fri' ? 'محتسب' : '—'),
   rev: (v) => (!v ? '—' : v === 'none' ? 'لم يراجع' : v.t || '—'),
@@ -2424,7 +2444,7 @@ S.portal = ({ title, sub, tabs, onTab }) => {
 };
 S.portalHead = (title, sub) => `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${S.connPill()}</div>`;
 S.studentRowHTML = (id, s, right, i = 0, sub) => `<button class="li tap rise" style="--i:${Math.min(i, 12)}" data-sid="${id}"><span class="avatar">${S.esc(S.initials(s.name))}</span>
-  <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">خاتم</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
+  <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">خاتم' + (s.track === 'review' ? ' · مراجعة فقط' : s.track === 'redo' ? ' · إعادة البرنامج' : '') + '</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
 S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '');
 
 /* ---------- نص تعريف البرنامج ---------- */
@@ -2527,6 +2547,11 @@ S.memoPageCount = (me, logs) => {
 S.weekPages = (logs) => { try { return S.rangeStats(S.weekDates(S.weekKey(new Date())), logs || {}, false).total || 0; } catch (e) { return 0; } };
 S.tags = {};
 S.memoSub = (s, logs) => {
+  if (s && s.khatim && s.track === 'review') {
+    const js = new Set(); S.weekDates(S.weekKey(new Date())).forEach((d) => { const e = (logs || {})[S.dkey(d)]; if (e && (e.status === 'ok' || e.status === 'approved') && Array.isArray(e.rev)) e.rev.forEach((j) => js.add(Number(j))); });
+    const l = [...js].sort((a, b) => a - b);
+    return l.length ? `راجع هذا الأسبوع: الجزء ${l.join('، ')}` : 'لم يراجع هذا الأسبوع';
+  }
   const n = S.weekPages(logs), w = n ? `حفظ ${S.fmtN(n)} ${n === 1 ? 'وجهاً' : n === 2 ? 'وجهين' : n <= 10 ? 'أوجه' : 'وجهاً'} هذا الأسبوع` : 'لم يحفظ هذا الأسبوع';
   return s.position && s.position.page ? `الوقوف: الوجه ${s.position.page} · ${w}` : w;
 };
@@ -2544,7 +2569,7 @@ document.addEventListener('click', (e) => {
   S.$$('.pals [data-pal]').forEach((x) => x.classList.toggle('on', x === b));
 });
 
-S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, revDir, revJuz, khatim }) => {
+S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, revDir, revJuz, khatim, track }) => {
   const nk = S.nameKey(name);
   const sid = S.ref('students').push().key;
   const r = await S.ref('names/' + nk).transaction((cur) => (cur && cur !== sid ? undefined : sid));
@@ -2552,7 +2577,7 @@ S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, r
   const now = Date.now(), today = S.todayKey();
   const baseMemo = {}; (memo || []).forEach((p) => (baseMemo[p] = true));
   const data = {
-    name: name.trim(), nameKey: nk, createdAt: now, phone: phone || '', khatim: !!khatim,
+    name: name.trim(), nameKey: nk, createdAt: now, phone: phone || '', khatim: !!khatim, track: (khatim && track) || null,
     passHash: await S.passHash(sid, password), passEnc: await S.encPass(password),
     baseMemo, baseMemoJuz: memoJuz || [], revDir: revDir || 'up', revJuz: revJuz || 1
   };
@@ -2594,7 +2619,7 @@ S.validPassword = (p) => !S.passProblem(p);
 try {
   if (/^https?:$/.test(location.protocol)) {
     const f = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-    const key = ['admin', 'examiner', 'results', 'backroom'].includes(f) ? f : 'student';
+    const key = window.__APPKEY || (['admin', 'examiner', 'results', 'backroom', 'attend'].includes(f) ? f : 'student');
     const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest-' + key + '.webmanifest'; document.head.appendChild(l);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
@@ -2631,8 +2656,8 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-diag]'))
 S.tags = S.tags || {};
 S.sortCfg = null;   // مصفوفة مفاتيح مرتبة، أو null للافتراضي
 S.orders = {};      // ترتيبات مخصصة: {id:{n:اسم, ids:[sid,...]}}
-S.BUILTIN_SORTS = { abc: 'أبجدي', most: 'الأكثر حفظاً هذا الأسبوع', least: 'الأقل حفظاً هذا الأسبوع', khatim: 'الخاتمون', sent: 'أرسلوا اليوم', not: 'لم يرسلوا اليوم', exam: 'اختُبروا هذا الأسبوع', noexam: 'لم يُختبروا بعد' };
-S.SORT_DEFAULT = ['abc', 'most', 'least', 'khatim', 'sent', 'not', 'exam', 'noexam'];
+S.BUILTIN_SORTS = { abc: 'أبجدي', most: 'الأكثر حفظاً هذا الأسبوع', least: 'الأقل حفظاً هذا الأسبوع', khatim: 'الخاتمون', redo: 'الخاتمون: يعيدون البرنامج', review: 'الخاتمون: مراجعة فقط', sent: 'أرسلوا اليوم', not: 'لم يرسلوا اليوم', exam: 'اختُبروا هذا الأسبوع', noexam: 'لم يُختبروا بعد' };
+S.SORT_DEFAULT = ['abc', 'most', 'least', 'khatim', 'redo', 'review', 'sent', 'not', 'exam', 'noexam'];
 S.sortLabel = (k) => {
   if (S.BUILTIN_SORTS[k]) return S.BUILTIN_SORTS[k];
   const [t, id] = String(k).split(':');
@@ -2652,6 +2677,8 @@ S.sortStudents = (ids, mode, ctx) => {
   let out = ids.slice();
   const [t, tid] = String(mode).split(':');
   if (mode === 'khatim') out = out.filter((id) => ctx.students[id].khatim);
+  if (mode === 'redo') out = out.filter((id) => ctx.students[id].khatim && ctx.students[id].track === 'redo');
+  if (mode === 'review') out = out.filter((id) => ctx.students[id].khatim && ctx.students[id].track === 'review');
   if (t === 'tag') out = out.filter((id) => ctx.students[id].tag === tid);
   if (t === 'ntag') out = out.filter((id) => ctx.students[id].tag !== tid);
   if (mode === 'sent') out = out.filter((id) => has(ctx.sentSet, id));
@@ -2789,6 +2816,7 @@ const SHEET_CSS = `
 `;
 S.SHEET_CSS = SHEET_CSS;
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
+  if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
   const rvBar = rs.need ? `<div class="rvbar"><div class="rvt"><b>أجزاء المراجعة هذا الأسبوع</b><span>راجع ${rs.done.length} من ${rs.need}</span><span class="lg"><i class="dn"></i>تمت<i class="lf"></i>لم تُراجع<i class="na"></i>غير محفوظ</span></div><div class="rvg">${Array.from({ length: 30 }, (_, i) => { const j = i + 1; const c = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf'; return `<i class="rvq ${c}">${j}</i>`; }).join('')}</div></div>` : '';
   const cmt = blank || !CMT || !CMT.text ? null : CMT;
@@ -2803,7 +2831,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
   const yn = (v) => (v === 'yes' ? '<span class="y">نعم</span>' : v === 'no' ? '<span class="n">لا</span>' : '');
   const rows = dates.map((d, i) => {
     const e = E[i], ok = isCounted(e), hz = ok && e.hifz ? arr(e.hifz.pages) : null;
-    const pgs = hz ? hz.map((p) => `<div>${p}</div>`).join('') : '';
+    const pgs = hz ? (hz.length > 3 ? `<div style="font-size:12.5px;line-height:1.25">${S.pageRanges(hz)}</div>` : hz.map((p) => `<div>${p}</div>`).join('')) : '';
     const rep = hz ? yn(e.repeat && e.repeat !== 'none' ? 'yes' : 'no') : '';
     const rabt = ok ? (e.rabt === 'none' ? '' : yn(e.rabt)) : '';
     const rev = ok && Array.isArray(e.rev) ? e.rev.join('، ') : '';
@@ -2849,11 +2877,71 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
   </section>`;
 };
 
-S.sheetHTML = (o) => `<style>${SHEET_CSS}</style>${S.sheetPages(o)}`;
+
+/* ===== ورقة «مراجعة فقط» للخاتمين: الأجزاء المراجَعة يومياً + الربط العام ===== */
+S.pageRanges = (pages) => {
+  const a = [...new Set((pages || []).map(Number))].sort((x, y) => x - y), out = [];
+  for (const p of a) { const l = out[out.length - 1]; if (l && p === l[1] + 1) l[1] = p; else out.push([p, p]); }
+  return out.map(([x, y]) => (x === y ? String(x) : x + '–' + y)).join('، ');
+};
+S.SHEET_EXTRA = `
+  .sdoc table.main.r2 td{height:47px;font-size:15px}
+  .sdoc table.main.r2 th{font-size:14px;padding:7px 4px}
+  .sdoc .r2juz{font-weight:800;color:#1f6b58;font-size:16px;line-height:1.35}
+  .sdoc .r2link{font-size:14.5px;color:#1c2723;line-height:1.4}
+  .sdoc .r2link b{color:#0d4236}
+  .sdoc .r2no{color:#8a9894;font-size:13.5px}
+  .sdoc .r2sum{margin-top:10px;background:#fff;border:1.5px solid #b8923e;border-radius:8px;padding:7px 12px}
+  .sdoc .r2sum .t{display:flex;justify-content:space-between;font-size:14px;color:#0d4236;font-weight:800}
+`;
+S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer }) {
+  const dates = S.weekDates(wk), ok = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
+  const issued = !issuer ? '' : (issuer === 'student' ? ' · تم الإصدار من الطالب' : ' · تم الإصدار من المشرف');
+  const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
+  const num = Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
+  const done = new Set(); let sent = 0;
+  const rows = dates.map((d) => {
+    const e = (LOGS || {})[S.dkey(d)] || null, good = ok(e);
+    const rev = good && Array.isArray(e.rev) ? e.rev.map(Number) : [];
+    if (good) sent++; rev.forEach((j) => done.add(j));
+    const lr = good && e.linkRange && e.linkRange.from ? e.linkRange : null;
+    const link = !good ? '' : lr ? `<div class="r2link">نعم · من صفحة <b>${lr.from}</b> إلى صفحة <b>${lr.to}</b></div>` : '<span class="r2no">لا يوجد ربط عام</span>';
+    return `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
+      <td>${rev.length ? `<div class="r2juz">${rev.join('، ')}</div>` : ''}</td><td>${rev.length ? rev.length : ''}</td><td>${link}</td></tr>`;
+  }).join('');
+  const sq = Array.from({ length: 30 }, (_, i) => `<i class="rvq ${done.has(i + 1) ? 'dn' : 'lf'}">${i + 1}</i>`).join('');
+  return `<section class="sdoc">
+    <header class="band"><div class="brow"><img class="logo" src="${S.CONFIG.LOGO}" alt="">
+      <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">ورقة المراجعة · للخاتمين</div></div></div>
+      <div class="meta">
+        <div><span>الاسم</span><b>${S.esc(rawName || '')}</b></div>
+        <div><span>الأسبوع</span><b>${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
+        <div><span>رقم الورقة</span><b>${num}</b></div>
+        <div><span>أيام الإرسال</span><b>${sent} من 7</b></div>
+        <div><span>أجزاء المراجعة</span><b>${done.size}</b></div>
+      </div></header>
+    <table class="main r2"><colgroup><col style="width:15%"><col style="width:36%"><col style="width:10%"><col style="width:39%"></colgroup><thead><tr>
+      <th>اليوم والتاريخ</th><th>الأجزاء التي راجعتها اليوم</th><th>عدد الأجزاء</th><th>الربط العام (من صفحة إلى صفحة)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="r2sum"><div class="t"><span>الأجزاء المراجَعة هذا الأسبوع</span><span>${done.size} من 30</span></div><div class="rvg">${sq}</div></div>
+    <footer class="foot"><div class="verse"><p>وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</p><small class="cap">سورة القمر · الآية ١٧${issued}</small></div></footer>
+  </section>`;
+};
+S.htmlSheetCanvas = async (o) => {
+  await S.loadScript(S.LIBS.h2c);
+  const stage = document.createElement('div'); stage.className = 'export-stage';
+  stage.innerHTML = S.sheetHTML(o); document.body.appendChild(stage);
+  try {
+    if (document.fonts) { try { await document.fonts.load('700 20px AppArabic'); await document.fonts.ready; } catch (e) {} }
+    await Promise.all(S.$$('img', stage).map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+    return await html2canvas(stage.querySelector('.sdoc'), { scale: 2, backgroundColor: '#fdfcf8', useCORS: true, logging: false, width: 1123, height: 794, windowWidth: 1300 });
+  } finally { stage.remove(); }
+};
+S.sheetHTML = (o) => `<style>${SHEET_CSS}${S.SHEET_EXTRA}</style>${S.sheetPages(o)}`;
 
 /* رسم الورقة مباشرة على Canvas: كل نص يُوضع في وسط مربعه تماماً، بلا اعتماد على تحويل HTML */
 S.sheetCanvas = async (o) => {
   const { wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, issuer, blank = false } = o;
+  if (!blank && ME && ME.khatim && ME.track === 'review') return S.htmlSheetCanvas(o);
   if (document.fonts) { try { await document.fonts.load('700 20px AppArabic'); await document.fonts.load('400 20px AppArabic'); await document.fonts.ready; } catch (e) {} }
   const logo = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = S.CONFIG.LOGO; });
   const W = 1123, H = 794, SC = 2;
@@ -2934,7 +3022,7 @@ S.sheetCanvas = async (o) => {
     const cx = (i) => (xs[i][0] + xs[i][1]) / 2;
     txt(S.DAYS[S.dayIdx(d)], xs[0][0] - 10, cy - 8, F(800, 15), GREEN, 'right');
     txt(S.hijri(d, false), xs[0][0] - 10, cy + 10, F(400, 11.5), MUTE, 'right');
-    if (hz && hz.length) { const s = hz.length > 4 ? `${hz[0]} – ${hz[hz.length - 1]}` : hz.join('، '); const z = fit(s, cols[1] - 10, 800, 15, 9); txt(s, cx(1), cy, F(800, z), '#1f6b58'); }
+    if (hz && hz.length) { const s = hz.length > 4 ? S.pageRanges(hz) : hz.join('، '); const z = fit(s, cols[1] - 10, 800, 15, 9); txt(s, cx(1), cy, F(800, z), '#1f6b58'); }
     if (hz) { yn(e.correct, cx(2), cy); yn(e.itqan, cx(3), cy); yn(e.tilawa, cx(4), cy); yn(e.repeat && e.repeat !== 'none' ? 'yes' : 'no', cx(5), cy); }
     if (ok) { yn(e.listen === 'tasmee' ? 'yes' : 'no', cx(6), cy); if (e.rabt !== 'none') yn(e.rabt, cx(7), cy); yn(e.link, cx(8), cy); }
     if (ok && Array.isArray(e.rev) && e.rev.length) { const s = e.rev.join('، '); const z = fit(s, cols[9] - 10, 600, 14, 9); txt(s, cx(9), cy, F(600, z), INK); }
@@ -3014,7 +3102,7 @@ S.exportSheet = async (o, kind, btn) => {
 const S = window.S;
 const $ = S.$, esc = S.esc, ic = S.ic;
 
-S.ROLE_PIN = { admin: 'adminPin', results: 'resultsPin', examiner: 'examinerPin' };
+S.ROLE_PIN = { admin: 'adminPin', results: 'resultsPin', examiner: 'examinerPin', attend: 'attendPin' };
 S.isCounted = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
 S.isPending = (e) => !!e && e.status === 'pending';
 
@@ -3027,7 +3115,7 @@ S.staffWatch = (role, name) => {
   const sk = 'gate.' + role;
   S.ref('staffs/' + role + '/' + S.nameKey(name)).on('value', (s) => {
     const v = s.val(), mine = S.ls.get(sk, null);
-    if (mine && (!v || v.passHash !== mine)) { S.ls.del(sk); location.reload(); }
+    if (mine && (!v || v.passHash !== mine || v.approved === false)) { S.ls.del(sk); location.reload(); }
   });
 };
 
@@ -3106,7 +3194,7 @@ S.staffGate = ({ role, title, sub, icon }) => new Promise((resolve) => {
       if (!pass) { err.textContent = 'اكتب كلمة المرور'; return; }
       go.classList.add('loading'); go.disabled = true;
       const h = await S.staffHash(role, name, pass);
-      if (h === acct.passHash) return finish(name, h);
+      if (h === acct.passHash) return acct.approved === false ? askWait(name, h) : finish(name, h);
       err.textContent = 'كلمة المرور غير صحيحة';
       S.haptic(60); go.classList.remove('loading'); go.disabled = false; inp.value = '';
     };
@@ -3119,12 +3207,12 @@ S.staffGate = ({ role, title, sub, icon }) => new Promise((resolve) => {
   // أول دخول لهذا الدور (لا يوجد أي حساب بعد): يُنشأ الحساب الأول بكلمة المرور
   const askFirst = (name) => {
     card.innerHTML = `<div class="center"><div class="row" style="justify-content:center">${badge}</div>
-      <p class="small muted" style="margin:12px 0 0">لا يوجد حساب بهذا الاسم. أنشئ كلمة مرورك وادخل مباشرة.</p></div>
+      <p class="small muted" style="margin:12px 0 0">لا يوجد حساب بهذا الاسم. أنشئ كلمة مرورك لإرسال طلب انضمام يوافق عليه المشرف (أول حساب للمشرف يُفعَّل مباشرة).</p></div>
       ${pendingG ? `<div style="margin-top:14px">${gnote()}</div>` : ''}
       ${field('gPass', 'كلمة المرور', 'password', '') + `<p class="tiny faint" style="margin:6px 2px 0">${S.PASS_HINT}</p>`}
       ${field('gPass2', 'أعد كتابة كلمة المرور', 'password', '')}
       <div class="form-err" id="gErr"></div>
-      <button class="btn primary block tap" id="gGo" style="margin-top:16px">إنشاء الحساب والدخول</button>`;
+      <button class="btn primary block tap" id="gGo" style="margin-top:16px">إرسال طلب الانضمام</button>`;
     wireCancel();
     const p1 = S.$('#gPass', card), p2 = S.$('#gPass2', card), err = S.$('#gErr', card), go = S.$('#gGo', card);
     go.onclick = async () => {
@@ -3133,14 +3221,31 @@ S.staffGate = ({ role, title, sub, icon }) => new Promise((resolve) => {
       go.classList.add('loading'); go.disabled = true;
       try {
         const h = await S.staffHash(role, name, p1.value);
-        const r = await S.ref('staffs/' + role + '/' + S.nameKey(name)).transaction((cur) => (cur ? undefined : { name, passHash: h, createdAt: Date.now() }));
+        let firstAdmin = false;
+        if (role === 'admin') { try { const ex = await S.get('staffs/admin', 12000); firstAdmin = !ex || !Object.keys(ex).length; } catch (e) {} }
+        const enc = await S.encPass(p1.value);
+        const r = await S.ref('staffs/' + role + '/' + S.nameKey(name)).transaction((cur) => (cur ? undefined : { name, passHash: h, passEnc: enc, approved: firstAdmin, createdAt: Date.now() }));
         if (!r.committed) { err.textContent = 'تعذّر إنشاء الحساب، أعد المحاولة'; go.classList.remove('loading'); go.disabled = false; return; }
+        if (!firstAdmin) return askWait(name, h);
         finish(name, h);
       } catch (e) { err.textContent = S.errMsg(e); go.classList.remove('loading'); go.disabled = false; }
     };
     p1.focus();
   };
 
+  // بانتظار موافقة المشرف: يُفتح التطبيق تلقائياً عند القبول
+  const askWait = (name, h) => {
+    card.innerHTML = `<div class="center"><div class="row" style="justify-content:center">${badge}</div>
+      <div class="attn-note" style="text-align:center">أُرسل طلب انضمامك باسم <b>${S.esc(name)}</b>.<br>بانتظار موافقة المشرف، وسيُفتح التطبيق تلقائياً فور القبول.</div></div>
+      <button class="btn ghost block tap" id="gBack" style="margin-top:14px">تغيير الاسم</button>`;
+    const r = S.ref('staffs/' + role + '/' + S.nameKey(name));
+    const fn = r.on('value', (sn) => {
+      const v = sn.val();
+      if (!v) { r.off('value', fn); S.toast('لم يُقبل الطلب', 'bad', 4000); askName(name); }
+      else if (v.approved !== false && v.passHash === h) { r.off('value', fn); finish(name, h); }
+    });
+    S.$('#gBack', card).onclick = () => { r.off('value', fn); askName(name); };
+  };
   askName(S.ls.get(nk, ''));
 });
 
@@ -3224,41 +3329,132 @@ S.staffDelete = async (sid, s) => {
 };
 
 /* ---------- إدارة حسابات الطاقم (من لوحة المشرف) ---------- */
+/* ---------- تغيير كلمة مرور حسابي (لكل تطبيقات الطاقم) ---------- */
+S.changeMyPassword = (role) => {
+  const name = S.ls.get('staffName.' + role, ''), nk = S.nameKey(name);
+  const sh = S.sheet({ title: 'تغيير كلمة المرور', html: `
+    <p class="muted small center" style="margin:0 0 10px">${S.esc(name)}</p>
+    <div class="field"><label>كلمة المرور الحالية</label><input class="input" type="password" id="mpOld" autocomplete="current-password"></div>
+    <div class="field"><label>كلمة المرور الجديدة</label><input class="input" type="password" id="mpNew" autocomplete="new-password"></div>
+    <div class="field"><label>تأكيد الجديدة</label><input class="input" type="password" id="mpNew2" autocomplete="new-password"></div>
+    <p class="tiny faint" style="margin:4px 2px 0">${S.PASS_HINT}</p>
+    <div class="form-err" id="mpErr"></div>
+    <button class="btn primary block tap" id="mpGo" style="margin-top:12px">حفظ</button>` });
+  const q = (i) => S.$(i, sh.el);
+  q('#mpGo').onclick = async (e) => {
+    const err = q('#mpErr'), o = q('#mpOld').value, n = q('#mpNew').value, n2 = q('#mpNew2').value;
+    err.textContent = '';
+    const cur = S.ls.get('gate.' + role, null);
+    if ((await S.staffHash(role, name, o)) !== cur) return (err.textContent = 'كلمة المرور الحالية غير صحيحة');
+    if (S.passProblem(n)) return (err.textContent = S.passProblem(n));
+    if (n !== n2) return (err.textContent = 'الجديدتان غير متطابقتين');
+    e.currentTarget.classList.add('loading');
+    const h = await S.staffHash(role, name, n);
+    S.ls.set('gate.' + role, h); // قبل الكتابة حتى لا تُنهى الجلسة
+    try {
+      await S.ref('staffs/' + role + '/' + nk).update({ passHash: h, passEnc: await S.encPass(n) });
+      sh.close(); S.toast('تم تغيير كلمة المرور');
+    } catch (ex) { S.ls.set('gate.' + role, cur); q('#mpGo').classList.remove('loading'); err.textContent = S.errMsg(ex); }
+  };
+};
+
+/* ---------- الحضور والغياب: تسميات مشتركة وعرض للمشرفين ---------- */
+S.ATT_PERIODS = [['asr', 'العصر'], ['maghrib', 'المغرب']];
+S.ATT_LABEL = { p: 'حاضر', a: 'غائب', x: 'غائب بعذر', e: 'مستأذن', s: 'مريض', l: 'متأخر', o: 'آخر' };
+S.attTime = (t) => { const [h, m] = String(t).split(':').map(Number); return ((h % 12) || 12) + ':' + S.pad(m) + (h >= 12 ? ' م' : ' ص'); };
+S.attFull = (r, hideExcuse) => {
+  if (!r) return 'لم يُسجَّل';
+  let t = S.ATT_LABEL[r.s] || '—';
+  if (r.t) t += ' · ' + (r.s === 'l' ? 'وصل ' : r.s === 'e' ? 'استأذن ' : '') + S.attTime(r.t);
+  else if (r.s === 'e') t += ' · استأذن مسبقاً';
+  if (r.note && !(hideExcuse && r.s === 'x')) t += ' · ' + r.note;
+  return t;
+};
+S.attText = (r) => S.attFull(r, true);
+S.attendanceSheet = ({ students }) => {
+  let dk = S.todayKey(), per = 'asr', data = {}, off = null, curRec = {};
+  const sh = S.sheet({ title: 'الحضور والغياب', full: true, html: '<div id="atB"></div>', onClose: () => off && off() });
+  const ids = Object.keys(students).sort((a, b) => String(students[a].name).localeCompare(students[b].name, 'ar'));
+  const nm = (id) => S.esc(students[id].name);
+  const draw = () => {
+    const rec = (data && data[per]) || {}; curRec = rec;
+    const cnt = (p) => ids.filter((id) => rec[id] && rec[id].s === p).length;
+    const pres = cnt('p'), late = cnt('l'), mark = ids.filter((id) => rec[id]).length, abs = mark - pres - late, miss = ids.length - mark;
+    const grp = (title, list, cls) => list.length ? `<div class="sec"><h3>${title} (${list.length})</h3></div><div class="list">${list.map((id) => `<div class="li tap" data-id="${id}"><span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${nm(id)}</span><span class="s">${S.esc(S.attText(rec[id]))}</span></span><span class="badge ${cls}">${S.ATT_LABEL[rec[id].s]}</span></div>`).join('')}</div>` : '';
+    const absIds = ids.filter((id) => rec[id] && !['p', 'l'].includes(rec[id].s)), lateIds = ids.filter((id) => rec[id] && rec[id].s === 'l');
+    const chips = (title, list) => list.length ? `<div class="sec"><h3>${title} (${list.length})</h3></div><div class="chips">${list.map((id) => `<span class="chip">${nm(id)}</span>`).join('')}</div>` : '';
+    S.$('#atB', sh.el).innerHTML = `
+      <div class="rs-weeknav"><button class="icon-btn tap" data-d="-1">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</div><div class="tiny faint">${dk === S.todayKey() ? 'اليوم' : dk}</div></div><button class="icon-btn tap" data-d="1" ${dk >= S.todayKey() ? 'disabled' : ''}>${ic.chevL}</button></div>
+      <div class="seg" style="margin:12px 0">${S.ATT_PERIODS.map(([k, l]) => `<button data-p="${k}" class="${per === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><b>${pres}</b><span>حاضر</span></div><div class="kpi"><b>${late}</b><span>متأخر</span></div><div class="kpi"><b>${abs}</b><span>غائب</span></div><div class="kpi"><b>${miss}</b><span>لم يُسجَّل</span></div></div>
+      ${mark ? '' : '<div class="card"><div class="empty"><h4>لم يُسجَّل حضور هذه الفترة بعد</h4></div></div>'}
+      ${grp('الغائبون', absIds, 'bad')}${grp('المتأخرون', lateIds, 'warn')}
+      ${chips('الحاضرون', ids.filter((id) => rec[id] && rec[id].s === 'p'))}${mark ? chips('لم يُسجَّل', ids.filter((id) => !rec[id])) : ''}`;
+  };
+  const sub = () => {
+    off && off(); const r = S.ref('attendance/' + dk), fn = r.on('value', (s) => { data = s.val() || {}; draw(); }, (e) => S.toast(S.errMsg(e), 'bad', 5000));
+    off = () => r.off('value', fn);
+  };
+  sh.el.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-d]'), p = e.target.closest('[data-p]'), li = e.target.closest('[data-id]');
+    if (li && curRec[li.dataset.id] && students[li.dataset.id]) { const id = li.dataset.id; S.sheet({ title: S.esc(students[id].name), html: `<p class="small muted" style="margin:0 0 8px">${S.ATT_PERIODS.find((x) => x[0] === per)[1]} · ${S.hijri(S.fromKey(dk))}</p><div class="card flat" style="padding:14px;line-height:1.9">${S.esc(S.attFull(curRec[id]))}</div>` }); return; }
+    if (d && !d.disabled) { dk = S.dkey(S.addDays(S.fromKey(dk), Number(d.dataset.d))); sub(); }
+    if (p) { per = p.dataset.p; draw(); }
+  });
+  sub();
+};
+
+/* ---------- حسابات الطاقم: طلبات الانضمام + عرض كلمة المرور ---------- */
 S.staffAccountSheet = () => {
-  const ROLES = [['admin', 'المشرف'], ['examiner', 'المختبر'], ['results', 'مشرف النتائج']];
+  const ROLES = [['admin', 'المشرف'], ['examiner', 'المختبر'], ['results', 'مشرف النتائج'], ['attend', 'مشرف الحضور والغياب']];
   const sh = S.sheet({ title: 'حسابات الطاقم', full: true, html: `
+    <div id="stReq"></div>
     <div id="stList"><div class="skel" style="height:90px"></div></div>
-    <h4 style="margin:18px 0 10px">إضافة حساب</h4>
+    <h4 style="margin:18px 0 10px">إضافة حساب (يُفعَّل مباشرة)</h4>
     <input class="input" id="stName" placeholder="الاسم الثلاثي">
     <select class="input" id="stRole" style="margin-top:10px">${ROLES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
     <input class="input" id="stPass" type="password" placeholder="كلمة المرور (حرف كبير وصغير ورقم، 8+)" style="margin-top:10px">
     <div class="form-err" id="stErr"></div>
     <button class="btn primary block tap" id="stAdd" style="margin-top:12px">إضافة الحساب</button>` });
-  const list = S.$('#stList', sh.el);
+  const list = S.$('#stList', sh.el), reqBox = S.$('#stReq', sh.el);
   const draw = (all) => {
     const rows = [];
     ROLES.forEach(([role, label]) => Object.keys((all || {})[role] || {}).forEach((nk) => rows.push({ role, label, nk, a: all[role][nk] })));
-    list.innerHTML = rows.length ? `<div class="list">${rows.map((r) => `<div class="li"><div class="grow"><div class="t" style="font-size:14.5px">${S.esc(r.a.name)}</div><div class="s">${r.label}</div></div>
-      <button class="btn ghost sm tap" data-reset="${r.role}|${r.nk}">كلمة مرور</button><button class="btn danger sm tap" data-del="${r.role}|${r.nk}" style="margin-right:6px">حذف</button></div>`).join('')}</div>`
-      : `<p class="small muted">لا توجد حسابات طاقم بعد.</p>`;
+    const pend = rows.filter((r) => r.a.approved === false), act = rows.filter((r) => r.a.approved !== false);
+    reqBox.innerHTML = pend.length ? `<div class="sec"><h3>طلبات بانتظار الموافقة (${pend.length})</h3></div><div class="list">${pend.map((r) => `<div class="li"><div class="grow"><div class="t" style="font-size:14.5px">${S.esc(r.a.name)}</div><div class="s">يطلب الدخول كـ ${r.label}</div></div>
+      <button class="btn lime sm tap" data-ok="${r.role}|${r.nk}">قبول</button><button class="btn danger sm tap" data-no="${r.role}|${r.nk}" style="margin-right:6px">رفض</button></div>`).join('')}</div>` : '';
+    list.innerHTML = act.length ? `<div class="sec"><h3>الحسابات المفعّلة</h3></div><div class="list">${act.map((r) => `<div class="li" style="flex-wrap:wrap"><div class="grow"><div class="t" style="font-size:14.5px">${S.esc(r.a.name)}</div><div class="s">${r.label}</div></div>
+      <button class="btn ghost sm tap" data-show="${r.role}|${r.nk}">عرض</button><button class="btn ghost sm tap" data-reset="${r.role}|${r.nk}" style="margin-right:6px">تغيير</button><button class="btn danger sm tap" data-del="${r.role}|${r.nk}" style="margin-right:6px">حذف</button></div>`).join('')}</div>`
+      : `<p class="small muted">لا توجد حسابات مفعّلة بعد.</p>`;
   };
-  const r = S.ref('staffs'); r.on('value', (s) => draw(s.val())); 
+  const r0 = S.ref('staffs'); const fn0 = r0.on('value', (s) => draw(s.val()));
+  const origClose = sh.close; sh.close = () => { r0.off('value', fn0); origClose(); };
   sh.body.onclick = async (e) => {
-    const rs = e.target.closest('[data-reset]'), dl = e.target.closest('[data-del]');
-    if (rs) {
-      const [role, nk] = rs.dataset.reset.split('|');
-      const pass = prompt('كلمة المرور الجديدة (8 أحرف على الأقل)');
-      if (!pass) return; if (S.passProblem(pass)) return S.toast(S.passProblem(pass), 'bad', 4500);
-      const snap = await S.ref('staffs/' + role + '/' + nk).once('value');
-      const name = snap.val().name;
-      await S.commit(S.ref('staffs/' + role + '/' + nk).update({ passHash: await S.staffHash(role, name, pass) }));
-      S.toast('تم تغيير كلمة المرور');
-    }
-    if (dl) {
-      const [role, nk] = dl.dataset.del.split('|');
-      const ok = await S.confirm({ title: 'حذف الحساب', msg: 'سيُسحب الدخول من هذا الحساب فوراً.', ok: 'حذف' });
-      if (ok) await S.commit(S.ref('staffs/' + role + '/' + nk).remove());
-    }
+    const rs = e.target.closest('[data-reset]'), dl = e.target.closest('[data-del]'), ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), sw = e.target.closest('[data-show]');
+    try {
+      if (ok) { const [role, nk] = ok.dataset.ok.split('|'); await S.commit(S.ref('staffs/' + role + '/' + nk + '/approved').set(true)); S.toast('تم قبول الدخول'); }
+      if (no) { const [role, nk] = no.dataset.no.split('|'); if (await S.confirm({ title: 'رفض الطلب', msg: 'سيُحذف الطلب ولن يدخل صاحبه.', ok: 'رفض' })) { await S.commit(S.ref('staffs/' + role + '/' + nk).remove()); S.toast('تم رفض الطلب'); } }
+      if (sw) {
+        const [role, nk] = sw.dataset.show.split('|');
+        const a = (await S.ref('staffs/' + role + '/' + nk).once('value')).val() || {};
+        if (!a.passEnc) return S.toast('كلمة مرور هذا الحساب قديمة ولا تُعرض، اضغط «تغيير» لتعيين كلمة جديدة', 'warn', 4500);
+        let p; try { p = await S.decPass(a.passEnc); } catch (er) { return S.toast('تعذّر فك التشفير على هذا الجهاز', 'bad'); }
+        const s2 = S.sheet({ title: 'كلمة المرور', html: `<p class="muted small center" style="margin:0 0 8px">${S.esc(a.name)}</p><button class="pw-box tap" id="pwC" type="button" dir="ltr" style="width:100%;font-size:20px;padding:14px;border-radius:14px;border:1px dashed var(--line-2,#bbb);background:var(--surface-2,#f4f4f4);font-weight:700">${S.esc(p)}</button><p class="tiny faint center" style="margin:6px 0 0">اضغط على الكلمة لنسخها</p>` });
+        S.$('#pwC', s2.el).onclick = async () => { try { await navigator.clipboard.writeText(p); S.toast('تم النسخ'); } catch (er) { S.toast('تعذّر النسخ', 'warn'); } };
+      }
+      if (rs) {
+        const [role, nk] = rs.dataset.reset.split('|');
+        const pass = prompt('كلمة المرور الجديدة (8 أحرف على الأقل)');
+        if (!pass) return; if (S.passProblem(pass)) return S.toast(S.passProblem(pass), 'bad', 4500);
+        const name = (await S.ref('staffs/' + role + '/' + nk).once('value')).val().name;
+        await S.commit(S.ref('staffs/' + role + '/' + nk).update({ passHash: await S.staffHash(role, name, pass), passEnc: await S.encPass(pass) }));
+        S.toast('تم تغيير كلمة المرور');
+      }
+      if (dl) {
+        const [role, nk] = dl.dataset.del.split('|');
+        if (await S.confirm({ title: 'حذف الحساب', msg: 'سيُسحب الدخول من هذا الحساب فوراً.', ok: 'حذف' })) await S.commit(S.ref('staffs/' + role + '/' + nk).remove());
+      }
+    } catch (er) { S.toast(S.errMsg(er), 'bad', 4500); }
   };
   const addBtn = S.$('#stAdd', sh.el), err = S.$('#stErr', sh.el);
   addBtn.onclick = async () => {
@@ -3266,8 +3462,8 @@ S.staffAccountSheet = () => {
     if (!S.validFullName(name)) { err.textContent = 'اكتب الاسم الثلاثي على الأقل'; return; }
     if (S.passProblem(pass)) { err.textContent = S.passProblem(pass); return; }
     try {
-      const h = await S.staffHash(role, name, pass);
-      const res = await S.ref('staffs/' + role + '/' + S.nameKey(name)).transaction((cur) => (cur ? undefined : { name, passHash: h, createdAt: Date.now() }));
+      const h = await S.staffHash(role, name, pass), enc = await S.encPass(pass);
+      const res = await S.ref('staffs/' + role + '/' + S.nameKey(name)).transaction((cur) => (cur ? undefined : { name, passHash: h, passEnc: enc, approved: true, createdAt: Date.now() }));
       if (!res.committed) { err.textContent = 'هذا الاسم مسجل بالفعل لهذا الدور'; return; }
       S.toast('تمت إضافة الحساب'); S.$('#stName', sh.el).value = ''; S.$('#stPass', sh.el).value = ''; err.textContent = '';
     } catch (e) { err.textContent = S.errMsg(e); }
@@ -3309,7 +3505,7 @@ S.pickStudents = ({ title, students, selected = [], ordered = false, ok = 'تم'
 S.composeSheet = ({ students, by, role, fixed, ref, title = 'إرسال رسالة', ctx = {} }) => {
   const st = { aud: 'all', manual: [], imp: false };
   const sets = { sent: ctx.sentSet || new Set(), exam: ctx.examSet || new Set() };
-  const audiences = [['all', 'جميع الطلاب'], ['not', 'لم يرسلوا اليوم'], ['sent', 'أرسلوا اليوم'], ['khatim', 'الخاتمون'], ['noexam', 'لم يُختبروا'], ['exam', 'اختُبروا']]
+  const audiences = [['all', 'جميع الطلاب'], ['not', 'لم يرسلوا اليوم'], ['sent', 'أرسلوا اليوم'], ['khatim', 'الخاتمون'], ['review', 'الخاتمون (مراجعة فقط)'], ['redo', 'الخاتمون (يعيدون البرنامج)'], ['noexam', 'لم يُختبروا'], ['exam', 'اختُبروا']]
     .concat(Object.entries(S.tags || {}).map(([id, n]) => ['tag:' + id, 'مجموعة: ' + n]), [['manual', 'تحديد طلاب بعينهم']]);
   const all = Object.keys(students);
   const recips = () => {
@@ -3319,6 +3515,8 @@ S.composeSheet = ({ students, by, role, fixed, ref, title = 'إرسال رسال
     if (a === 'not') return all.filter((id) => !sets.sent.has(id));
     if (a === 'sent') return all.filter((id) => sets.sent.has(id));
     if (a === 'khatim') return all.filter((id) => students[id].khatim);
+    if (a === 'review') return all.filter((id) => students[id].khatim && students[id].track === 'review');
+    if (a === 'redo') return all.filter((id) => students[id].khatim && students[id].track === 'redo');
     if (a === 'noexam') return all.filter((id) => !sets.exam.has(id));
     if (a === 'exam') return all.filter((id) => sets.exam.has(id));
     if (a === 'manual') return st.manual;
@@ -3485,7 +3683,7 @@ const sorted = () => Object.keys(st.students).sort((a, b) => String(st.students[
 const weekTotal = (id) => S.rangeStats(S.weekDates(st.wk), st.logs[id] || {}, false);
 function xrow(id, i) {
   const s = st.students[id], ex = st.exams[id], sm = weekTotal(id);
-  const sub = sm.total ? `حفظ ${S.fmtN(sm.total)} ${sm.total === 1 ? 'وجهاً' : sm.total === 2 ? 'وجهين' : sm.total <= 10 ? 'أوجه' : 'وجهاً'} هذا الأسبوع` : 'لم يحفظ هذا الأسبوع';
+  const sub = s.khatim && s.track === 'review' ? S.memoSub(s, st.logs[id]) : sm.total ? `حفظ ${S.fmtN(sm.total)} ${sm.total === 1 ? 'وجهاً' : sm.total === 2 ? 'وجهين' : sm.total <= 10 ? 'أوجه' : 'وجهاً'} هذا الأسبوع` : 'لم يحفظ هذا الأسبوع';
   return `<div class="li xrow tap rise" style="--i:${Math.min(i, 12)}" data-sid="${id}"><span class="avatar">${esc(S.initials(s.name))}</span>
     <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${esc(s.name)}${ex ? ` <span class="badge ${S.gradeColor(ex.overall)}" style="font-size:10.5px">${esc(ex.overall)} · ${ex.percent != null ? ex.percent + '%' : ''}</span>` : ''}</span><span class="s" style="display:block">${sub}</span></span>
     <button class="xbtn tap" data-test="${id}">${ex ? 'إعادة الاختبار' : 'اختبر الآن'}</button></div>`;
@@ -3540,11 +3738,13 @@ function render() {
 
 function menu() {
   const sh = S.sheet({ title: 'الإعدادات', html: `${S.themePickerHTML()}<h4 style="margin:16px 0 8px">لون التطبيق</h4>${S.palPickerHTML()}<div class="list" style="margin-top:16px">
+    <button class="li tap" data-a="att"><span class="lic">${ic.cal}</span><span class="grow t">الحضور والغياب</span></button>
+    <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">تغيير كلمة المرور</span></button>
     <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">ورقة البرنامج للطباعة</span></button>
     <button class="li tap" data-a="about"><span class="lic">${ic.info}</span><span class="grow t">تعريف بالبرنامج</span></button>
     <button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button></div>`,
     onClose: () => setTimeout(render, 450) });
-  sh.body.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'prog') S.programSheet(); else if (b.dataset.a === 'about') S.staffAbout(); else S.gateLogout('examiner'); };
+  sh.body.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'prog') S.programSheet(); else if (b.dataset.a === 'att') S.attendanceSheet({ students: st.students }); else if (b.dataset.a === 'mypass') S.changeMyPassword('examiner'); else if (b.dataset.a === 'about') S.staffAbout(); else S.gateLogout('examiner'); };
 }
 
 /* ---------- شاشة الاختبار ---------- */
