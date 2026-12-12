@@ -1,0 +1,25 @@
+{
+  "name": "كشف الحضور",
+  "short_name": "كشف الحضور",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": "attend_7340218856123.html",
+  "scope": ".",
+  "background_color": "#0b3a33",
+  "theme_color": "#0b3a33",
+  "icons": [
+    {
+      "src": "icons/attend-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/attend-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

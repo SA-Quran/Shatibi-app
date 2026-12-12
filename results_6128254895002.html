@@ -2697,7 +2697,7 @@ try {
   if (/^https?:$/.test(location.protocol)) {
     const f = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
     const key = window.__APPKEY || (['admin', 'examiner', 'results', 'backroom', 'attend'].includes(f) ? f : 'student');
-    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest-' + key + '.webmanifest'; document.head.appendChild(l);
+    if (!document.querySelector('link[rel=manifest]')) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest-' + key + '.json'; document.head.appendChild(l); }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   if (/^data:/.test(S.CONFIG.LOGO)) { const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = S.CONFIG.LOGO; document.head.appendChild(a); }
@@ -3537,6 +3537,116 @@ S.attText = (r) => {
   else if (r.s === 'e') t += ' · استأذن مسبقاً';
   return t;
 };
+
+/* ===== الكشف الأسبوعي للحضور: كل الأسماء وكل الفترات، نحو 15 طالباً في الورقة ===== */
+S.ATT_SYM = { p: [null, '#127a4b'], l: ['متأخر', '#b7791f'], a: ['غائب', '#c0392b'], x: ['غائب|بعذر', '#c0392b'], e: ['مستأذن', '#7a4fb3'], s: ['مريض', '#2b6cb0'], o: ['آخر', '#555555'] };
+S.ATT_PER_PAGE = 15;
+S.weeklyAttData = async (wk) => {
+  const dates = S.weekDates(wk), out = {};
+  await Promise.all(dates.map(async (d) => { const k = S.dkey(d); try { out[k] = (await S.get('attendance/' + k)) || {}; } catch (e) { out[k] = {}; } }));
+  return out;
+};
+S.weeklyAttCanvas = (wk, students, data, pageNo) => {
+  const ids = Object.keys(students).sort((a, b) => String(students[a].name).localeCompare(students[b].name, 'ar'));
+  const pages = Math.max(1, Math.ceil(ids.length / S.ATT_PER_PAGE)), list = ids.slice(pageNo * S.ATT_PER_PAGE, (pageNo + 1) * S.ATT_PER_PAGE);
+  const W = 1754, H = 1241, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.direction = 'rtl';
+  const F = (w, s) => `${w} ${s}px AppArabic, Tahoma, sans-serif`, GREEN = '#0b3a33', GOLD = '#b8923e', LINE = '#8fa39c';
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  const txt = (t, x, y, font, col, al) => { c.font = font; c.fillStyle = col; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillText(String(t), x, y); };
+  // الرأس
+  c.fillStyle = GREEN; c.fillRect(0, 0, W, 120);
+  txt('كشف الحضور والغياب الأسبوعي', W - 50, 48, F(800, 40), '#f3dfa0', 'right');
+  txt(S.CONFIG.ORG_FULL || 'مجمع حلقات الإمام الشاطبي', W - 50, 92, F(500, 22), '#d9ebe4', 'right');
+  const ds = S.weekDates(wk);
+  txt(`من ${S.DAYS[0]} ${S.hijri(ds[0], false)} إلى ${S.DAYS[6]} ${S.hijri(ds[6])}`, 50, 48, F(600, 24), '#fff', 'left');
+  txt(`الصفحة ${pages > 1 ? (pageNo + 1) + ' من ' + pages : '1'} · عدد الطلاب ${ids.length}`, 50, 92, F(500, 20), '#d9ebe4', 'left');
+  // الأعمدة من اليمين
+  const M = 40, nW = 52, nameW = 330, cw = 76, tw = 74, x0 = W - M;
+  const xNo = x0 - nW, xName = xNo - nameW;
+  const dayX = (i) => xName - (i + 1) * cw * 2; // يسار عمود اسم الطالب
+  const top = 150, hH1 = 56, hH2 = 40, rh = 58;
+  const colRight = x0; let y = top;
+  // رأس الجدول
+  c.fillStyle = GREEN; c.fillRect(xName - 14 * cw - 3 * tw, y, x0 - (xName - 14 * cw - 3 * tw), hH1 + hH2);
+  txt('م', x0 - nW / 2, y + (hH1 + hH2) / 2, F(700, 22), '#fff');
+  txt('اسم الطالب', xNo - nameW / 2, y + (hH1 + hH2) / 2, F(700, 24), '#fff');
+  ds.forEach((d, i) => {
+    const xr = xName - i * cw * 2, cx = xr - cw;
+    txt(S.DAYS[i], cx, y + 18, F(700, 21), '#f3dfa0'); txt(S.hParts(d).d + '', cx, y + 42, F(600, 18), '#fff');
+    txt('عصر', xr - cw / 2, y + hH1 + 20, F(600, 17), '#fff'); txt('مغرب', xr - cw * 1.5, y + hH1 + 20, F(600, 17), '#fff');
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(xr - cw * 2, y, 1.5, hH1 + hH2);
+  });
+  const tx0 = xName - 14 * cw;
+  [['حاضر', 0], ['متأخر', 1], ['غائب', 2]].forEach(([t, i]) => { txt(t, tx0 - i * tw - tw / 2, y + (hH1 + hH2) / 2, F(700, 20), '#f3dfa0'); });
+  y += hH1 + hH2;
+  const left = tx0 - 3 * tw;
+  list.forEach((id, r) => {
+    const yy = y + r * rh;
+    c.fillStyle = r % 2 ? '#f4f7f5' : '#fff'; c.fillRect(left, yy, x0 - left, rh);
+    txt(pageNo * S.ATT_PER_PAGE + r + 1, x0 - nW / 2, yy + rh / 2, F(600, 20), '#5b6b66');
+    let nm = String(students[id].name), fs = 24; c.font = F(700, fs); while (c.measureText(nm).width > nameW - 20 && fs > 14) { fs--; c.font = F(700, fs); }
+    txt(nm, xNo - 10, yy + rh / 2, F(700, fs), '#0e1f1b', 'right');
+    let P = 0, L = 0, A = 0;
+    ds.forEach((d, i) => {
+      const rec = data[S.dkey(d)] || {};
+      ['asr', 'maghrib'].forEach((per, j) => {
+        const r0 = rec[per] && rec[per][id], cx = xName - i * cw * 2 - cw / 2 - j * cw;
+        if (!r0) { txt('·', cx, yy + rh / 2, F(500, 20), '#b5c0bb'); return; }
+        const sy = S.ATT_SYM[r0.s] || ['—', '#555'], cy = yy + rh / 2;
+        if (r0.s === 'p') { c.fillStyle = '#e3f4ea'; c.beginPath(); c.arc(cx, cy, 17, 0, 7); c.fill(); c.strokeStyle = sy[1]; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - 8, cy + 1); c.lineTo(cx - 2, cy + 8); c.lineTo(cx + 9, cy - 7); c.stroke(); }
+        else { const ln = sy[0].split('|'); c.fillStyle = sy[1] + '14'; c.fillRect(cx - cw / 2 + 5, yy + 6, cw - 10, rh - 12); ln.forEach((t, q) => txt(t, cx, cy + (q - (ln.length - 1) / 2) * 20, F(700, 17), sy[1])); }
+        if (r0.s === 'p') P++; else if (r0.s === 'l') L++; else A++;
+      });
+    });
+    [P, L, A].forEach((n, i) => txt(n, tx0 - i * tw - tw / 2, yy + rh / 2, F(800, 22), i === 2 && n ? '#c0392b' : i === 1 && n ? '#b7791f' : GREEN));
+  });
+  // الخطوط
+  c.strokeStyle = LINE; c.lineWidth = 1.2;
+  const bot = y + S.ATT_PER_PAGE * rh;
+  for (let r = 0; r <= S.ATT_PER_PAGE; r++) { c.beginPath(); c.moveTo(left, y + r * rh); c.lineTo(x0, y + r * rh); c.stroke(); }
+  [x0, xNo, xName, tx0, tx0 - tw, tx0 - 2 * tw, left].forEach((x) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); });
+  for (let i = 1; i <= 7; i++) { const x = xName - i * cw * 2; c.strokeStyle = i === 7 ? LINE : '#9fb0aa'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
+  c.strokeStyle = '#e1e8e5'; for (let i = 0; i < 7; i++) { const x = xName - i * cw * 2 - cw; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
+  // مفتاح الرموز
+  txt('دائرة خضراء بعلامة صح: حاضر   ·   متأخر   ·   غائب   ·   غائب بعذر   ·   مستأذن   ·   مريض   ·   آخر   ·   نقطة: لم يُسجَّل', W / 2, H - 52, F(600, 20), '#44544f');
+  txt('تم إصدار الكشف من تطبيق ' + (document.title.split('·')[0].trim()), W / 2, H - 22, F(500, 16), '#8a9a95');
+  return cv;
+};
+S.weeklyAttSheet = ({ students }) => {
+  let wk = S.weekKey(new Date()), urls = [], token = 0;
+  const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
+    <button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
+  const prev = sh.body.querySelector('#wkPrev'), btn = sh.body.querySelector('#wkPdf');
+  const load = async () => {
+    const my = ++token, ds = S.weekDates(wk);
+    sh.body.querySelector('#wkT').textContent = S.weekTitle ? S.weekTitle(wk) : 'الأسبوع';
+    sh.body.querySelector('#wkS').textContent = `${S.hijri(ds[0], false)} ← ${S.hijri(ds[6])}`;
+    prev.innerHTML = '<div class="skel" style="height:200px"></div>';
+    const data = await S.weeklyAttData(wk); if (my !== token) return;
+    const pages = Math.max(1, Math.ceil(Object.keys(students).length / S.ATT_PER_PAGE)); urls = [];
+    for (let i = 0; i < pages; i++) urls.push(S.weeklyAttCanvas(wk, students, data, i).toDataURL('image/jpeg', 0.9));
+    sh.body._data = data;
+    prev.innerHTML = urls.map((u, i) => `<img data-z="${i}" src="${u}" alt="الصفحة ${i + 1}" style="width:100%;display:block;margin-bottom:10px;border:1px solid var(--line-2,#cfd8d3);border-radius:10px;background:#fff">`).join('') + '<p class="tiny faint center">اضغط على الصفحة لتكبيرها</p>';
+  };
+  load();
+  sh.body.addEventListener('click', (e) => {
+    const w = e.target.closest('[data-w]'); if (w) { const n = S.addDays(S.fromKey(wk), 7 * Number(w.dataset.w)); if (n > new Date() && Number(w.dataset.w) > 0) return; wk = S.dkey(n); load(); return; }
+    const im = e.target.closest('[data-z]'); if (im && S.sheetZoom) S.sheetZoom(`<img src="${urls[Number(im.dataset.z)]}" alt="" style="display:block;width:1123px;height:794px">`);
+  });
+  btn.onclick = async () => {
+    btn.classList.add('loading');
+    try {
+      await S.loadScript(S.LIBS.jspdf);
+      const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+      const data = sh.body._data || (await S.weeklyAttData(wk));
+      urls.forEach((u, i) => { if (i) pdf.addPage(); pdf.addImage(u, 'JPEG', 0, 0, 297, 210); });
+      await S.deliver(pdf.output('blob'), 'كشف-الحضور-الأسبوعي-' + wk + '.pdf', 'كشف الحضور');
+      S.toast('تم إصدار الكشف');
+    } catch (er) { console.error(er); S.toast(er.message || 'تعذّر إصدار الكشف', 'bad', 4000); }
+    finally { btn.classList.remove('loading'); }
+  };
+};
+
 S.attendanceSheet = ({ students }) => {
   let dk = S.todayKey(), per = 'asr', data = {}, off = null;
   const sh = S.sheet({ title: 'الحضور والغياب', full: true, html: '<div id="atB"></div>', onClose: () => off && off() });
@@ -3550,6 +3660,7 @@ S.attendanceSheet = ({ students }) => {
     const absIds = ids.filter((id) => rec[id] && !['p', 'l'].includes(rec[id].s)), lateIds = ids.filter((id) => rec[id] && rec[id].s === 'l');
     const chips = (title, list) => list.length ? `<div class="sec"><h3>${title} (${list.length})</h3></div><div class="chips">${list.map((id) => `<span class="chip">${nm(id)}</span>`).join('')}</div>` : '';
     S.$('#atB', sh.el).innerHTML = `
+      <button class="btn primary block tap" data-wkrep style="margin-bottom:12px">${ic.pdf} الكشف الأسبوعي (PDF) · كل الأسماء والفترات</button>
       <div class="rs-weeknav"><button class="icon-btn tap" data-d="-1">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</div><div class="tiny faint">${dk === S.todayKey() ? 'اليوم' : dk}</div></div><button class="icon-btn tap" data-d="1" ${dk >= S.todayKey() ? 'disabled' : ''}>${ic.chevL}</button></div>
       <div class="seg" style="margin:12px 0">${S.ATT_PERIODS.map(([k, l]) => `<button data-p="${k}" class="${per === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><b>${pres}</b><span>حاضر</span></div><div class="kpi"><b>${late}</b><span>متأخر</span></div><div class="kpi"><b>${abs}</b><span>غائب</span></div><div class="kpi"><b>${miss}</b><span>لم يُسجَّل</span></div></div>
@@ -3562,6 +3673,7 @@ S.attendanceSheet = ({ students }) => {
     off = () => r.off('value', fn);
   };
   sh.el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-wkrep]')) return S.weeklyAttSheet({ students });
     const d = e.target.closest('[data-d]'), p = e.target.closest('[data-p]'), ai = e.target.closest('[data-aid]');
     if (ai && !d && !p) { const id = ai.dataset.aid, g = (k) => (data && data[k] && data[k][id]) || null; S.sheet({ title: nm(id), html: `<p class="muted small" style="margin:0 0 10px">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</p><div class="list">${S.ATT_PERIODS.map(([k, l]) => `<div class="li" style="flex-wrap:wrap"><div class="grow"><div class="s">${l}</div><div class="t" style="font-size:15px">${S.esc(S.attFull(g(k)))}</div>${g(k) && g(k).by ? `<div class="tiny faint">سجّله: ${S.esc(g(k).by)}</div>` : ''}</div></div>`).join('')}</div>` }); return; }
     if (d && !d.disabled) { dk = S.dkey(S.addDays(S.fromKey(dk), Number(d.dataset.d))); sub(); }
@@ -4006,11 +4118,12 @@ function sendWhatsApp() {
 function menu() {
   const sh = S.sheet({ title: 'الإعدادات', html: `${S.themePickerHTML()}<h4 style="margin:16px 0 8px">لون التطبيق</h4>${S.palPickerHTML()}<div class="list" style="margin-top:16px">
     <button class="li tap" data-a="att"><span class="lic">${ic.cal}</span><span class="grow t">الحضور والغياب</span></button>
+    <button class="li tap" data-a="wkatt"><span class="lic">${ic.pdf}</span><span class="grow t">الكشف الأسبوعي للحضور (PDF)</span></button>
     <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">تغيير كلمة المرور</span></button>
     <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>
     <button class="li tap" data-a="about"><span class="lic">${ic.info}</span><span class="grow t">تعريف بالبرنامج</span></button>
     <button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button></div>` });
-  sh.body.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'prog') S.programSheet(); else if (b.dataset.a === 'att') S.attendanceSheet({ students: st.students }); else if (b.dataset.a === 'mypass') S.changeMyPassword('results'); else if (b.dataset.a === 'about') S.staffAbout(); else S.gateLogout('results'); };
+  sh.body.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'prog') S.programSheet(); else if (b.dataset.a === 'att') S.attendanceSheet({ students: st.students }); if (b.dataset.a === 'wkatt') S.weeklyAttSheet({ students: st.students }); else if (b.dataset.a === 'mypass') S.changeMyPassword('results'); else if (b.dataset.a === 'about') S.staffAbout(); else S.gateLogout('results'); };
 }
 
 boot();

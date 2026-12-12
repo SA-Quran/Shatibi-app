@@ -1,0 +1,25 @@
+{
+  "name": "المعلومات المشفرة",
+  "short_name": "المعلومات المشفرة",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": "backroom_5017613044796.html",
+  "scope": ".",
+  "background_color": "#0b3a33",
+  "theme_color": "#0b3a33",
+  "icons": [
+    {
+      "src": "icons/backroom-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/backroom-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
