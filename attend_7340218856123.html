@@ -1577,7 +1577,14 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .wlc-sheet .badge svg{color:#f3dfa0!important}
 .splash .lg::before,.splash .lg::after{display:none!important}
 .btn.wa{background:#25D366!important;color:#fff!important;font-weight:700}
-.svf2{inset:auto!important;top:0;left:0;width:100vw;height:100dvh}
+.svf2{inset:0!important;width:auto!important;height:auto!important}
+@supports (height:100dvh){.svf2{inset:0 0 auto 0!important;height:100dvh!important}}
+.svf2-stage{position:absolute;inset:0;touch-action:none}
+.sp2-med{border-radius:30px!important;padding:0!important;background:none!important;width:128px!important;height:128px!important;box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 0 2px rgba(231,200,120,.7)!important}
+.sp2-med img{border-radius:30px!important;background:none!important}
+.sp2-logo{width:168px!important;height:168px!important}
+.sp2-logo i{border-radius:40px!important;inset:20px!important}
+.sp2-ring{display:none!important}
 .svf2-x{top:calc(env(safe-area-inset-top,0px) + 56px)!important;right:16px!important}
 .svf2-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 </style>
