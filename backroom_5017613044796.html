@@ -1614,6 +1614,8 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
 @media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
 .dayedit{display:flex;gap:6px;margin-top:10px}.dayedit .de{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line-2,#d5ded9);background:var(--surface,#fff);font:700 12px var(--font);color:var(--ink-2,#44544f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.dayedit .de.has{background:var(--lime-soft,#eaf4d8);border-color:var(--lime,#7cb82f)}.dayedit .de small{font-size:13px}
+.badge.new,.wd.today i,.conn.on .dot,.rp-go,.success .chk::after,.intro-ring::after,.intro-ring::before,.splash .lg::before,.splash .lg::after{animation:none!important}
+.staff-chip{font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:var(--surface-3,#eef2ef);color:var(--ink-2,#44544f);max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>window.__APPKEY='backroom';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2562,7 +2564,7 @@ S.portal = ({ title, sub, tabs, onTab }) => {
   S.$('#tabbar').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.haptic(); go(b.dataset.tab); } };
   return go;
 };
-S.portalHead = (title, sub) => `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${S.connPill()}</div>`;
+S.portalHead = (title, sub) => `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${S.staffNm ? `<span class="staff-chip">${S.esc(S.staffNm)}</span>` : ''}${S.connPill()}</div>`;
 S.studentRowHTML = (id, s, right, i = 0, sub) => `<button class="li tap rise" style="--i:${Math.min(i, 12)}" data-sid="${id}"><span class="avatar">${S.esc(S.initials(s.name))}</span>
   <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">' + (s.track === 'review' ? 'خاتم · مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج' : 'خاتم') + '</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
 S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '');
@@ -2588,7 +2590,9 @@ S.aboutHTML = () => `
     <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>`;
+  </div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+`;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -2949,7 +2953,8 @@ S.juzNums = (a) => {
   if (!a.length) return '';
   if (a.length <= 6) return a.join(' ');
   const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
-  return runs.map((r) => (r.length >= 3 ? `من ${r[0]} إلى ${r[r.length - 1]}` : r.join(' '))).join('، ');
+  if (runs.length === 1) return `من ${a[0]} إلى ${a[a.length - 1]}`;
+  return S.juzCountLabel(a.length);
 };
 S.juzCountLabel = (u) => {
   if (!(u > 0)) return '—';
@@ -4039,6 +4044,7 @@ async function boot() {
   await S.hideSplash();
   await S.ready;
   st.staff = BR ? await backGate() : await S.staffGate({ role: 'admin', title: 'لوحة المشرف', sub: S.CONFIG.ORG, icon: ic.shield });
+  S.staffNm = st.staff;
   go = S.portal({
     tabs: [['dash', 'المتابعة', ic.chart], ['requests', 'الطلبات', ic.clock], ['students', 'الطلاب', ic.users]].concat(BR ? [['raw', 'البيانات', ic.shield]] : []).concat([['settings', 'الإعدادات', ic.gear]]),
     onTab: (k) => { st.tab = k; render(); }
@@ -4250,6 +4256,7 @@ function studentSheet(sid) {
       ${row('tag', ic.users, 'المجموعة', esc((S.tags || {})[s.tag] || 'بلا مجموعة'))}
       ${row('pass', ic.eye, 'كلمة المرور', 'اضغط لعرضها ونسخها وإرسالها للطالب')}
       ${row('pos', ic.book, 'موضع الحفظ', pos ? 'الوجه ' + pos.page : '')}
+      ${row('today', ic.pen, 'إحصاء عن الطالب', 'سجّل إحصائية اليوم نيابةً عنه')}
       ${row('rec', ic.clock, 'سجلات الطالب', '')}
       ${s.khatim ? row('track', ic.book, 'مسار الخاتم', s.track === 'review' ? 'مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : 'غير محدد') : ''}
     </div>
@@ -4264,6 +4271,7 @@ function studentSheet(sid) {
     if (a === 'reset') promptText('تعيين كلمة مرور جديدة', 'كلمة المرور الجديدة', (v) => S.validPassword(v) ? S.staffSetPassword(sid, v).then(() => S.toast('تم تعيين كلمة المرور')) : S.toast(S.passProblem(v), 'bad', 4500));
     if (a === 'name') promptText('تعديل الاسم', 'الاسم الكامل', (v) => S.validFullName(v) ? S.staffRename(sid, s, v).then(() => S.toast('تم تعديل الاسم')).catch((er) => S.toast(er.code === 'taken' ? 'هذا الاسم مسجل بالفعل' : S.errMsg(er), 'bad')) : S.toast('اكتب الاسم ثلاثياً على الأقل', 'bad'), s.name);
     if (a === 'pos') promptText('موضع الحفظ', 'رقم الوجه (1 إلى 604)', (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 604 ? S.commit(S.ref('students/' + sid + '/position').set({ page: n, surah: S.surahOfPage(n), at: Date.now() })).then(() => S.toast('تم تحديث الموضع')) : S.toast('رقم غير صحيح', 'bad'); }, pos ? String(pos.page) : '');
+    if (a === 'today') { S.get('logs/' + sid + '/' + S.todayKey()).then((old) => dayEditSheet(sid, s, S.todayKey(), old || null, () => {})).catch(() => dayEditSheet(sid, s, S.todayKey(), null, () => {})); }
     if (a === 'rec') recordsSheet(sid, s);
     if (a === 'track') trackSheet(sid, s);
     if (a === 'phone') promptText('رقم الجوال (واتساب)', 'رقم الجوال', (v) => S.validPhone(v) ? S.commit(S.ref('students/' + sid + '/phone').set(S.normPhone(v))).then(() => S.toast('تم حفظ الرقم')) : S.toast('رقم غير صحيح', 'warn'), s.phone || '');
@@ -4387,6 +4395,7 @@ function dayEditSheet(sid, s, dk, old, done) {
     if (rv.length) { ne.rev = [...new Set(rv)].sort((a, b) => a - b); const pg = []; ne.rev.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = q('revTxt') || S.juzCountLabel(Math.round((pg.length / 20) * 2) / 2); }
     else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
+    if (ne.status === 'ok' && ne.stop) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() };
     try { await S.commit(S.ref().update(up)); S.toast('تم حفظ التعديل'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
   };
   const d = sh.body.querySelector('#deD');

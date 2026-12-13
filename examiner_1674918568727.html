@@ -1616,6 +1616,8 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .xpc2{border:1.5px solid var(--line-2,#d5ded9);background:var(--surface,#fff);border-radius:12px;padding:8px 11px;font:600 12.5px var(--font);color:var(--ink,#1c2b27);text-align:right;position:relative}
 .xpc2.on{background:var(--lime-soft,#eaf4d8);border-color:var(--lime,#7cb82f)}.xpc2 i{font-style:normal;margin-right:8px;color:#c0392b;font-weight:800}
 .xpc .pgauge svg{width:104px!important;height:104px!important}.xpc .pgauge{flex:none}.xpc .pgauge .pv,.xpc .pgauge text{font-size:22px!important}
+.badge.new,.wd.today i,.conn.on .dot,.rp-go,.success .chk::after,.intro-ring::after,.intro-ring::before,.splash .lg::before,.splash .lg::after{animation:none!important}
+.staff-chip{font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:var(--surface-3,#eef2ef);color:var(--ink-2,#44544f);max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>window.__APPKEY='examiner';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2551,7 +2553,7 @@ S.portal = ({ title, sub, tabs, onTab }) => {
   S.$('#tabbar').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.haptic(); go(b.dataset.tab); } };
   return go;
 };
-S.portalHead = (title, sub) => `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${S.connPill()}</div>`;
+S.portalHead = (title, sub) => `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>${title}</h1><p>${sub}</p></div>${S.staffNm ? `<span class="staff-chip">${S.esc(S.staffNm)}</span>` : ''}${S.connPill()}</div>`;
 S.studentRowHTML = (id, s, right, i = 0, sub) => `<button class="li tap rise" style="--i:${Math.min(i, 12)}" data-sid="${id}"><span class="avatar">${S.esc(S.initials(s.name))}</span>
   <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">' + (s.track === 'review' ? 'خاتم · مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج' : 'خاتم') + '</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
 S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '');
@@ -2577,7 +2579,9 @@ S.aboutHTML = () => `
     <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>`;
+  </div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+`;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -2938,7 +2942,8 @@ S.juzNums = (a) => {
   if (!a.length) return '';
   if (a.length <= 6) return a.join(' ');
   const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
-  return runs.map((r) => (r.length >= 3 ? `من ${r[0]} إلى ${r[r.length - 1]}` : r.join(' '))).join('، ');
+  if (runs.length === 1) return `من ${a[0]} إلى ${a[a.length - 1]}`;
+  return S.juzCountLabel(a.length);
 };
 S.juzCountLabel = (u) => {
   if (!(u > 0)) return '—';
@@ -4024,6 +4029,7 @@ async function boot() {
   await S.hideSplash();
   await S.ready;
   st.staff = await S.staffGate({ role: 'examiner', title: 'المختبر الأسبوعي', sub: S.CONFIG.ORG, icon: ic.clipboard });
+  S.staffNm = st.staff;
   subscribe();
   S.onDayChange(() => { st.wk = st.cur ? S.weekKey(new Date()) : prevWk(); subscribe(); render(); });
   render();
@@ -4082,7 +4088,7 @@ function render() {
   const shown = pool.filter((id) => !q || S.norm(st.students[id].name).includes(q));
   const pct = ids.length ? (done.length / ids.length) * 100 : 0;
   app.innerHTML = `<main class="shell no-nav">
-    <div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>المختبر الأسبوعي</h1><p>${st.cur ? 'الأسبوع الحالي' : 'الأسبوع المنتهي'} · ${S.weekTitle(st.wk)}</p></div><button class="btn ghost sm tap" data-swk style="font-size:12px;padding:0 10px">${st.cur ? 'الأسبوع المنتهي' : 'الحالي'}</button>${S.connPill()}<button class="icon-btn tap" id="menuBtn" aria-label="الإعدادات">${ic.gear}</button></div>
+    <div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>المختبر الأسبوعي</h1><p>${esc(st.staff)} · ${st.cur ? 'الأسبوع الحالي' : 'الأسبوع المنتهي'} · ${S.weekTitle(st.wk)}</p></div><button class="btn ghost sm tap" data-swk style="font-size:12px;padding:0 10px">${st.cur ? 'الأسبوع المنتهي' : 'الحالي'}</button>${S.connPill()}<button class="icon-btn tap" id="menuBtn" aria-label="الإعدادات">${ic.gear}</button></div>
     <div class="hero rise" style="--i:1"><div class="pattern pattern-l"></div>
       <div class="row between"><div><p class="hello">${isSun ? 'تنبيه · اليوم الأحد' : 'الاختبار الأسبوعي'}</p>
         <p class="name" style="font-size:19px">${isSun ? 'يوم الاختبار الأسبوعي' : `يوم الاختبار الأحد · بعد ${daysToSun === 1 ? 'يوم' : daysToSun === 2 ? 'يومين' : daysToSun + ' أيام'}`}</p>

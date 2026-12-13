@@ -1604,6 +1604,7 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .tap:active{transform:scale(.965)}
 .tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
 @media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
+.badge.new,.wd.today i,.conn.on .dot,.rp-go,.success .chk::after,.intro-ring::after,.intro-ring::before,.splash .lg::before,.splash .lg::after{animation:none!important}
 </style>
 <script>window.__APPKEY='results';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2565,7 +2566,9 @@ S.aboutHTML = () => `
     <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>`;
+  </div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+`;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -2926,7 +2929,8 @@ S.juzNums = (a) => {
   if (!a.length) return '';
   if (a.length <= 6) return a.join(' ');
   const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
-  return runs.map((r) => (r.length >= 3 ? `من ${r[0]} إلى ${r[r.length - 1]}` : r.join(' '))).join('، ');
+  if (runs.length === 1) return `من ${a[0]} إلى ${a[a.length - 1]}`;
+  return S.juzCountLabel(a.length);
 };
 S.juzCountLabel = (u) => {
   if (!(u > 0)) return '—';

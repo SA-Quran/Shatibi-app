@@ -1634,6 +1634,37 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .hzb:active{transform:scale(.97)}.hzb.on{background:var(--hero-a,#0d4236);border-color:var(--hero-a,#0d4236);color:#fff;box-shadow:0 8px 16px -8px var(--hero-a,#0d4236)}
 .rp-grid.rp-sur{max-height:none!important;overflow:visible!important;padding:6px 2px!important;contain:none!important}
 .mini-rev{display:block;font-size:12.5px;font-weight:700;margin-top:2px;line-height:1.6}
+.badge.new,.wd.today i,.conn.on .dot,.rp-go,.success .chk::after,.intro-ring::after,.intro-ring::before,.splash .lg::before,.splash .lg::after{animation:none!important}
+.svf2{position:fixed;inset:0;z-index:9000;background:#0a1210;animation:fadeIn .2s ease;touch-action:none}
+.svf2.out{opacity:0;transition:opacity .2s}
+.svf2-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+.svf2-sheet{position:absolute;left:50%;top:50%;width:1123px;height:794px;margin:-397px 0 0 -561.5px;transform-origin:center;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#fff}
+.svf2-sheet .sdoc{margin:0}
+.svf2-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;backdrop-filter:blur(8px)}
+.svf2-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,34,30,.88);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.svf2-bar button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:14px;min-width:44px;height:44px;border-radius:999px;padding:0 14px}
+.svf2-bar button:active{background:rgba(255,255,255,.18)}
+.svf2-bar i{width:1px;height:24px;background:rgba(255,255,255,.2);margin:0 2px}
+.svf2-pc{color:#e7cf93;font-weight:800;min-width:52px;text-align:center;font-size:13.5px}
+.svf2-tip{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.5);padding:7px 14px;border-radius:99px;font-size:12.5px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+.svf2-tip.gone{opacity:0}
+.svf2-bar button{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
+.svf2,.svf2-stage{touch-action:none}
+.svf2-x{background:rgba(13,66,54,.96)!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 4px 18px rgba(0,0,0,.6)!important;z-index:30!important;width:48px!important;height:48px!important;font-size:22px!important;font-weight:700;line-height:1;display:grid;place-items:center}
+.svf2-bar{z-index:30}
+.svf2-tip{z-index:29}
+.svf2{inset:0!important;width:auto!important;height:auto!important}
+.svf2-stage{position:absolute;inset:0;touch-action:none}
+.svf2-x{top:calc(env(safe-area-inset-top,0px) + 56px)!important;right:16px!important}
+.svf2-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+.hz-title{font-size:30px}.hz-q{font-size:17px;font-weight:800;margin:14px 2px 4px}
+.hz-range{background:var(--surface-2,#f1f5f2);border-radius:14px;padding:12px;text-align:center;font-weight:700;margin-bottom:12px;font-size:16px}.hz-range b{color:var(--hero-a,#0d4236);font-size:20px}
+.calc-last{display:block;font-size:13px;color:var(--ink-2,#5b6b66);margin-bottom:4px;font-weight:600}
+.rc-tot{display:flex;gap:10px;margin:10px 0 4px}.rc-tot span{flex:1;background:var(--surface-2,#f1f5f2);border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--ink-2,#44544f);font-weight:700}.rc-tot b{color:var(--ink,#16231f);font-size:15px;margin-right:4px}
+.rc-act .btn{border:1px solid var(--line-2,#cfd8d3)}.rc-act .btn.ghost{background:var(--surface-3,#eef2ef);color:var(--ink,#16231f)}.rc-act .btn.primary{background:var(--hero-a,#0d4236);color:#fff;border-color:transparent}
+.hzb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;font-size:16.5px}.hzb svg{width:22px;height:22px;flex:none}.hzq{padding:16px 14px}
+.hzh h3{font-size:17px}
+
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2594,7 +2625,9 @@ S.aboutHTML = () => `
     <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>`;
+  </div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+`;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -2956,7 +2989,8 @@ S.juzNums = (a) => {
   if (!a.length) return '';
   if (a.length <= 6) return a.join(' ');
   const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
-  return runs.map((r) => (r.length >= 3 ? `من ${r[0]} إلى ${r[r.length - 1]}` : r.join(' '))).join('، ');
+  if (runs.length === 1) return `من ${a[0]} إلى ${a[a.length - 1]}`;
+  return S.juzCountLabel(a.length);
 };
 S.juzCountLabel = (u) => {
   if (!(u > 0)) return '—';
@@ -4194,10 +4228,10 @@ function startWizard(k, request) {
   if (REDO) D.amount = D.pagesSel.size;
   const ids = () => {
     if (REDO) return ['link', 'pages', 'hz', 'rev', 'review'];
-    if (D.planB) return ['amount', 'lr', 'review'];
-    return ['amount', 'hz', 'lr', 'review'];
+    if (D.planB) return ['amount', 'link', 'rev', 'review'];
+    return ['amount', 'hz', 'link', 'rev', 'review'];
   };
-  const stepOf = (id) => (['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt'].includes(id) ? 'hz' : !REDO && (id === 'link' || id === 'rev') ? 'lr' : id);
+  const stepOf = (id) => (['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt'].includes(id) ? 'hz' : id);
   const pagesOfDay = () => (REDO ? [...D.pagesSel].sort((a, b) => a - b) : (D.amount > 0 && D.start ? pageSpan(D.start, Math.min(604, D.start + Math.ceil(D.amount) - 1)) : []));
   const yn = (key, v) => `<div class="opts two">
     <button class="opt center yes tap ${v === 'yes' ? 'on' : ''}" data-set="${key}" data-v="yes"><span class="oi">${ic.check}</span>نعم</button>
@@ -4205,19 +4239,19 @@ function startWizard(k, request) {
   const opt = (key, v, cur, icon, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}"><span class="oi">${icon}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
   const redoLink = () => `<span class="step-k">${ic.sparkles} الربط العام</span><h2>اكتب الربط العام</h2><p class="lead">اكتب الأوجه التي ربطتها: من صفحة إلى صفحة، أو أوجهاً متفرقة إن انتقلت بينها. تُحفظ بأرقام الأوجه.</p><div id="rEd"></div>
     <button class="opt tap ${D.linkNone ? 'on' : ''}" data-lnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لا يوجد لدي ربط عام</span><span class="ck">${ic.check}</span></button>`;
+  const hzg = (key, cur, items) => `<div class="hzg c${items.length}">${items.map(([v, t, i]) => `<button class="hzb tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}">${i || ''}<span>${t}</span></button>`).join('')}</div>`;
   const sec = (t, inner) => `<div class="hz-sec"><h3>${t}</h3>${inner}</div>`;
   const HTML = {
     hz: () => {
-      const g = (key, cur, items, cols) => `<div class="hzg c${cols || items.length}">${items.map(([v, t]) => `<button class="hzb tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-      const YN = (key, cur) => g(key, cur, [['yes', 'نعم'], ['no', 'لا']]);
-      let n = 0; const q = (t, inner) => `<div class="hzq"><div class="hzh"><i>${++n}</i><h3>${t}</h3></div>${inner}</div>`;
+      const YN = (key, cur) => hzg(key, cur, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]]);
+      const q = (t, inner) => `<div class="hzq"><div class="hzh"><h3>${t}</h3></div>${inner}</div>`;
       return `<div class="hz-top"><span class="step-k">${ic.sparkles} ورقة اليوم</span><h1 class="hz-title">${D.amount > 0 ? 'الحفظ والتكرار' : 'ربط الأمس'}</h1></div>
-      ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', g('listen', D.listen, [['tasmee', 'التصحيح على الشيخ'], ['listen', 'الاستماع من قارئ متقن']], 2))
+      ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', hzg('listen', D.listen, [['tasmee', 'التصحيح على الشيخ', ic.mic], ['listen', 'الاستماع من قارئ متقن', ic.headphones]]))
         + q('هل أتقنت الوجه غيباً بلا تردد؟', YN('itqan', D.itqan))
         + q('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', YN('tilawa', D.tilawa))
-        + q('كيف كان تكرارك غيباً (30 مرة)؟', g('repeat', D.repeat, [['one30', 'جلسة واحدة'], ['two15', 'جلستان']], 2))
+        + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', ic.check], ['two15', 'جلستان', ic.check]]))
         + q('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', YN('sheikh', D.sheikh)) : ''}
-      ${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', g('rabt', D.rabt, [['yes', 'نعم'], ['no', 'لا'], ['none', 'لا يوجد']], 3))}`;
+      ${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', hzg('rabt', D.rabt, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x], ['none', 'لا يوجد', ic.minus || ic.x]]))}`;
     },
     lr: () => { const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط والمراجعة</span><h2>الربط العام والمراجعة</h2>
       ${sec('هل قمت بمراجعة الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`)}
@@ -4237,7 +4271,7 @@ function startWizard(k, request) {
       return `<span class="step-k">${ic.sparkles} الحفظ الجديد</span><h2>كم حفظت اليوم؟</h2>
         <p class="lead">تبدأ الصفحة من موضع وقوفك${D.start ? ' (ص ' + D.start + ')' : ''}</p>
         <div class="opts amt">${list}</div>
-        ${cur > 0 ? `<div class="calc rise"><span class="grow"><b>${pgsText()}</b></span></div>
+        ${cur > 0 ? `<div class="calc rise"><span class="grow">${lastPosition() ? `<span class="calc-last">وقفتَ عند صفحة ${lastPosition().page}، وتبدأ من صفحة ${D.start}</span>` : ''}<b>${pgsText()}</b></span></div>
           <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة التي تبدأ منها'}</button>` : ''}
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}
         <button class="btn block tap ${D.planB ? 'primary' : 'ghost'}" data-planb style="margin-top:22px;height:54px;font-weight:800">${ic.sparkles} خطة ب · الربط والمراجعة فقط</button>`;
@@ -4249,10 +4283,11 @@ function startWizard(k, request) {
       <div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>2</b>', '30 مرة على جلستين (15 + 15)')}</div>`,
     rabt: () => `<span class="step-k">${ic.sparkles} ربط الأمس</span><h2>هل راجعت حفظ الأمس؟ 30 مرة</h2>
       <div class="opts">${opt('rabt', 'yes', D.rabt, ic.check, 'نعم')}${opt('rabt', 'none', D.rabt, ic.minus || ic.x, 'لا يوجد ربط الأمس')}${opt('rabt', 'no', D.rabt, ic.x, 'لا')}</div>`,
-    rev: () => `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2>
+    rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3>
         <p class="lead">اختر طريقة العرض: أجزاء أو سور</p><div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`,
-    link: () => { if (REDO) return redoLink(); const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2>${li.count ? `<p class="lead"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`; },
+    link: () => { if (REDO) return redoLink(); const li = linkInfo(); return `<div class="hz-top"><span class="step-k">${ic.sparkles} الربط العام</span><h1 class="hz-title">الربط العام</h1></div>
+      <div class="hzq"><div class="hzh"><h3>هل قمت بمراجعة الربط العام؟</h3></div>${li.count ? `<div class="hz-range">من صفحة <b>${li.from}</b> إلى صفحة <b>${li.to}</b></div>` : ''}${hzg('link', D.link, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]])}</div>`; },
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
       return `<span class="step-k">${ic.sparkles} المراجعة النهائية</span><h2>راجع إجاباتك</h2><p class="lead">اضغط أي بند لتعديله قبل الإرسال</p>
@@ -4346,7 +4381,7 @@ function startWizard(k, request) {
     close();
     if (r.queued) S.queuedToast();
     if (D.request) S.toast('أُرسل طلب التعويض، سيظهر لك القرار بعد مراجعة المشرف', 'ok', 4200);
-    else await S.success({ title: 'تم إرسال ورقة اليوم', duaa: 'تقبّل الله منك', btn: 'تم', msg: 'بارك الله في وقتك وجهدك' });
+    else await S.success({ title: 'تم إرسال إحصائية اليوم', duaa: 'تقبّل الله منك', btn: 'تم', msg: 'كتب الله أجرك ورفع قدرك' });
     go('home');
   };
   openWizard({
@@ -4383,7 +4418,7 @@ function startReviewWizard(k, request) {
       <div class="opts">${opt('link', 'yes', D.link, ic.check, 'نعم')}${opt('link', 'none', D.link, ic.x, 'لا')}</div>
       ${D.link === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
     },
-    rev: () => `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2><p class="lead">اختر طريقة العرض: أجزاء أو سور</p>
+    rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3><p class="lead">اختر طريقة العرض: أجزاء أو سور</p>
       <div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>`,
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
@@ -4423,7 +4458,7 @@ function startReviewWizard(k, request) {
     close();
     if (r.queued) S.queuedToast();
     if (D.request) S.toast('أُرسل طلب التعويض، سيظهر لك القرار بعد مراجعة المشرف', 'ok', 4200);
-    else await S.success({ title: 'تم إرسال مراجعة اليوم', duaa: 'تقبّل الله منك', btn: 'تم', msg: 'بارك الله في وقتك وجهدك' });
+    else await S.success({ title: 'تم إرسال إحصائية اليوم', duaa: 'تقبّل الله منك', btn: 'تم', msg: 'كتب الله أجرك ورفع قدرك' });
     go('home');
   };
   openWizard({
@@ -4455,6 +4490,7 @@ function renderHistory() {
       <div class="rc-head"><div><div class="rc-t">${esc(S.weekTitle(wk))}</div><div class="rc-s">${esc(S.weekRangeLong(wk))}</div></div>
         <span class="badge ${weekSent(wk) === 7 ? 'ok' : ''}">${weekSent(wk)} من 7</span></div>
       <div class="rc-days">${dots}</div>
+      <div class="rc-tot"><span>الأوجه <b>${pages}</b></span><span>الأجزاء <b>${S.revUnitsLabel(st.logs, wk)}</b></span></div>
       <div class="rc-act">
         <button class="btn primary sm tap" data-view="${wk}">${ic.eye} عرض الورقة</button>
         <button class="btn ghost sm tap" data-exp="${wk}" data-fmt="pdf">${ic.pdf} PDF</button>
@@ -4479,11 +4515,11 @@ function sheetHTML(wk, blank = false) { return S.sheetHTML({ wk, me: st.me, name
 function openSheetViewer(wk) {
   const sh = S.sheet({ title: 'ورقة الأسبوع · ' + S.weekTitle(wk), full: true, html: `
     <div class="sv-actions"><button class="btn primary tap" data-x="pdf">${ic.pdf} تحميل PDF</button><button class="btn ghost tap" data-x="png">${ic.image} صورة</button></div>
-    <div class="sv-wrap" id="svWrap"><div class="sv-scale" id="svScale">${sheetHTML(wk)}</div></div>` });
+    <p class="tiny faint center" style="margin:0 0 8px">اضغط على الورقة لتكبيرها</p><div class="sv-wrap" id="svWrap" style="cursor:zoom-in"><div class="sv-scale" id="svScale">${sheetHTML(wk)}</div></div>` });
   const wrap = $('#svWrap', sh.el), sc = $('#svScale', sh.el);
   const fit = () => { const k = Math.min(1, (wrap.clientWidth - 8) / 1123); sc.style.transform = `scale(${k})`; wrap.style.height = sc.offsetHeight * k + 'px'; };
   fit(); window.addEventListener('resize', fit);
-  sh.body.onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) exportReport('program', wk, b.dataset.x, b); };
+  sh.body.onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) return exportReport('program', wk, b.dataset.x, b); if (e.target.closest('#svWrap')) S.sheetZoom(sheetHTML(wk)); };
 }
 
 /* ---------- 13. التصدير: PDF وصورة بنفس الورقة ---------- */
@@ -4493,6 +4529,41 @@ async function exportReport(kind, key, fmt, btn) {
 }
 
 /* ---------- 14. الإعدادات ---------- */
+S.sheetZoom = (html) => {
+  const ov = document.createElement('div'); ov.className = 'svf2';
+  ov.innerHTML = `<div class="svf2-stage"><div class="svf2-sheet">${html}</div></div>
+    <button class="svf2-x tap" data-close aria-label="إغلاق">✕</button>
+    <div class="svf2-bar"><button class="tap" data-z="-1" aria-label="تصغير">−</button><span class="svf2-pc" data-pc>100%</span><button class="tap" data-z="1" aria-label="تكبير">+</button><i></i><button class="tap" data-rot>⟳ تدوير</button><button class="tap" data-fit>ملاءمة</button><button class="tap" data-close style="background:#b3382c;color:#fff">إغلاق</button></div>
+    <div class="svf2-tip">اقرص بإصبعين أو اضغط مرتين للتكبير · اسحب للتحريك</div>`;
+  document.body.appendChild(ov);
+  const stage = ov.querySelector('.svf2-stage'), sheet = ov.querySelector('.svf2-sheet'), pc = ov.querySelector('[data-pc]');
+  const v = { rot: innerHeight > innerWidth ? 90 : 0, zoom: 1, x: 0, y: 0 };
+  const base = () => { const W = stage.clientWidth, H = stage.clientHeight, r = v.rot % 180 !== 0; const bw = r ? 794 : 1123, bh = r ? 1123 : 794; return { W, H, bw, bh, fit: Math.min((W - 12) / bw, (H - 12) / bh) }; };
+  const clamp = () => { const b = base(), k = b.fit * v.zoom, mx = Math.max(0, (b.bw * k - b.W) / 2) + 24, my = Math.max(0, (b.bh * k - b.H) / 2) + 24; v.x = Math.max(-mx, Math.min(mx, v.x)); v.y = Math.max(-my, Math.min(my, v.y)); };
+  const layout = (anim) => { clamp(); const b = base(); sheet.style.transition = anim ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none'; sheet.style.transform = `translate(${v.x}px,${v.y}px) rotate(${v.rot}deg) scale(${b.fit * v.zoom})`; pc.textContent = Math.round(v.zoom * 100) + '%'; };
+  const zoomTo = (z, anim = true) => { v.zoom = Math.max(1, Math.min(4, z)); if (v.zoom === 1) { v.x = v.y = 0; } layout(anim); };
+  layout(false);
+  const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 200); removeEventListener('resize', rs); };
+  const rs = () => layout(false); addEventListener('resize', rs);
+  ov.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) return close();
+    if (e.target.closest('[data-rot]')) { v.rot = (v.rot + 90) % 360; v.x = v.y = 0; return zoomTo(1); }
+    if (e.target.closest('[data-fit]')) { v.x = v.y = 0; return zoomTo(1); }
+    const z = e.target.closest('[data-z]'); if (z) zoomTo(v.zoom + Number(z.dataset.z) * 0.5);
+  });
+  // السحب والقرص عبر pointer events
+  const pts = new Map(); let last = null, pinch0 = null, tapT = 0;
+  stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = { x: e.clientX, y: e.clientY }; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), z: v.zoom }; } });
+  stage.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; v.zoom = Math.max(1, Math.min(4, pinch0.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch0.d)); layout(false); }
+    else if (pts.size === 1 && v.zoom > 1) { v.x += e.clientX - last.x; v.y += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; layout(false); }
+  });
+  const up = (e) => { if (pts.size === 1 && last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 8) { const n = Date.now(); if (n - tapT < 320) { zoomTo(v.zoom > 1.2 ? 1 : 2.5); tapT = 0; } else tapT = n; } pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch0 = null; });
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomTo(v.zoom * (e.deltaY < 0 ? 1.15 : 0.87), false); }, { passive: false });
+  setTimeout(() => { const t = ov.querySelector('.svf2-tip'); if (t) t.classList.add('gone'); }, 3500);
+};
 const ABOUT_HTML = S.aboutHTML();
 function renderSettings() {
   const v = $('#v-settings'); if (!v || !st.me) return; const me = st.me;
@@ -4510,7 +4581,6 @@ function renderSettings() {
     <div class="list rise" style="--i:5">
       <button class="li tap" data-act="prog"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">برنامج التكرار للطباعة</span><br><span class="s">ورقة جاهزة للطباعة باسمك</span></span></button>
       ${me.khatim ? `<button class="li tap" data-act="track"><span class="lic">${ic.target}</span><span class="grow"><span class="t">مسارك بعد الختم</span><br><span class="s">${me.track === 'review' ? 'مراجعة فقط' : me.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : 'غير محدد'}</span></span>${chevron}</button>` : ''}
-      <button class="li tap" data-act="pos"><span class="lic">${ic.star}</span><span class="grow"><span class="t">موضع الوقوف</span><br><span class="s">${pt.big} · ${pt.small}</span></span>${chevron}</button>
       <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span>
         <div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></span></div>
       <button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
