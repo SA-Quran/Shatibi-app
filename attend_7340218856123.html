@@ -762,7 +762,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .pal{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:600 12.5px var(--font);color:inherit}
 .pal i{width:42px;height:42px;border-radius:50%;display:block}
 .pal.on{border-color:var(--lime);box-shadow:0 0 0 3px var(--lime-soft)}
-.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b)) !important;box-shadow:0 20px 40px -24px var(--hero-a) !important}
+.hero{background:linear-gradient(135deg,var(--brand),var(--hero-b)) !important;box-shadow:0 20px 40px -24px var(--brand) !important}
 .btn.lime{background:linear-gradient(135deg,#e3c27a,#c9a04a);color:#2a1d02;box-shadow:0 10px 22px -12px rgba(201,160,74,.8)}
 .about-hero{background:linear-gradient(135deg,#1f3550,#2f4a6d)}
 .about-t{color:#e3c27a}
@@ -779,7 +779,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .rc-stats div{background:#f5f1e6}
 
 /* ===== المعالج الجديد: بطاقة مرتبة، نقاط تقدم، أزرار واضحة ===== */
-.wiz{background:linear-gradient(165deg,var(--hero-a),var(--hero-b))}
+.wiz{background:linear-gradient(165deg,var(--brand),var(--hero-b))}
 .wz-card{max-width:560px;width:100%;margin:0 auto;height:100%;height:100dvh;display:flex;flex-direction:column;color:#fff}
 .wz-head{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 14px) 18px 6px}
 .wz-x{width:40px;height:40px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
@@ -840,7 +840,7 @@ img.logo,img.hero-logo{border-radius:50%;object-fit:cover;background:#fff}
 /* ===== الرئيسية: مسافات واضحة وتباين بين الخانات ===== */
 .grid2{gap:14px !important}
 .grid2 .stat{min-height:124px}
-.grid2 .stat:first-child{background:var(--hero-a);color:#fff;border-color:transparent}
+.grid2 .stat:first-child{background:var(--brand);color:#fff;border-color:transparent}
 .grid2 .stat:first-child .k,.grid2 .stat:first-child .d{color:rgba(255,255,255,.78)}
 .grid2 .stat:first-child .v{color:#fff}
 .stat.wide{margin-top:14px !important}
@@ -898,7 +898,7 @@ html[data-model="m4"] .hero{border-radius:32px}
 .wz-body .intro h2,.wz-body .intro .lead{text-align:center}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .tile{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;min-height:132px;justify-content:space-between}
-.tile.dark{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;box-shadow:0 14px 26px -16px var(--hero-a)}
+.tile.dark{background:linear-gradient(135deg,var(--brand),var(--hero-b));color:#fff;box-shadow:0 14px 26px -16px var(--brand)}
 .tile.light{background:#fbf8f1;color:#1f2937;border:1px solid #e7dfc9}
 .tile .tk{font-size:13px;opacity:.85}
 .tile .tv{font-size:30px;font-weight:800;line-height:1.2}
@@ -956,7 +956,7 @@ html[data-model="m4"] .hero{border-radius:32px}
   --brand:#1b2f4a;--brand-2:#243f63;--brand-3:#33557f;
   --hero-1:#14253b;--hero-2:#1b2f4a;--hero-3:#33557f;
   --lime:#c9a24f;--lime-2:#dcb97a;--lime-ink:#5c4312;--lime-on:#2a1f05;--lime-soft:rgba(201,162,79,.16)}
-:root[data-pal="burgundy"]{
+:root[data-pal="graphite"]{
   --brand:#4a1a2a;--brand-2:#6b2a3d;--brand-3:#8a3c52;
   --hero-1:#3a1322;--hero-2:#4a1a2a;--hero-3:#8a3c52;
   --lime:#cfae7c;--lime-2:#e2c79f;--lime-ink:#5a3f1c;--lime-on:#2e1c0c;--lime-soft:rgba(207,174,124,.18)}
@@ -966,7 +966,7 @@ html[data-model="m4"] .hero{border-radius:32px}
   --lime:#7fc4bd;--lime-2:#a6dad3;--lime-ink:#1d4f4a;--lime-on:#0e2a27;--lime-soft:rgba(127,196,189,.16)}
 :root[data-theme="dark"]{--lime-ink:#ecd9a4}
 :root[data-theme="dark"][data-pal="navy"]{--lime-ink:#e8d39e}
-:root[data-theme="dark"][data-pal="burgundy"]{--lime-ink:#ecd7b2}
+:root[data-theme="dark"][data-pal="graphite"]{--lime-ink:#ecd7b2}
 :root[data-theme="dark"][data-pal="slate"]{--lime-ink:#c4ebe5}
 
 /* ---- الترحيب ---- */
@@ -1200,11 +1200,11 @@ body{background:var(--bg)}
 /* ===== اللوحة النهائية: أخضر/أزرق/أحمر مع ذهبي، ورمادي مع سماوي ===== */
 :root,:root[data-pal="emerald"]{--brand:#0f5b4d;--brand-2:#17806b;--brand-3:#22977f;--hero-1:#0a3d33;--hero-2:#0f5b4d;--hero-3:#1c8a73;--lime:#b8923e;--lime-2:#d6b26a;--lime-ink:#6b4f17;--lime-on:#2a1f05;--lime-soft:rgba(184,146,62,.16);--bg:#f3f6f4;--surface:#fff;--surface-2:#f6f8f7;--surface-3:#e9efeb;--ink:#13241f;--ink-2:#4c615b;--ink-3:#758a84;--line:#e0e7e3;--line-2:#c9d4cf}
 :root[data-pal="navy"]{--brand:#1b3a63;--brand-2:#274e84;--brand-3:#3a68a3;--hero-1:#122a49;--hero-2:#1b3a63;--hero-3:#3a68a3;--lime:#b8923e;--lime-2:#d6b26a;--lime-ink:#6b4f17;--lime-on:#2a1f05;--lime-soft:rgba(184,146,62,.16);--bg:#f2f5fa;--surface:#fff;--surface-2:#f5f7fb;--surface-3:#e7ecf4;--ink:#121c2e;--ink-2:#4a5a73;--ink-3:#7686a0;--line:#dfe5ef;--line-2:#c8d1e0}
-:root[data-pal="burgundy"]{--brand:#7a1f2e;--brand-2:#9a2e41;--brand-3:#b84558;--hero-1:#561220;--hero-2:#7a1f2e;--hero-3:#a8394c;--lime:#b8923e;--lime-2:#d6b26a;--lime-ink:#6b4f17;--lime-on:#2a1f05;--lime-soft:rgba(184,146,62,.16);--bg:#faf4f4;--surface:#fff;--surface-2:#fbf6f6;--surface-3:#f1e6e7;--ink:#2a1418;--ink-2:#6a4b50;--ink-3:#9a7b80;--line:#eadcde;--line-2:#d9c5c8}
+:root[data-pal="graphite"]{--brand:#7a1f2e;--brand-2:#9a2e41;--brand-3:#b84558;--hero-1:#561220;--hero-2:#7a1f2e;--hero-3:#a8394c;--lime:#b8923e;--lime-2:#d6b26a;--lime-ink:#6b4f17;--lime-on:#2a1f05;--lime-soft:rgba(184,146,62,.16);--bg:#faf4f4;--surface:#fff;--surface-2:#fbf6f6;--surface-3:#f1e6e7;--ink:#2a1418;--ink-2:#6a4b50;--ink-3:#9a7b80;--line:#eadcde;--line-2:#d9c5c8}
 :root[data-pal="slate"]{--brand:#34424d;--brand-2:#46596a;--brand-3:#5b7488;--hero-1:#222d36;--hero-2:#34424d;--hero-3:#587083;--lime:#2b9cc9;--lime-2:#5cc0e6;--lime-ink:#1b6a8a;--lime-on:#ffffff;--lime-soft:rgba(43,156,201,.16);--bg:#f3f5f7;--surface:#fff;--surface-2:#f6f8f9;--surface-3:#e8ecef;--ink:#18222b;--ink-2:#506070;--ink-3:#7f8e9b;--line:#e0e5e9;--line-2:#c9d1d8}
 :root[data-theme="dark"][data-pal="emerald"],:root[data-theme="dark"]{--brand:#1f8a73;--brand-2:#23a085;--brand-3:#2fb898;--hero-1:#0a2e27;--hero-2:#10443a;--hero-3:#17705e;--lime:#d6b26a;--lime-2:#e8cd92;--lime-ink:#efdca8;--lime-on:#2a1f05;--lime-soft:rgba(214,178,106,.18);--bg:#08130f;--surface:#0e1b18;--surface-2:#132522;--surface-3:#1a302b;--ink:#eaf4f0;--ink-2:#a9bfb8;--ink-3:#6f8982;--line:#1f3430;--line-2:#2b4640}
 :root[data-theme="dark"][data-pal="navy"]{--brand:#3a68a3;--brand-2:#4a7bbb;--brand-3:#5e90cf;--hero-1:#0b1830;--hero-2:#14294a;--hero-3:#25497d;--lime:#d6b26a;--lime-2:#e8cd92;--lime-ink:#efdca8;--lime-on:#2a1f05;--lime-soft:rgba(214,178,106,.18);--bg:#080e19;--surface:#0e1624;--surface-2:#131d2f;--surface-3:#1a2740;--ink:#eaf0fa;--ink-2:#a9b8d0;--ink-3:#7084a3;--line:#202d45;--line-2:#2d3e5c}
-:root[data-theme="dark"][data-pal="burgundy"]{--brand:#b04458;--brand-2:#c5566a;--brand-3:#d86d80;--hero-1:#2e0a13;--hero-2:#4a1522;--hero-3:#7d2b3d;--lime:#d6b26a;--lime-2:#e8cd92;--lime-ink:#efdca8;--lime-on:#2a1f05;--lime-soft:rgba(214,178,106,.18);--bg:#120a0c;--surface:#1c1013;--surface-2:#251619;--surface-3:#321e22;--ink:#f8ecee;--ink-2:#cfb0b5;--ink-3:#9a7a80;--line:#3a2327;--line-2:#4d3236}
+:root[data-theme="dark"][data-pal="graphite"]{--brand:#b04458;--brand-2:#c5566a;--brand-3:#d86d80;--hero-1:#2e0a13;--hero-2:#4a1522;--hero-3:#7d2b3d;--lime:#d6b26a;--lime-2:#e8cd92;--lime-ink:#efdca8;--lime-on:#2a1f05;--lime-soft:rgba(214,178,106,.18);--bg:#120a0c;--surface:#1c1013;--surface-2:#251619;--surface-3:#321e22;--ink:#f8ecee;--ink-2:#cfb0b5;--ink-3:#9a7a80;--line:#3a2327;--line-2:#4d3236}
 :root[data-theme="dark"][data-pal="slate"]{--brand:#5b7488;--brand-2:#6c87a0;--brand-3:#82a0ba;--hero-1:#141b21;--hero-2:#222d36;--hero-3:#3f5566;--lime:#5cc0e6;--lime-2:#8dd6f0;--lime-ink:#c6ecf8;--lime-on:#06222e;--lime-soft:rgba(92,192,230,.18);--bg:#0b1014;--surface:#11171c;--surface-2:#171f26;--surface-3:#1f2932;--ink:#ecf1f5;--ink-2:#aab7c2;--ink-3:#768593;--line:#26313a;--line-2:#34424d}
 .theme-pick.three{grid-template-columns:repeat(3,1fr)}
 .tp.auto .mock{background:linear-gradient(90deg,#f6f8f7 50%,#10201c 50%)}
@@ -1613,6 +1613,15 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .per-stick{position:sticky;top:0;z-index:30;padding:8px 0;margin:0 -2px;background:var(--bg,#f4f7f5)}
 .per-stick .seg button{min-height:50px;font-size:17px;font-weight:800}
 .badge.new,.wd.today i,.conn.on .dot,.rp-go,.success .chk::after,.intro-ring::after,.intro-ring::before,.splash .lg::before,.splash .lg::after{animation:none!important}
+:root[data-pal="graphite"]{--brand:#2b3138;--brand-2:#3a424b;--brand-3:#56616d;--hero-1:#14171b;--hero-2:#23272d;--hero-3:#4b5560;--lime:#aeb7c1;--lime-2:#c9d1d9;--lime-ink:#2b3138;--lime-on:#14171b;--lime-soft:rgba(120,130,140,.18);--bg:#f1f2f4;--surface:#fff;--surface-2:#f5f6f7;--surface-3:#e5e8ea;--ink:#16191d;--ink-2:#4b5560;--ink-3:#7b848d;--line:#dfe2e6;--line-2:#c4c9cf}
+:root[data-theme="dark"][data-pal="graphite"]{--brand:#5f6b78;--brand-2:#707d8b;--brand-3:#8896a5;--hero-1:#0c0e10;--hero-2:#1b1f24;--hero-3:#343b43;--lime:#d5dbe2;--lime-2:#eef1f4;--lime-ink:#e6eaee;--lime-on:#101316;--lime-soft:rgba(213,219,226,.16);--bg:#0b0c0e;--surface:#14171a;--surface-2:#1a1e22;--surface-3:#23282d;--ink:#eef0f2;--ink-2:#b3bac2;--ink-3:#7c858e;--line:#262b30;--line-2:#3a424a}
+.hzb{background:var(--surface)!important;border:2px solid var(--brand-3)!important;color:var(--ink)!important}
+.hzb.on{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;box-shadow:0 8px 16px -8px var(--brand)}
+.hzq{background:var(--surface)!important;border:1px solid var(--line-2)!important}
+.hz-range{background:var(--surface-3)!important;color:var(--ink)!important}.hz-range b{color:var(--brand)!important}
+:root[data-theme="dark"] .hz-range b{color:var(--lime)!important}
+.hzh i{background:var(--lime)!important;color:var(--lime-on)!important}
+.rc-act .btn.primary{background:var(--brand)!important}
 </style>
 <script>window.__APPKEY='attend';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2666,7 +2675,7 @@ S.memoSub = (s, logs) => {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) S.haptic && S.haptic(4); });
 
 /* ---------- ألوان التطبيق (مشتركة) ---------- */
-S.PALS = [['emerald', 'أخضر وذهبي', '#0f5b4d', '#d6b26a'], ['navy', 'أزرق وذهبي', '#1b3a63', '#d6b26a'], ['burgundy', 'أحمر وذهبي', '#7a1f2e', '#d6b26a'], ['slate', 'رمادي وسماوي', '#34424d', '#5cc0e6']];
+S.PALS = [['emerald', 'أخضر وذهبي', '#0f5b4d', '#d6b26a'], ['navy', 'أزرق وذهبي', '#1b3a63', '#d6b26a'], ['graphite', 'أسود ورصاصي', '#23272d', '#aeb7c1'], ['slate', 'رمادي وسماوي', '#34424d', '#5cc0e6']];
 S.palGet = () => { try { return localStorage.getItem('pal') || 'emerald'; } catch (e) { return 'emerald'; } };
 document.documentElement.dataset.pal = S.palGet();
 S.palPickerHTML = () => `<div class="pals">${S.PALS.map(([k, l, a, c]) => `<button class="pal tap ${S.palGet() === k ? 'on' : ''}" data-pal="${k}"><i style="background:linear-gradient(135deg,${a},${c})"></i><span>${l}</span></button>`).join('')}</div>`;
