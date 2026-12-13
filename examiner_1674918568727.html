@@ -2896,6 +2896,11 @@ const SHEET_CSS = `
   .sdoc table.main td{overflow:hidden}
   .sdoc .y,.sdoc .n{display:inline-block;min-width:54px;padding:3px 0;border-radius:8px;font-size:14.5px;font-weight:800}
   .sdoc .y{background:linear-gradient(#f4fbf7,#c5e3d3);color:#2d7a57;box-shadow:0 2px 4px rgba(13,66,54,.32),inset 0 1px 0 #fff;border:1px solid #a9d2bd}
+  .sdoc .ses{min-width:84px;padding:3px 8px;font-size:12.5px}
+  .sdoc table.main{box-shadow:0 5px 16px rgba(13,66,54,.22);border-radius:8px}
+  .sdoc .rvbar,.sdoc .six,.sdoc .foot .verse,.sdoc .cmt{border:none!important;box-shadow:0 5px 14px rgba(13,66,54,.22),0 1px 2px rgba(13,66,54,.2)}
+  .sdoc .band,.sdoc .meta{box-shadow:0 5px 14px rgba(13,66,54,.3)}
+  .sdoc .meta{border:none}
   .sdoc .n{background:linear-gradient(#fdf1ef,#f0cfca);color:#a4483f;box-shadow:0 2px 4px rgba(120,40,30,.28),inset 0 1px 0 #fff;border:1px solid #e3b5ae}
   .sdoc .cmt{margin-top:6px;background:#fff;border:1.5px solid #0d4236;border-radius:8px;padding:6px 14px}
   .sdoc .cmt .cl{font-size:13px;color:#8a6a24;font-weight:800}
@@ -2928,6 +2933,13 @@ const SHEET_CSS = `
   .sdoc .brand{display:none}
 `;
 S.SHEET_CSS = SHEET_CSS;
+S.juzNums = (a) => {
+  a = [...new Set((Array.isArray(a) ? a : []).map(Number))].filter((n) => n >= 1 && n <= 30).sort((x, y) => x - y);
+  if (!a.length) return '';
+  if (a.length <= 6) return a.join(' ');
+  const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
+  return runs.map((r) => (r.length >= 3 ? `من ${r[0]} إلى ${r[r.length - 1]}` : r.join(' '))).join('، ');
+};
 S.juzCountLabel = (u) => {
   if (!(u > 0)) return '—';
   const w = Math.floor(u), h = u - w >= 0.5 ? ' ونصف' : '';
@@ -2959,17 +2971,17 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
     const e = E[i], ok = isCounted(e), hz = ok && e.hifz ? arr(e.hifz.pages) : null;
     const cl = (t, big) => { t = String(t || ''); const z = t.length <= 12 ? big : t.length <= 22 ? big - 2.5 : t.length <= 34 ? big - 4 : big - 5.5; return t ? `<div class="cl" style="font-size:${Math.max(z, 9)}px">${S.esc(t)}</div>` : ''; };
     const pgs = hz ? cl(hz.length > 4 ? S.pageRanges(hz) : hz.join('، '), 15) : '';
-    const rep = hz ? yn(e.repeat && e.repeat !== 'none' ? 'yes' : 'no') : '';
+    const rep = hz ? (e.repeat && e.repeat !== 'none' ? '<span class="y ses">' + (e.repeat === 'two15' ? 'جلستان' : 'جلسة واحدة') + '</span>' : yn('no')) : '';
     const rabt = ok ? (e.rabt === 'none' ? '' : yn(e.rabt)) : '';
-    const rev = ok && Array.isArray(e.rev) ? cl(e.revTxt || e.rev.join('، '), 13.5) : '';
+    const rev = ok && Array.isArray(e.rev) ? cl(S.juzNums(e.rev), 13.5) : '';
     return `<tr>
       <td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
       <td class="pg">${pgs}</td>
-      <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
+      <td>${hz ? yn(e.listen === 'tasmee' ? 'yes' : 'no') : ''}</td>
       <td>${hz ? yn(e.itqan) : ''}</td>
       <td>${hz ? yn(e.tilawa) : ''}</td>
       <td>${rep}</td>
-      <td>${ok ? yn(e.listen === 'tasmee' ? 'yes' : 'no') : ''}</td>
+      <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
       <td>${rabt}</td>
       <td>${ok ? yn(e.link) : ''}</td>
       <td class="rv">${rev}</td></tr>`;
@@ -2991,7 +3003,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
       </div>
     </header>
     <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').join('')}</colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التسميع على الشيخ غيباً</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th>الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
+      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th>الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
     </tr></thead><tbody>${rows}</tbody></table>
     ${rvBar}
     <div class="six">
@@ -3179,7 +3191,8 @@ S.sheetCanvas = async (o) => {
 
   const L = 38, R = W - 38, CW = R - L;
   // الترويسة
-  box(L, 36, CW, 66, 10, GREEN); c.fillStyle = GOLD; c.fillRect(L + 6, 99, CW - 12, 3);
+  const card3 = (x, y0, w, h, r, fill) => { c.save(); c.shadowColor = 'rgba(13,66,54,.30)'; c.shadowBlur = 14; c.shadowOffsetY = 4; rr(x, y0, w, h, r); c.fillStyle = fill; c.fill(); c.restore(); };
+  card3(L, 36, CW, 66, 10, GREEN); c.fillStyle = GOLD; c.fillRect(L + 6, 99, CW - 12, 3);
   const lx = R - 38;
   c.save(); c.beginPath(); c.arc(lx, 69, 28, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = GOLD; c.stroke(); c.clip();
   if (logo) c.drawImage(logo, lx - 25, 69 - 25, 50, 50); c.restore();
@@ -3194,7 +3207,7 @@ S.sheetCanvas = async (o) => {
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revUnitsLabel(LOGS, wk), 1.4]];
   const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 110, MH = 32;
-  box(L, MY, CW, MH, 8, GREEN2, GOLD, 1.2);
+  card3(L, MY, CW, MH, 8, GREEN2);
   metas.forEach(([k, v, f], i) => {
     const w = CW * f / mTot, x1 = mx, x0 = mx - w; mx = x0;
     if (i) { c.strokeStyle = GOLD; c.lineWidth = 1; c.beginPath(); c.moveTo(x1, MY + 4); c.lineTo(x1, MY + MH - 4); c.stroke(); }
@@ -3205,11 +3218,11 @@ S.sheetCanvas = async (o) => {
   });
 
   // الجدول
-  const TY = 152, HH = 56, RH = 44, cols = [112, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const TY = 152, HH = 56, RH = 42, cols = [112, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   const rest = (CW - cols[0]) / 9; for (let i = 1; i < 10; i++) cols[i] = rest;
-  const heads = ['اليوم والتاريخ', 'رقم الصفحة', 'التسميع على الشيخ غيباً', 'إتقان الحفظ', 'التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل', 'التكرار ٣٠ مرة بتأنٍّ وترتيل', 'التسميع على الشيخ حفظاً', 'ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل', 'الربط العام بتأنٍّ وترتيل', 'أجزاء المراجعة بأرقامها'];
+  const heads = ['اليوم والتاريخ', 'رقم الصفحة', 'التصحيح على الشيخ', 'إتقان الحفظ', 'التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل', 'التكرار ٣٠ مرة بتأنٍّ وترتيل', 'التسميع على الشيخ حفظاً', 'ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل', 'الربط العام بتأنٍّ وترتيل', 'أجزاء المراجعة بأرقامها'];
   const TH = HH + RH * 7;
-  box(L, TY, CW, TH, 6, '#fff'); 
+  card3(L, TY, CW, TH, 6, '#fff');
   c.save(); rr(L, TY, CW, TH, 6); c.clip();
   c.fillStyle = GREEN; c.fillRect(L, TY, CW, HH);
   let x = R;
@@ -3220,7 +3233,7 @@ S.sheetCanvas = async (o) => {
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, k) => txt(l, cx, y0 + k * lh, F(800, z), '#fff'));
   });
-  const yn = (v, cx, cy) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = 56, h = 28; c.save(); c.shadowColor = ok ? 'rgba(13,66,54,.35)' : 'rgba(120,40,30,.3)'; c.shadowBlur = 5; c.shadowOffsetY = 2.5; const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, ok ? '#f4fbf7' : '#fdf1ef'); gr.addColorStop(1, ok ? '#c5e3d3' : '#f0cfca'); rr(cx - w / 2, cy - h / 2, w, h, 9); c.fillStyle = gr; c.fill(); c.restore(); rr(cx - w / 2 + 0.5, cy - h / 2 + 0.5, w - 1, h - 1, 9); c.lineWidth = 1; c.strokeStyle = ok ? '#a9d2bd' : '#e3b5ae'; c.stroke(); txt(ok ? 'نعم' : 'لا', cx, cy, F(800, 15), ok ? '#2d7a57' : '#a4483f'); };
+  const yn = (v, cx, cy, lab) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = lab ? 98 : 56, h = 28; c.save(); c.shadowColor = ok ? 'rgba(13,66,54,.35)' : 'rgba(120,40,30,.3)'; c.shadowBlur = 5; c.shadowOffsetY = 2.5; const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, ok ? '#f4fbf7' : '#fdf1ef'); gr.addColorStop(1, ok ? '#c5e3d3' : '#f0cfca'); rr(cx - w / 2, cy - h / 2, w, h, 9); c.fillStyle = gr; c.fill(); c.restore(); rr(cx - w / 2 + 0.5, cy - h / 2 + 0.5, w - 1, h - 1, 9); c.lineWidth = 1; c.strokeStyle = ok ? '#a9d2bd' : '#e3b5ae'; c.stroke(); txt(lab || (ok ? 'نعم' : 'لا'), cx, cy, F(800, lab ? 13.5 : 15), ok ? '#2d7a57' : '#a4483f'); };
   const isOk = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
   dates.forEach((d, r) => {
     const y0 = TY + HH + r * RH, cy = y0 + RH / 2;
@@ -3231,20 +3244,20 @@ S.sheetCanvas = async (o) => {
     txt(S.DAYS[S.dayIdx(d)], xs[0][0] - 10, cy - 8, F(800, 15), GREEN, 'right');
     txt(S.hijri(d, false), xs[0][0] - 10, cy + 10, F(400, 11.5), MUTE, 'right');
     if (hz && hz.length) cell2(hz.length > 4 ? S.pageRanges(hz) : hz.join('، '), cx(1), cy, cols[1] - 10, 800, 15, '#1f6b58');
-    if (hz) { yn(e.sheikh || e.correct, cx(2), cy); yn(e.itqan, cx(3), cy); yn(e.tilawa, cx(4), cy); yn(e.repeat && e.repeat !== 'none' ? 'yes' : 'no', cx(5), cy); }
-    if (ok) { yn(e.listen === 'tasmee' ? 'yes' : 'no', cx(6), cy); if (e.rabt !== 'none') yn(e.rabt, cx(7), cy); yn(e.link, cx(8), cy); }
-    if (ok && Array.isArray(e.rev) && e.rev.length) cell2(e.revTxt || e.rev.join('، '), cx(9), cy, cols[9] - 10, 600, 14, INK);
+    if (hz) { yn(e.listen === 'tasmee' ? 'yes' : 'no', cx(2), cy); yn(e.itqan, cx(3), cy); yn(e.tilawa, cx(4), cy); if (e.repeat && e.repeat !== 'none') yn('yes', cx(5), cy, e.repeat === 'two15' ? 'جلستان' : 'جلسة واحدة'); else yn('no', cx(5), cy); yn(e.sheikh || e.correct, cx(6), cy); }
+    if (ok) { if (e.rabt !== 'none') yn(e.rabt, cx(7), cy); yn(e.link, cx(8), cy); }
+    if (ok && Array.isArray(e.rev) && e.rev.length) cell2(S.juzNums(e.rev), cx(9), cy, cols[9] - 10, 600, 14, INK);
   });
   c.strokeStyle = LINE; c.lineWidth = 1;
   for (let r = 1; r < 7; r++) { const y = TY + HH + r * RH; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); }
   for (let i = 1; i < 10; i++) { const xx = xs[i][0]; c.beginPath(); c.moveTo(xx, TY); c.lineTo(xx, TY + TH); c.stroke(); }
-  c.restore(); box(L, TY, CW, TH, 6, null, GREEN, 1.8);
+  c.restore();
 
   // أجزاء المراجعة
   let y = TY + TH + 10;
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
   if (rs.need) {
-    const bh = 58; box(L, y, CW, bh, 8, '#fff', GOLD, 1.5);
+    const bh = 58; card3(L, y, CW, bh, 8, '#fff');
     txt('أجزاء المراجعة هذا الأسبوع', R - 12, y + 14, F(800, 14), GREEN, 'right');
     txt(`المطلوب ${rs.need} · راجعت ${rs.done.length}`, R - 230, y + 14, F(600, 13), MUTE, 'right');
     [['تمت', GREEN, null], ['لم تُراجع', '#fff', GOLD], ['غير محفوظ', '#eceee9', '#d3d9d4']].forEach(([l, f, s], i) => { const lx2 = L + 12 + (2 - i) * 82 + 0; box(lx2 + 56, y + 8, 12, 12, 3, f, s, 1); txt(l, lx2 + 50, y + 14, F(400, 12), MUTE, 'right'); });
@@ -3260,17 +3273,17 @@ S.sheetCanvas = async (o) => {
 
   // تكرار الست
   const six = blank ? null : (SIX || {})[wk], sh = 74;
-  box(L, y, CW, sh, 8, '#fff', GOLD, 1.5);
+  card3(L, y, CW, sh, 8, '#fff');
   txt('هل قمت بتكرار الست (٦ مرات أو أكثر) بعد التسميع وتصحيح الأخطاء؟', R - 16, y + 20, F(800, 17), GREEN, 'right');
   txt('تكون الأوجه في تكرار الست متتابعة في وقت واحد مع الحرص على رفع الصوت والتأني · يكون يوم الجمعة أو السبت', R - 16, y + 44, F(600, 12.5), '#8a6a24', 'right');
   const sixDay = blank ? '' : six && six.date ? `يوم الإجابة: ${S.DAYS[S.dayIdx(S.fromKey(six.date))]}` : '';
   if (sixDay) txt(sixDay, R - 16, y + 62, F(700, 12.5), MUTE, 'right');
-  [['نعم', six && six.ans === 'yes', L + 16 + 120 + 12], ['لا', six && six.ans === 'no', L + 16]].forEach(([l, on, bx]) => { box(bx, y + 18, 120, 38, 9, on ? GREEN : '#fff', GREEN, 1.6); txt(l, bx + 60, y + 37, F(800, 18), on ? '#fff' : GREEN); });
+  [['نعم', six && six.ans === 'yes', L + 16 + 120 + 12], ['لا', six && six.ans === 'no', L + 16]].forEach(([l, on, bx]) => { card3(bx, y + 18, 120, 38, 9, on ? GREEN : '#fff'); txt(l, bx + 60, y + 37, F(800, 18), on ? '#fff' : GREEN); });
   y += sh + 10;
 
   // الآية
   const vh = Math.min(66, H - 30 - y);
-  box(L, y, CW, vh, 8, '#f5efdc', GOLD, 1.5);
+  card3(L, y, CW, vh, 8, '#f5efdc');
   txt('وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ', W / 2, y + vh * 0.42, F(400, 22), GREEN);
   const issued = blank || !issuer ? '' : (issuer === 'student' ? ' · تم الإصدار من الطالب' : ' · تم الإصدار من المشرف');
   txt('سورة القمر · الآية ١٧' + issued, W / 2, y + vh * 0.80, F(700, 12.5), '#8a6a24');
@@ -3659,7 +3672,7 @@ S.logoImg = () => new Promise((res) => { if (S._logoImg) return res(S._logoImg);
 S.weeklyAttSheet = ({ students }) => {
   let wk = S.weekKey(new Date()), urls = [], token = 0;
   const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
-    <button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
+    <div class="card flat" style="padding:12px 14px;margin:12px 0 0;line-height:1.9"><div style="font-weight:800;margin-bottom:4px">طريقة قراءة الكشف</div><div class="small">✔ دائرة خضراء بعلامة صح: <b>حاضر</b></div><div class="small">كلمة <b>غائب</b>: لم يحضر</div><div class="small">نقطة صغيرة: لم يُسجَّل بعد</div><div class="small muted">الأسماء مرتبة أبجدياً، 15 طالباً في كل صفحة</div></div><button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
   const prev = sh.body.querySelector('#wkPrev'), btn = sh.body.querySelector('#wkPdf');
   const load = async () => {
     const my = ++token, ds = S.weekDates(wk);
@@ -4111,7 +4124,7 @@ function menu() {
     <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">تغيير كلمة المرور</span></button>
     <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>
     <button class="li tap" data-a="about"><span class="lic">${ic.info}</span><span class="grow t">تعريف بالبرنامج</span></button>
-    <button class="li tap" data-wa type="button"><span class="lic" style="background:#25D366;color:#fff">${`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.28.55-.35.73-.35h.52c.17 0 .39-.06.61.47.22.55.76 1.9.83 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.17-.29.37-.41.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.18 1.37z"/></svg>`}</span><span class="grow t">تواصل</span></button><button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button></div>`,
+    <button class="li tap" data-wa type="button"><span class="lic">${`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.28.55-.35.73-.35h.52c.17 0 .39-.06.61.47.22.55.76 1.9.83 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.17-.29.37-.41.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.18 1.37z"/></svg>`}</span><span class="grow t">التواصل مع دعم التطبيق</span></button><button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button></div>`,
     onClose: () => setTimeout(render, 450) });
   sh.body.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'prog') S.programSheet(); else if (b.dataset.a === 'att') S.attendanceSheet({ students: st.students }); else if (b.dataset.a === 'wkatt') S.weeklyAttSheet({ students: st.students }); else if (b.dataset.a === 'mypass') S.changeMyPassword('examiner'); else if (b.dataset.a === 'about') S.staffAbout(); else S.gateLogout('examiner'); };
 }
@@ -4595,7 +4608,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-(function(){function go(){var u='https://wa.me/966551477612';var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
+(function(){function go(){var u='https://wa.me/966557852201';var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-wa]');if(!t)return;e.preventDefault();e.stopPropagation();go();},true);})();
 </script>
 </body>
