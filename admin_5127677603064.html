@@ -1615,9 +1615,46 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 :root[data-theme="dark"] .hz-range b{color:var(--lime)!important}
 .hzh i{background:var(--lime)!important;color:var(--lime-on)!important}
 .rc-act .btn.primary{background:var(--brand)!important}
+
+/* ===== v1.9.3: صفحة إحصاء عن الطالب ===== */
+@keyframes deIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.de-q{background:var(--surface);border:1px solid var(--line-2);border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 6px 18px -12px rgba(0,0,0,.35);animation:deIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.de-q h3{margin:0 0 12px;font-size:16px;font-weight:800;line-height:1.6}
+.de-g{display:grid;gap:10px}.de-g.c2{grid-template-columns:1fr 1fr}.de-g.c3{grid-template-columns:repeat(3,1fr)}
+.de-b{min-height:54px;border-radius:15px;border:2px solid var(--brand-3,#cfd8d3);background:var(--surface);color:var(--ink);font:800 15.5px var(--font);padding:6px 8px;line-height:1.4;box-shadow:0 5px 0 rgba(0,0,0,.14),0 10px 18px -10px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
+.de-b:active,.de-j:active,.de-pm:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.de-b.on,.de-j.on{background:linear-gradient(180deg,#f6dc82,#e2b640 55%,#c9961f);border-color:#b8891f;color:#3a2800;box-shadow:0 5px 0 #8a6510,0 12px 20px -8px rgba(201,150,31,.6)}
+.de-amt{display:flex;align-items:center;justify-content:center;gap:18px}
+.de-pm{width:58px;height:58px;border-radius:18px;border:2px solid var(--brand-3,#cfd8d3);background:var(--surface);color:var(--brand);font:900 28px var(--font);box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.de-av{min-width:96px;text-align:center}.de-av b{display:block;font-size:38px;font-weight:900;color:var(--brand)}.de-av small{color:var(--ink-2);font-weight:700}
+.de-from{margin-top:12px}.de-from label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
+.de-res{margin-top:12px;padding:11px;border-radius:14px;background:var(--surface-3,#eef2ef);text-align:center;font-weight:800;color:var(--ink)}
+.de-jg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.de-j{aspect-ratio:1;border-radius:14px;border:2px solid var(--brand-3,#cfd8d3);background:var(--surface);color:var(--ink);font:800 17px var(--font);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+
+/* ===== v1.9.3: شريط سفلي ثابت، التمرير داخل الحاوية فقط، بلا نزول وصعود ===== */
+html:has(.shell),body:has(.shell){height:100%;overflow:hidden!important;overscroll-behavior:none}
+body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+@keyframes tabIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes kidIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.view.on>*{animation-duration:.4s!important}
+.tabbar{transform:translateX(-50%)!important;will-change:auto}
+.tabbar button:active{transform:scale(.92)}
+.tabbar button.on svg{animation:tabPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tabPop{0%{transform:scale(.7)}100%{transform:translateY(-1px) scale(1.08)}}
+
+.att-fl{display:flex;flex-wrap:wrap;gap:9px;padding:4px 2px 8px}
+.att-f{flex:1 1 auto;height:42px;padding:0 14px;border-radius:14px;border:2px solid var(--brand-3,#cfd8d3);background:var(--surface);color:var(--ink);font:800 14px var(--font);box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .15s}
+.att-f:active{transform:translateY(3px)}
+.att-f.on{background:linear-gradient(180deg,#f6dc82,#e2b640 55%,#c9961f);border-color:#b8891f;color:#3a2800;box-shadow:0 4px 0 #8a6510}
+.att-wa{width:44px;height:44px;border-radius:14px;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.att-wa:active{transform:translateY(3px);box-shadow:none}
+.att-row{animation:deIn .4s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms)}
+@keyframes deIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 </style>
 <script>window.__APPKEY='admin';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
+<script>(function(){var w=window.scrollTo.bind(window);window.scrollTo=function(a,b){var sh=document.querySelector('.shell');if(!sh)return w(a,b);var t=(a&&typeof a==='object')?(a.top||0):(b||0);try{sh.scrollTo({top:t,behavior:(a&&a.behavior)||'auto'})}catch(e){sh.scrollTop=t}}})();</script>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -2223,8 +2260,9 @@ S.L = {
   revShort: (v) => (!v ? '—' : v === 'none' ? 'لم يراجع' : `${S.revLabel(v.n)} (${v.p1} إلى ${v.p2})`),
   hifz: (d) => (!d || d.newHifz !== 'yes' ? 'لا يوجد' : `${S.amountLabel(d.amount)} · ص ${d.page}${d.pageEnd && d.pageEnd !== d.page ? ' إلى ' + d.pageEnd : ''} · ${d.surah || ''}`)
 };
-S.GRADES = ['ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'يحتاج مراجعة'];
-S.gradeColor = (g) => ({ 'ممتاز': 'ok', 'جيد جداً': 'ok', 'جيد': 'info', 'مقبول': 'warn', 'يحتاج مراجعة': 'bad' }[g] || '');
+S.GRADES = ['ممتاز جداً', 'ممتاز', 'جيد جداً', 'جيد', 'يحتاج مراجعة', 'مقبول'];
+S.GRADES_BY = { hifz: S.GRADES, tajweed: ['ممتاز جداً', 'ممتاز', 'جيد جداً', 'جيد', 'يحتاج تجويد', 'مقبول'], perf: ['ممتاز جداً', 'ممتاز', 'جيد جداً', 'جيد', 'يحتاج أداء', 'مقبول'] };
+S.gradeColor = (g) => ({ 'ممتاز جداً': 'ok', 'ممتاز': 'ok', 'جيد جداً': 'ok', 'جيد': 'info', 'مقبول': 'warn', 'يحتاج مراجعة': 'bad', 'يحتاج تجويد': 'bad', 'يحتاج أداء': 'bad' }[g] || '');
 
 /* ملخص أسبوع من سجلاته */
 S.weekSummary = (wk, week) => {
@@ -2251,7 +2289,7 @@ S.weekGrade = (sm, exam) => {
   const s = sm.sent; if (!s) return '—';
   const el = sm.wk === S.weekKey(new Date()) ? S.dayIdx(new Date()) + 1 : 7;
   const score = Math.min(1, s / el) * 70 + (sm.six ? 10 : 0) + (sm.rev / Math.max(1, s)) * 10 + (sm.link / Math.max(1, s)) * 10;
-  return score >= 90 ? 'ممتاز' : score >= 78 ? 'جيد جداً' : score >= 62 ? 'جيد' : score >= 45 ? 'مقبول' : 'يحتاج متابعة';
+  return score >= 95 ? 'ممتاز جداً' : score >= 88 ? 'ممتاز' : score >= 78 ? 'جيد جداً' : score >= 62 ? 'جيد' : score >= 45 ? 'مقبول' : 'يحتاج متابعة';
 };
 /* نص الأرشيف المنظم */
 S.archiveText = (wk, week, exam) => {
@@ -2301,6 +2339,7 @@ S.examCardHTML = (ex, isNew) => `
   <div class="exam-card rise">
     <div class="row between"><div class="row"><div class="stat" style="padding:0;border:0;box-shadow:none;background:none"><div class="ic" style="margin:0">${S.ic.award}</div></div><div><div class="small muted">نتيجة الاختبار الأسبوعي</div><div class="grade">${S.esc(ex.overall || '—')}</div></div></div>${isNew ? '<span class="badge new">جديد</span>' : ''}</div>
     <div class="eg"><div><div class="k">الحفظ</div><div class="v">${S.esc(ex.hifz || '—')}</div></div><div><div class="k">التجويد</div><div class="v">${S.esc(ex.tajweed || '—')}</div></div><div><div class="k">الأداء</div><div class="v">${S.esc(ex.perf || '—')}</div></div></div>
+    ${ex.wk ? `<p class="tiny" style="margin:10px 0 0;text-align:center"><b>الاختبار عن الأسبوع:</b> ${S.weekRangeLong(ex.wk)}</p>` : ''}${ex.range ? `<p class="tiny" style="margin:4px 0 0;text-align:center">${S.esc(ex.range)}</p>` : ''}
     ${ex.notes ? `<p class="small" style="margin:12px 0 0"><b>ملاحظات:</b> ${S.esc(ex.notes)}</p>` : ''}
     <p class="tiny faint" style="margin:8px 0 0">المختبر: ${S.esc(ex.examiner || '—')} · ${S.esc(ex.hijri || '')}</p>
   </div>`;
@@ -2590,7 +2629,7 @@ S.aboutHTML = () => `
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
   </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.1</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.3</div>
 `;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -3018,7 +3057,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         <div><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
         <div><span>الحفظ هذا الأسبوع</span><b>${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
         <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revUnitsLabel(LOGS, wk)}</b></div>
-        ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
+        ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.overall || ''))}</b></div>` : ''}
       </div>
     </header>
     <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
@@ -3737,7 +3776,7 @@ S.weeklyAttSheet = ({ students }) => {
 };
 
 S.attendanceSheet = ({ students }) => {
-  let dk = S.todayKey(), per = 'asr', data = {}, off = null;
+  let dk = S.todayKey(), per = 'asr', data = {}, off = null, flt = 'all';
   const sh = S.sheet({ title: 'الحضور والغياب', full: true, html: '<div id="atB"></div>', onClose: () => off && off() });
   const ids = Object.keys(students).sort((a, b) => String(students[a].name).localeCompare(students[b].name, 'ar'));
   const nm = (id) => S.esc(students[id].name);
@@ -3748,21 +3787,26 @@ S.attendanceSheet = ({ students }) => {
     const grp = (title, list, cls) => list.length ? `<div class="sec"><h3>${title} (${list.length})</h3></div><div class="list">${list.map((id) => `<div class="li tap" data-aid="${id}"><span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${nm(id)}</span><span class="s">${S.esc(S.attText(rec[id]))}</span></span><span class="badge ${cls}">${S.ATT_LABEL[rec[id].s]}</span></div>`).join('')}</div>` : '';
     const absIds = ids.filter((id) => rec[id] && !['p', 'l'].includes(rec[id].s)), lateIds = ids.filter((id) => rec[id] && rec[id].s === 'l');
     const chips = (title, list) => list.length ? `<div class="sec"><h3>${title} (${list.length})</h3></div><div class="chips">${list.map((id) => `<span class="chip">${nm(id)}</span>`).join('')}</div>` : '';
+    const FL = [['all', `الكل (${ids.length})`], ['p', `حاضر (${pres})`], ['l', `متأخر (${late})`], ['a', `غائب (${abs})`], ['m', `لم يُسجَّل (${miss})`]];
+    const keep = (id) => (flt === 'all' ? true : flt === 'p' ? rec[id] && rec[id].s === 'p' : flt === 'l' ? rec[id] && rec[id].s === 'l' : flt === 'a' ? rec[id] && !['p', 'l'].includes(rec[id].s) : !rec[id]);
+    const rowsH = ids.filter(keep).map((id) => { const r = rec[id], s = students[id], cls = !r ? '' : r.s === 'p' ? 'ok' : r.s === 'l' ? 'warn' : 'bad';
+      const wa = flt === 'a' && s.phone ? `<button type="button" class="att-wa tap" data-wa="${id}" aria-label="رسالة واتساب"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.46.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.27.46l-.41.48c-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.22 1.36.28.14.44.11.6-.07.16-.19.69-.8.87-1.08.18-.27.37-.23.62-.14.25.09 1.6.75 1.88.89.27.14.46.21.52.32.07.11.07.66-.18 1.35z"/></svg></button>` : '';
+      return `<div class="li tap att-row" style="--i:${Math.min(ids.indexOf(id), 10)}" data-aid="${id}"><span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${nm(id)}</span><span class="s">${r ? S.esc(S.attText(r)) : 'لم يُسجَّل'}</span></span>${r ? `<span class="badge ${cls}">${S.ATT_LABEL[r.s]}</span>` : ''}${wa}</div>`; }).join('');
     S.$('#atB', sh.el).innerHTML = `
-      <button class="btn primary block tap" data-wkrep style="margin-bottom:12px">${ic.pdf} الكشف الأسبوعي (PDF) · كل الأسماء والفترات</button>
-      <div class="rs-weeknav"><button class="icon-btn tap" data-d="-1">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</div><div class="tiny faint">${dk === S.todayKey() ? 'اليوم' : dk}</div></div><button class="icon-btn tap" data-d="1" ${dk >= S.todayKey() ? 'disabled' : ''}>${ic.chevL}</button></div>
+      <div class="rs-weeknav"><button class="icon-btn tap" data-d="-1">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${dk === S.todayKey() ? 'اليوم' : dk}</div></div><button class="icon-btn tap" data-d="1" ${dk >= S.todayKey() ? 'disabled' : ''}>${ic.chevL}</button></div>
       <div class="seg" style="margin:12px 0">${S.ATT_PERIODS.map(([k, l]) => `<button data-p="${k}" class="${per === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><b>${pres}</b><span>حاضر</span></div><div class="kpi"><b>${late}</b><span>متأخر</span></div><div class="kpi"><b>${abs}</b><span>غائب</span></div><div class="kpi"><b>${miss}</b><span>لم يُسجَّل</span></div></div>
-      ${mark ? '' : '<div class="card"><div class="empty"><h4>لم يُسجَّل حضور هذه الفترة بعد</h4></div></div>'}
-      ${grp('الغائبون', absIds, 'bad')}${grp('المتأخرون', lateIds, 'warn')}
-      ${chips('الحاضرون', ids.filter((id) => rec[id] && rec[id].s === 'p'))}${mark ? chips('لم يُسجَّل', ids.filter((id) => !rec[id])) : ''}`;
+      <div class="att-fl">${FL.map(([k, l]) => `<button type="button" class="att-f tap ${flt === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+      ${flt === 'a' && abs ? '<p class="tiny faint" style="margin:6px 2px 0;text-align:center">اضغط زر واتساب بجانب الطالب لإرسال رسالة له</p>' : ''}
+      <div class="list" style="margin-top:10px">${rowsH || '<div class="empty" style="padding:20px"><h4>لا يوجد طلاب في هذا التصنيف</h4></div>'}</div>`;
   };
   const sub = () => {
     off && off(); const r = S.ref('attendance/' + dk), fn = r.on('value', (s) => { data = s.val() || {}; draw(); }, (e) => S.toast(S.errMsg(e), 'bad', 5000));
     off = () => r.off('value', fn);
   };
   sh.el.addEventListener('click', (e) => {
-    if (e.target.closest('[data-wkrep]')) return S.weeklyAttSheet({ students });
+    const wb = e.target.closest('[data-wa]');
+    if (wb) { const sid = wb.dataset.wa, ph = students[sid] && students[sid].phone; if (ph) window.open(S.waLink(ph, 'السلام عليكم ورحمة الله وبركاته، أين أنت اليوم من الحلقة؟'), '_blank', 'noopener'); return; }
+    const fb = e.target.closest('[data-f]'); if (fb) { flt = fb.dataset.f; draw(); return; }
     const d = e.target.closest('[data-d]'), p = e.target.closest('[data-p]'), ai = e.target.closest('[data-aid]');
     if (ai && !d && !p) { const id = ai.dataset.aid, g = (k) => (data && data[k] && data[k][id]) || null; S.sheet({ title: nm(id), html: `<p class="muted small" style="margin:0 0 10px">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</p><div class="list">${S.ATT_PERIODS.map(([k, l]) => `<div class="li" style="flex-wrap:wrap"><div class="grow"><div class="s">${l}</div><div class="t" style="font-size:15px">${S.esc(S.attFull(g(k)))}</div>${g(k) && g(k).by ? `<div class="tiny faint">سجّله: ${S.esc(g(k).by)}</div>` : ''}</div></div>`).join('')}</div>` }); return; }
     if (d && !d.disabled) { dk = S.dkey(S.addDays(S.fromKey(dk), Number(d.dataset.d))); sub(); }
@@ -4284,7 +4328,7 @@ function studentSheet(sid) {
       ${row('rec', ic.clock, 'سجلات الطالب', '')}
       ${s.khatim ? row('track', ic.book, 'مسار الخاتم', s.track === 'review' ? 'مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : 'غير محدد') : ''}
     </div>
-    <div class="ps-foot"><button class="swrow tap ${s.khatim ? 'on' : ''}" data-a="khatim" type="button"><span class="imp-k"></span><span>خاتم للقرآن</span></button><button class="icon-btn danger tap" data-a="del" aria-label="حذف الطالب">${ic.trash}</button></div>` });
+    <div class="ps-foot"><button class="icon-btn danger tap" data-a="del" aria-label="حذف الطالب">${ic.trash}</button></div>` });
   const body = sh.body;
   body.onclick = async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -4389,38 +4433,52 @@ async function recordsSheet(sid, s) {
 
 function dayEditSheet(sid, s, dk, old, done) {
   const e = old || {};
-  const opt = (v, t, cur) => `<option value="${v}" ${String(cur || '') === v ? 'selected' : ''}>${t}</option>`;
-  const yn3 = (k) => `<select class="input" data-f="${k}">${opt('', '—', e[k])}${opt('yes', 'نعم', e[k])}${opt('no', 'لا', e[k])}</select>`;
-  const fld = (t, inner) => `<div class="fld" style="margin-bottom:12px"><label style="font-weight:700;font-size:13.5px;display:block;margin-bottom:5px">${t}</label>${inner}</div>`;
-  const sh = S.sheet({ title: 'تعديل يوم ' + dk, full: true, html: `<p class="muted small center" style="margin:0 0 12px">${esc(s.name)} · ${S.hijri(S.fromKey(dk))}</p>
-    ${fld('حالة اليوم', `<select class="input" data-f="status">${opt('ok', 'مُعتمد', e.status || 'ok')}${opt('pending', 'معلّق', e.status)}${opt('rejected', 'مرفوض', e.status)}</select>`)}
-    ${fld('عدد الأوجه المحفوظة (0 = لم يحفظ)', `<input class="input" type="number" min="0" max="20" data-f="amount" value="${e.hifz ? e.hifz.n : (e.amount || 0)}">`)}
-    ${fld('يبدأ من وجه', `<input class="input" type="number" min="1" max="604" data-f="from" value="${e.hifz ? e.hifz.from : ''}">`)}
-    ${fld('السماع', `<select class="input" data-f="listen">${opt('', '—', e.listen)}${opt('tasmee', 'التصحيح على الشيخ', e.listen)}${opt('listen', 'الاستماع من قارئ متقن', e.listen)}</select>`)}
-    ${fld('الإتقان غيباً', yn3('itqan'))}${fld('التكرار نظراً', yn3('tilawa'))}
-    ${fld('التكرار غيباً', `<select class="input" data-f="repeat">${opt('', '—', e.repeat)}${opt('one30', '30 مرة في جلسة', e.repeat)}${opt('two15', 'جلستان 15+15', e.repeat)}</select>`)}
-    ${fld('التسميع على الشيخ غيباً', yn3('sheikh'))}
-    ${fld('ربط الأمس', `<select class="input" data-f="rabt">${opt('', '—', e.rabt)}${opt('yes', 'نعم', e.rabt)}${opt('no', 'لا', e.rabt)}${opt('none', 'لا يوجد', e.rabt)}</select>`)}
-    ${fld('الربط العام', yn3('link'))}
-    ${fld('الأجزاء المراجَعة (أرقام تفصل بينها فاصلة)', `<input class="input" data-f="rev" inputmode="numeric" placeholder="مثال: 1,2,3" value="${Array.isArray(e.rev) ? e.rev.join(',') : ''}">`)}
-    ${fld('نص المراجعة في الورقة (اتركه فارغاً ليُحسب تلقائياً)', `<input class="input" data-f="revTxt" value="${esc(e.revTxt || '')}">`)}
+  const V = { status: e.status || 'ok', amount: e.amount != null ? e.amount : (e.hifz ? e.hifz.n : 0), from: e.hifz ? e.hifz.from : (s.position && s.position.page ? Math.min(604, s.position.page + 1) : 1), listen: e.listen || null, itqan: e.itqan || null, tilawa: e.tilawa || null, repeat: e.repeat || null, sheikh: e.sheikh || null, rabt: e.rabt || null, link: e.link || null, rev: new Set(Array.isArray(e.rev) ? e.rev.map(Number) : []) };
+  const YN = [['yes', 'نعم'], ['no', 'لا']];
+  const grp = (k, items) => `<div class="de-g c${items.length}">${items.map(([v, t]) => `<button type="button" class="de-b tap ${V[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const card = (t, inner, i, id) => `<div class="de-q" ${id ? `id="${id}"` : ''} style="--i:${i}"><h3>${t}</h3>${inner}</div>`;
+  const aLbl = () => { const a = V.amount; if (!(a > 0)) return 'لم يحفظ'; const f = Math.floor(a), h = a - f > 0, b = V.from; return a === 0.5 ? `نصف صفحة ${b}` : a === 1 ? `صفحة ${b}` : !h ? `من صفحة ${b} إلى صفحة ${Math.min(604, b + f - 1)}` : `من صفحة ${b} إلى نصف صفحة ${Math.min(604, b + f)}`; };
+  const juzGrid = () => `<div class="de-jg">${Array.from({ length: 30 }, (_, i) => `<button type="button" class="de-j tap ${V.rev.has(i + 1) ? 'on' : ''}" data-j="${i + 1}">${i + 1}</button>`).join('')}</div>`;
+  const hz = () => V.amount > 0 ? card('كيف كان سماعه لمقطع اليوم؟', grp('listen', [['tasmee', 'التصحيح على الشيخ'], ['listen', 'الاستماع من قارئ متقن مجوِّد']]), 2)
+    + card('هل أتقن الوجه غيباً بلا تردد؟', grp('itqan', YN), 3) + card('هل كرر عشر مرات نظراً بتأنٍّ وترتيل؟', grp('tilawa', YN), 4)
+    + card('كيف كان تكراره غيباً (30 مرة)؟', grp('repeat', [['one30', 'جلسة واحدة'], ['two15', 'جلستان']]), 5)
+    + card('هل سمّع على الشيخ غيباً من حفظه؟', grp('sheikh', YN), 6) : '';
+  const sh = S.sheet({ title: 'إحصاء ' + dk, full: true, html: `<p class="muted small center" style="margin:0 0 12px"><b>${esc(s.name)}</b> · ${S.hijri(S.fromKey(dk))}</p>
+    <div class="de" id="deR">
+    ${card('حالة اليوم', grp('status', [['ok', 'مُعتمد'], ['pending', 'معلّق'], ['rejected', 'مرفوض']]), 0)}
+    ${card('كم حفظ اليوم؟', `<div class="de-amt"><button type="button" class="de-pm tap" data-am="-0.5">−</button><div class="de-av"><b id="deAv">${V.amount > 0 ? V.amount : 0}</b><small>صفحة</small></div><button type="button" class="de-pm tap" data-am="0.5">+</button></div><div class="de-from" id="deFromW" style="${V.amount > 0 ? '' : 'display:none'}"><label>يبدأ من صفحة</label><input class="input" id="deFrom" type="number" min="1" max="604" value="${V.from}"></div><div class="de-res" id="deAl">${aLbl()}</div>`, 1)}
+    <div id="deHz">${hz()}</div>
+    ${card('ربط الأمس', grp('rabt', [['yes', 'نعم'], ['no', 'لا'], ['none', 'لا يوجد']]), 7)}
+    ${card('الربط العام', grp('link', YN), 8)}
+    ${card('الأجزاء التي راجعها', juzGrid() + '<div class="de-res" id="deRv"></div>', 9)}
+    </div>
     <div class="form-err" id="deE"></div>
-    <button class="btn lime block tap" id="deS" style="margin-top:6px">حفظ التعديل</button>
+    <button class="btn lime block tap" id="deS" style="margin-top:10px">حفظ الإحصاء</button>
     ${old ? '<button class="btn ghost block tap" id="deD" style="margin-top:8px;color:var(--bad)">حذف هذا اليوم</button>' : ''}` });
-  const q = (k) => sh.body.querySelector(`[data-f="${k}"]`).value;
+  const root = sh.body.querySelector('#deR');
+  const rvTxt = () => { const el = root.querySelector('#deRv'); el.textContent = V.rev.size ? (S.juzNums ? S.juzNums([...V.rev].sort((a, b) => a - b)) : [...V.rev].sort((a, b) => a - b).join('، ')) : 'لم يراجع'; };
+  const amUpd = () => { root.querySelector('#deAv').textContent = V.amount; root.querySelector('#deAl').textContent = aLbl(); root.querySelector('#deFromW').style.display = V.amount > 0 ? '' : 'none'; const h = root.querySelector('#deHz'); h.innerHTML = hz(); };
+  rvTxt();
+  root.onclick = (ev) => {
+    const b = ev.target.closest('[data-k]'), j = ev.target.closest('[data-j]'), am = ev.target.closest('[data-am]');
+    if (b) { const k = b.dataset.k; V[k] = V[k] === b.dataset.v && k !== 'status' ? null : b.dataset.v; b.parentNode.querySelectorAll('.de-b').forEach((x) => x.classList.toggle('on', V[k] === x.dataset.v)); S.haptic && S.haptic(6); return; }
+    if (j) { const n = +j.dataset.j; V.rev.has(n) ? V.rev.delete(n) : V.rev.add(n); j.classList.toggle('on', V.rev.has(n)); rvTxt(); S.haptic && S.haptic(6); return; }
+    if (am) { V.amount = Math.max(0, Math.min(10, Math.round((V.amount + Number(am.dataset.am)) * 2) / 2)); amUpd(); S.haptic && S.haptic(6); }
+  };
+  root.oninput = (ev) => { if (ev.target.id === 'deFrom') { V.from = Math.max(1, Math.min(604, parseInt(ev.target.value, 10) || 1)); root.querySelector('#deAl').textContent = aLbl(); } };
   sh.body.querySelector('#deS').onclick = async () => {
-    const n = Math.max(0, Math.min(20, parseInt(q('amount'), 10) || 0)), from = parseInt(q('from'), 10);
-    if (n > 0 && !(from >= 1 && from <= 604)) { sh.body.querySelector('#deE').textContent = 'اكتب رقم الوجه الذي بدأ منه'; return; }
-    const ne = Object.assign({}, e, { date: dk, hijri: S.hijri(S.fromKey(dk)), day: S.DAYS[S.dayIdx(S.fromKey(dk))], status: q('status'), at: e.at || Date.now(), editedBy: st.staff, editedAt: Date.now() });
-    ['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt', 'link'].forEach((k) => { const v = q(k); if (v) ne[k] = v; else delete ne[k]; });
+    const n = V.amount, from = V.from;
+    if (n > 0 && !(from >= 1 && from <= 604)) { sh.body.querySelector('#deE').textContent = 'اكتب رقم الصفحة التي بدأ منها'; return; }
+    const ne = Object.assign({}, e, { date: dk, hijri: S.hijri(S.fromKey(dk)), day: S.DAYS[S.dayIdx(S.fromKey(dk))], status: V.status, at: e.at || Date.now(), editedBy: st.staff, editedAt: Date.now() });
+    ['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt', 'link'].forEach((k) => { if (V[k] && (k === 'rabt' || k === 'link' || n > 0 || k === 'listen')) ne[k] = V[k]; else delete ne[k]; });
     ne.amount = n;
-    if (n > 0) { const pages = []; for (let i = 0; i < n && from + i <= 604; i++) pages.push(from + i); ne.hifz = { from, pages, n: pages.length }; ne.stop = pages[pages.length - 1]; } else { delete ne.hifz; delete ne.stop; }
-    const rv = q('rev').split(/[,،\s]+/).map(Number).filter((x) => x >= 1 && x <= 30);
-    if (rv.length) { ne.rev = [...new Set(rv)].sort((a, b) => a - b); const pg = []; ne.rev.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = q('revTxt') || S.juzCountLabel(Math.round((pg.length / 20) * 2) / 2); }
+    if (n > 0) { const pages = []; for (let i = 0; i < Math.ceil(n) && from + i <= 604; i++) pages.push(from + i); ne.hifz = { from, pages, n: pages.length }; ne.stop = pages[pages.length - 1]; } else { delete ne.hifz; delete ne.stop; }
+    const rv = [...V.rev].sort((a, b) => a - b);
+    if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = S.juzCountLabel(Math.round((pg.length / 20) * 2) / 2); delete ne.revDetail; }
     else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
     if (ne.status === 'ok' && ne.stop) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() };
-    try { await S.commit(S.ref().update(up)); S.toast('تم حفظ التعديل'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+    try { await S.commit(S.ref().update(up)); S.toast('تم حفظ الإحصاء'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
   };
   const d = sh.body.querySelector('#deD');
   if (d) d.onclick = async () => { if (!(await S.confirm({ title: 'حذف اليوم', msg: 'سيُحذف سجل هذا اليوم لهذا الطالب.', ok: 'حذف' }))) return; const up = {}; up[`logs/${sid}/${dk}`] = null; up[`daily/${dk}/${sid}`] = null; try { await S.commit(S.ref().update(up)); S.toast('تم الحذف'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
