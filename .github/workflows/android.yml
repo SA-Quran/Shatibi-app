@@ -10,12 +10,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { id: student,  file: student.html,                   name: "الشاطبي - الطالب" }
-          - { id: admin,    file: admin_5127677603064.html,       name: "الشاطبي - المشرف" }
-          - { id: examiner, file: examiner_1674918568727.html,    name: "الشاطبي - المختبر" }
-          - { id: results,  file: results_6128254895002.html,     name: "الشاطبي - النتائج" }
-          - { id: attend,   file: attend_7340218856123.html,      name: "الشاطبي - الحضور" }
-          - { id: backroom, file: backroom_5017613044796.html,    name: "الشاطبي - المعلومات المشفرة" }
+          - { id: student,  file: student.html,                   name: "بوابة الطالب" }
+          - { id: admin,    file: admin_5127677603064.html,       name: "لوحة المشرف" }
+          - { id: examiner, file: examiner_1674918568727.html,    name: "بوابة المختبر" }
+          - { id: results,  file: results_6128254895002.html,     name: "بوابة النتائج" }
+          - { id: attend,   file: attend_7340218856123.html,      name: "كشف الحضور" }
+          - { id: backroom, file: backroom_5017613044796.html,    name: "المعلومات المشفرة" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
