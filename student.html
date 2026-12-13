@@ -1757,6 +1757,14 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .tabbar button:active{transform:scale(.92)}
 .tabbar button.on svg{animation:tabPop .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes tabPop{0%{transform:scale(.7)}100%{transform:translateY(-1px) scale(1.08)}}
+
+.wz-body .rp-grid.juz-grid:not(.rp-sur){grid-template-columns:repeat(5,1fr)!important;gap:10px!important}
+.wz-body .rp-grid.juz-grid:not(.rp-sur) .chip{aspect-ratio:1/1!important;height:auto!important;min-height:0!important;width:100%!important;padding:0!important;font-size:20px!important;border-radius:16px!important;display:grid;place-items:center}
+.wz-body .rp-grid.rp-sur{grid-template-columns:repeat(3,1fr)!important;gap:9px!important}
+.wz-body .rp-grid.rp-sur .chip{height:auto!important;min-height:54px!important;padding:6px 4px!important;font-size:14px!important;line-height:1.35;white-space:normal;display:grid;place-items:center;text-align:center}
+
+#revP,#revP .rp-tabs,#revP .rp-grid{width:100%!important;max-width:none!important;box-sizing:border-box}
+.wz-body .rp-grid.juz-grid:not(.rp-sur){gap:9px!important}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
