@@ -1622,6 +1622,9 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .rv-sum[data-t=dn] .rv-tabs .t-dn,.rv-sum[data-t=lf] .rv-tabs .t-lf{background:#fff;color:#0b3a33;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .rv-sum[data-t=dn] .rv-pl.lf,.rv-sum[data-t=lf] .rv-pl.dn{display:none}
 .rv-sum .rv-pl .rv-boxes{display:flex;flex-wrap:wrap;gap:7px}.rv-sum .rv-pl .rq{min-width:40px;height:40px;font-size:16px}
+.hz-sec{margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line-2,#d5ded9)}.hz-sec:first-of-type{border-top:0;padding-top:0}
+.hz-sec h3{font-size:15.5px;font-weight:800;margin:0 0 10px;line-height:1.5}
+.wz-body .hz-sec .opt{min-height:50px}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2307,7 +2310,7 @@ S.dayDetailHTML = (d) => {
     d.newHifz === 'yes' ? row('الإتقان · التلاوة نظراً · التكرار', `${S.L.yn(d.itqan)} · ${S.L.yn(d.tilawa)} · ${S.L.repeat(d.repeat)}`, i++) : '',
     row('ربط الأمس (30 مرة)', S.L.yn(d.rabt), i++),
     d.six ? row('تكرار الست', S.L.six(d.six), i++) : '',
-    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)), i++),
+    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
     row('الربط العام', S.L.yn(d.link), i++)
   ].join('')}</div>`;
 };
@@ -2901,8 +2904,8 @@ const SHEET_CSS = `
   .sdoc td .cl{max-height:40px;overflow:hidden;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word}
   .sdoc table.main td{overflow:hidden}
   .sdoc .y,.sdoc .n{display:inline-block;min-width:54px;padding:3px 0;border-radius:8px;font-size:14.5px;font-weight:800}
-  .sdoc .y{background:#e4f1ea;color:#2d7a57}
-  .sdoc .n{background:#f6e6e3;color:#a4483f}
+  .sdoc .y{background:linear-gradient(#f4fbf7,#c5e3d3);color:#2d7a57;box-shadow:0 2px 4px rgba(13,66,54,.32),inset 0 1px 0 #fff;border:1px solid #a9d2bd}
+  .sdoc .n{background:linear-gradient(#fdf1ef,#f0cfca);color:#a4483f;box-shadow:0 2px 4px rgba(120,40,30,.28),inset 0 1px 0 #fff;border:1px solid #e3b5ae}
   .sdoc .cmt{margin-top:6px;background:#fff;border:1.5px solid #0d4236;border-radius:8px;padding:6px 14px}
   .sdoc .cmt .cl{font-size:13px;color:#8a6a24;font-weight:800}
   .sdoc .cmt p{margin:2px 0 0;font-size:15px;line-height:1.5;color:#1c2723}
@@ -2934,6 +2937,17 @@ const SHEET_CSS = `
   .sdoc .brand{display:none}
 `;
 S.SHEET_CSS = SHEET_CSS;
+S.juzCountLabel = (u) => {
+  if (!(u > 0)) return '—';
+  const w = Math.floor(u), h = u - w >= 0.5 ? ' ونصف' : '';
+  if (w === 0) return 'نصف جزء';
+  return (w === 1 ? 'جزء' : w === 2 ? 'جزأين' : w <= 10 ? `${w} أجزاء` : `${w} جزءاً`) + h;
+};
+S.revUnitsLabel = (logs, wk) => {
+  const P = new Set();
+  try { S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (!x || !(x.status === 'ok' || x.status === undefined)) return; if (Array.isArray(x.revPages) && x.revPages.length) x.revPages.forEach((q) => P.add(q)); else if (Array.isArray(x.rev)) x.rev.forEach((j) => { for (let q = S.juzStart(j); q <= S.juzEnd(j); q++) P.add(q); }); }); } catch (e) {}
+  return S.juzCountLabel(Math.round((P.size / 20) * 2) / 2);
+};
 S.weekPagesOf = (logs, wk) => { try { return weekPages(logs, wk).size; } catch (e) { try { return S.rangeStats(S.weekDates(wk), logs || {}, false).total || 0; } catch (e2) { return 0; } } };
 S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.length; } catch (e) { const o = new Set(); S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (x && Array.isArray(x.rev)) x.rev.forEach((j) => o.add(j)); }); return o.size; } };
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
@@ -2981,7 +2995,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         <div><span>رقم الورقة</span><b>${num}</b></div>
         <div><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
         <div><span>الحفظ هذا الأسبوع</span><b>${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
-        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revDoneOf(ME, LOGS, wk) + ' جزء'}</b></div>
+        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revUnitsLabel(LOGS, wk)}</b></div>
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
       </div>
     </header>
@@ -3216,17 +3230,6 @@ S.sheetCanvas = async (o) => {
 
   // الخلفية والإطار الكامل بزوايا مزخرفة
   c.fillStyle = '#fdfcf8'; c.fillRect(0, 0, W, H);
-  c.lineWidth = 5; c.strokeStyle = GREEN; c.strokeRect(10, 10, W - 20, H - 20);
-  c.lineWidth = 1.6; c.strokeStyle = GOLD; c.strokeRect(19, 19, W - 38, H - 38);
-  const corner = (cx, cy, sx, sy) => {
-    c.save(); c.translate(cx, cy); c.scale(sx, sy);
-    c.fillStyle = GREEN; c.fillRect(-1, -1, 34, 34);
-    c.fillStyle = '#fdfcf8'; c.fillRect(4, 4, 24, 24);
-    c.strokeStyle = GOLD; c.lineWidth = 1.5; c.strokeRect(7, 7, 18, 18);
-    c.save(); c.translate(16, 16); c.rotate(Math.PI / 4); c.fillStyle = GOLD; c.fillRect(-4.5, -4.5, 9, 9); c.restore();
-    c.restore();
-  };
-  corner(9, 9, 1, 1); corner(W - 9, 9, -1, 1); corner(9, H - 9, 1, -1); corner(W - 9, H - 9, -1, -1);
 
   const L = 38, R = W - 38, CW = R - L;
   // الترويسة
@@ -3243,7 +3246,7 @@ S.sheetCanvas = async (o) => {
   const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
-  const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revDoneOf(ME, LOGS, wk) + ' جزء', 1.4]];
+  const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revUnitsLabel(LOGS, wk), 1.4]];
   const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 110, MH = 32;
   box(L, MY, CW, MH, 8, GREEN2, GOLD, 1.2);
   metas.forEach(([k, v, f], i) => {
@@ -3271,7 +3274,7 @@ S.sheetCanvas = async (o) => {
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, k) => txt(l, cx, y0 + k * lh, F(800, z), '#fff'));
   });
-  const yn = (v, cx, cy) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = 54, h = 26; box(cx - w / 2, cy - h / 2, w, h, 8, ok ? '#e4f1ea' : '#f6e6e3'); txt(ok ? 'نعم' : 'لا', cx, cy, F(800, 15), ok ? '#2d7a57' : '#a4483f'); };
+  const yn = (v, cx, cy) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = 56, h = 28; c.save(); c.shadowColor = ok ? 'rgba(13,66,54,.35)' : 'rgba(120,40,30,.3)'; c.shadowBlur = 5; c.shadowOffsetY = 2.5; const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, ok ? '#f4fbf7' : '#fdf1ef'); gr.addColorStop(1, ok ? '#c5e3d3' : '#f0cfca'); rr(cx - w / 2, cy - h / 2, w, h, 9); c.fillStyle = gr; c.fill(); c.restore(); rr(cx - w / 2 + 0.5, cy - h / 2 + 0.5, w - 1, h - 1, 9); c.lineWidth = 1; c.strokeStyle = ok ? '#a9d2bd' : '#e3b5ae'; c.stroke(); txt(ok ? 'نعم' : 'لا', cx, cy, F(800, 15), ok ? '#2d7a57' : '#a4483f'); };
   const isOk = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
   dates.forEach((d, r) => {
     const y0 = TY + HH + r * RH, cy = y0 + RH / 2;
@@ -3755,6 +3758,7 @@ function openWizard(o) {
     if (S2.closed) return; S2.closed = true;
     el.classList.remove('on'); setTimeout(() => el.remove(), 480);
     document.body.style.overflow = ''; WZ = null; o.onClose && o.onClose();
+    try { window.removeEventListener('popstate', onPop); if (history.state && history.state.wz) history.back(); } catch (e) {}
   };
   const ctx = {
     current,
@@ -3787,7 +3791,17 @@ function openWizard(o) {
     }
     S2.i++; S2.dir = 1; draw(true);
   };
-  el.querySelector('[data-close]').onclick = () => { if (!o.dirty || !o.dirty() || confirm('لن تُحفظ إجاباتك ما لم ترسلها. إغلاق؟')) close(); };
+  let asking = false;
+  const askClose = async () => {
+    if (S2.closed || asking) return;
+    if (!o.dirty || !o.dirty()) return close();
+    asking = true;
+    const yes = await S.confirm({ title: 'إغلاق ورقة اليوم؟', msg: 'لن تُحفظ إجاباتك ما لم ترسلها.', ok: 'إغلاق', danger: true });
+    asking = false; if (yes) close();
+  };
+  const onPop = () => { if (S2.closed) return; try { history.pushState({ wz: 1 }, ''); } catch (e) {} askClose(); };
+  try { history.pushState({ wz: 1 }, ''); window.addEventListener('popstate', onPop); } catch (e) {}
+  el.querySelector('[data-close]').onclick = askClose;
   bk.onclick = () => { if (S2.i) { S2.i--; S2.dir = -1; draw(true); } };
   nx.onclick = next;
   WZ = { close };
@@ -4027,7 +4041,7 @@ function showDayDetail(k, e) {
   const row = (kk, v) => `<div class="li"><div class="grow"><div class="s">${kk}</div><div class="t" style="font-size:14.5px">${v}</div></div></div>`;
   if (e.kind === 'review') {
     const t2 = k === todayKey();
-    const sh2 = S.sheet({ title: `${S.DAYS[S.dayIdx(d)]} · ${S.hijri(d, false)}`, html: `<div class="list">${row('ما راجعته', boldNums(e.revTxt ? esc(e.revTxt) : juzTxt(e.rev)))}${row('الربط العام', S.linkText(e) || 'لا يوجد')}</div>${t2 ? '<button class="btn ghost block tap" id="editTodayBtn" style="margin-top:14px">تعديل</button>' : ''}` });
+    const sh2 = S.sheet({ title: `${S.DAYS[S.dayIdx(d)]} · ${S.hijri(d, false)}`, html: `<div class="list">${row('ما راجعته', boldNums(e.revTxt ? esc(e.revTxt) : juzTxt(e.rev)) + (e.revDetail ? `<div class="small muted" style="font-weight:500">${esc(e.revDetail)}</div>` : ''))}${row('الربط العام', S.linkText(e) || 'لا يوجد')}</div>${t2 ? '<button class="btn ghost block tap" id="editTodayBtn" style="margin-top:14px">تعديل</button>' : ''}` });
     if (t2) { const b2 = sh2.body.querySelector('#editTodayBtn'); if (b2) b2.onclick = () => { sh2.close(); setTimeout(() => startWizard(k, false), 320); }; }
     return;
   }
@@ -4040,7 +4054,7 @@ function showDayDetail(k, e) {
       ${row('الحفظ الجديد', esc(hz))}
       ${e.hifz ? row('الإتقان · التكرار نظراً · التكرار غيباً', `${S.L.yn(e.itqan)} · ${S.L.yn(e.tilawa)} · ${repeatLabel(e.repeat)}`) : ''}
       ${row('ربط الأمس', e.rabt === 'none' ? 'لا يوجد ربط' : S.L.yn(e.rabt))}
-      ${row('المراجعة', esc(e.revTxt || juzTxt(e.rev)))}
+      ${row('المراجعة', esc(e.revTxt || juzTxt(e.rev)) + (e.revDetail ? ' · ' + esc(e.revDetail) : ''))}
       ${row('الربط العام', S.L.yn(e.link))}
     </div>
     ${isToday ? `<button class="btn ghost block tap" id="editTodayBtn" style="margin-top:14px">تعديل</button>` : ''}` });
@@ -4052,6 +4066,14 @@ function showDayDetail(k, e) {
 /* ---------- منتقي المراجعة: أجزاء / سور / صفحات، مع تحديد النطاق بضغطتين (الأول ثم الأخير) ---------- */
 
 /* ---------- المراجعة: مصدر واحد للحقيقة = مجموعة الصفحات؛ الأجزاء والسور عرضان لها ---------- */
+S.juzCountLabel = (u) => {
+  if (!(u > 0)) return 'لم أراجع';
+  const w = Math.floor(u), h = u - w >= 0.5 ? ' ونصف' : '';
+  if (w === 0) return 'نصف جزء';
+  const base = w === 1 ? 'جزء' : w === 2 ? 'جزأين' : w <= 10 ? `${w} أجزاء` : `${w} جزءاً`;
+  return base + h;
+};
+const revUnitsOf = (pages) => Math.round(((pages || []).length / 20) * 2) / 2;
 const juzPages = (j) => pageSpan(S.juzStart(j), S.juzEnd(j));
 const surEnd = (i) => (i + 1 < 114 ? S.SURAH_START[i + 1] - 1 : 604);
 const surPages = (i) => pageSpan(S.SURAH_START[i], surEnd(i));
@@ -4093,9 +4115,10 @@ function revLabel(D) {
   if (runs.length <= 2) return runs.map(([x, y]) => runLabel(x, y)).join(' و');
   return `${span} (مع استثناءات)`;
 }
+function revCount(D) { if (!D.revPages && D.revPg && D.revPg.size) revSync(D); return S.juzCountLabel(revUnitsOf(D.revPages)); }
 function revText(D) {
   if (!Array.isArray(D.rev) || !D.rev.length) return 'لم أراجع';
-  return boldNums(esc(revLabel(D)));
+  return boldNums(revCount(D)) + `<div class="small muted" style="font-weight:500;margin-top:2px">${esc(revLabel(D))}</div>`;
 }
 function revPicker(host, D, onChange, doneSet) {
   D.revPg = D.revPg || new Set();
@@ -4162,12 +4185,11 @@ function startWizard(k, request) {
   };
   if (REDO) D.amount = D.pagesSel.size;
   const ids = () => {
-    const s = REDO ? ['link', 'pages'] : ['amount'];
-    if (D.planB && !REDO) return ['amount', 'link', 'rev', 'review'];
-    if (D.amount > 0) s.push('listen', 'itqan', 'tilawa', 'repeat', 'sheikh');
-    s.push('rabt'); if (!REDO) s.push('link'); s.push('rev', 'review');
-    return s;
+    if (REDO) return ['link', 'pages', 'hz', 'rev', 'review'];
+    if (D.planB) return ['amount', 'lr', 'review'];
+    return ['amount', 'hz', 'lr', 'review'];
   };
+  const stepOf = (id) => (['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt'].includes(id) ? 'hz' : !REDO && (id === 'link' || id === 'rev') ? 'lr' : id);
   const pagesOfDay = () => (REDO ? [...D.pagesSel].sort((a, b) => a - b) : (D.amount > 0 && D.start ? pageSpan(D.start, Math.min(604, D.start + Math.ceil(D.amount) - 1)) : []));
   const yn = (key, v) => `<div class="opts two">
     <button class="opt center yes tap ${v === 'yes' ? 'on' : ''}" data-set="${key}" data-v="yes"><span class="oi">${ic.check}</span>نعم</button>
@@ -4175,13 +4197,26 @@ function startWizard(k, request) {
   const opt = (key, v, cur, icon, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}"><span class="oi">${icon}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
   const redoLink = () => `<span class="step-k">${ic.sparkles} الربط العام</span><h2>اكتب الربط العام</h2><p class="lead">اكتب الأوجه التي ربطتها: من صفحة إلى صفحة، أو أوجهاً متفرقة إن انتقلت بينها. تُحفظ بأرقام الأوجه.</p><div id="rEd"></div>
     <button class="opt tap ${D.linkNone ? 'on' : ''}" data-lnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لا يوجد لدي ربط عام</span><span class="ck">${ic.check}</span></button>`;
+  const sec = (t, inner) => `<div class="hz-sec"><h3>${t}</h3>${inner}</div>`;
   const HTML = {
+    hz: () => `<span class="step-k">${ic.sparkles} ورقة اليوم</span><h2>${D.amount > 0 ? 'الحفظ والتكرار' : 'ربط الأمس'}</h2>
+      ${D.amount > 0 ? sec('كيف كان سماعك لمقطع اليوم؟', `<div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`)
+        + sec('هل أتقنت الوجه غيباً بلا تردد؟', yn('itqan', D.itqan))
+        + sec('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', yn('tilawa', D.tilawa))
+        + sec('كيف كان تكرارك غيباً؟', `<div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>2</b>', '30 مرة على جلستين (15 + 15)')}</div>`)
+        + sec('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', yn('sheikh', D.sheikh)) : ''}
+      ${sec('هل راجعت حفظ الأمس؟ 30 مرة', `<div class="opts">${opt('rabt', 'yes', D.rabt, ic.check, 'نعم')}${opt('rabt', 'none', D.rabt, ic.minus || ic.x, 'لا يوجد ربط الأمس')}${opt('rabt', 'no', D.rabt, ic.x, 'لا')}</div>`)}`,
+    lr: () => { const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط والمراجعة</span><h2>الربط العام والمراجعة</h2>
+      ${sec('هل قرأت الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`)}
+      ${sec('أي الأجزاء راجعت اليوم؟', `<div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
+        <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`)}`; },
     pages: () => `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم. لا يلزم الترتيب.</p><div id="pgPick"></div>
       <button class="opt tap ${D.pagesNone ? 'on' : ''}" data-pnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أتقن وجهاً اليوم</span><span class="ck">${ic.check}</span></button>`,
     listen: () => `<span class="step-k">${ic.sparkles} السماع</span><h2>كيف كان سماعك لمقطع اليوم؟</h2>
       <div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`,
     amount: () => {
       const cur = D.amount, pl = pagesOfDay();
+      const pgsText = () => { const a = D.amount, st0 = D.start; if (!(a > 0 && st0)) return ''; const full = Math.floor(a), half = a - full > 0, parts = []; for (let i = 0; i < full && st0 + i <= 604; i++) parts.push('صفحة ' + (st0 + i)); let t = parts.join(' و'); if (half && st0 + full <= 604) t += (full ? ' و' : '') + 'نصف صفحة ' + (st0 + full); return t; };
       const choice = (v, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="amount" data-v="${v}"><span class="oi">${v === 0 ? ic.x : ic.book}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
       const list = D.showMore
         ? `${AMOUNTS_MORE.map(([v, t]) => choice(v, t)).join('')}<button class="btn ghost block tap" data-less style="margin-top:12px">${ic.arrowR} رجوع</button>`
@@ -4189,10 +4224,10 @@ function startWizard(k, request) {
       return `<span class="step-k">${ic.sparkles} الحفظ الجديد</span><h2>كم حفظت اليوم؟</h2>
         <p class="lead">تبدأ الصفحة من موضع وقوفك${D.start ? ' (ص ' + D.start + ')' : ''}</p>
         <div class="opts amt">${list}</div>
-        ${cur > 0 ? `<div class="calc rise"><span class="grow"><b>${pl.length ? rangeOf(pl).map(rangeTxt).join('، ') : ''}</b></span></div>
+        ${cur > 0 ? `<div class="calc rise"><span class="grow"><b>${pgsText()}</b></span></div>
           <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة التي تبدأ منها'}</button>` : ''}
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}
-        <button class="btn block tap ${D.planB ? 'primary' : 'ghost'}" data-planb style="margin-top:22px;height:54px;font-weight:800">${ic.sparkles} خطة باء · الربط والمراجعة فقط</button>`;
+        <button class="btn block tap ${D.planB ? 'primary' : 'ghost'}" data-planb style="margin-top:22px;height:54px;font-weight:800">${ic.sparkles} خطة ب · الربط والمراجعة فقط</button>`;
     },
     sheikh: () => `<span class="step-k">${ic.sparkles} التسميع</span><h2>هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟</h2>${yn('sheikh', D.sheikh)}`,
     itqan: () => `<span class="step-k">${ic.sparkles} الإتقان</span><h2>هل أتقنت الوجه غيباً بلا تردد؟</h2>${yn('itqan', D.itqan)}`,
@@ -4225,6 +4260,8 @@ function startWizard(k, request) {
     amount: () => D.amount != null && (D.amount === 0 || !!D.start),
     sheikh: () => !!D.sheikh, itqan: () => !!D.itqan, tilawa: () => !!D.tilawa, repeat: () => !!D.repeat,
     rabt: () => !!D.rabt, rev: () => D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0),
+    hz: () => !!D.rabt && (D.amount > 0 ? !!(D.listen && D.itqan && D.tilawa && D.repeat && D.sheikh) : true),
+    lr: () => !!D.link && (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)),
     link: () => (REDO ? (D.linkNone || D.linkR.set.size > 0) : !!D.link), review: () => true, pages: () => D.pagesSel.size > 0 || D.pagesNone
   })[id]();
   const bind = (id, body, c) => {
@@ -4250,15 +4287,19 @@ function startWizard(k, request) {
       };
       return;
     }
-    if (id === 'rev') {
+    if (id === 'lr') {
+      body.onclick = (e) => { const t = e.target.closest('[data-set]'); if (!t) return; const key = t.dataset.set, v = t.dataset.v; S.haptic(6); D[key] = v; markIn(body, key, v); c.refresh(); };
+    }
+    if (id === 'rev' || id === 'lr') {
       const upd = () => { const nb = body.querySelector('[data-rnone]'); nb && nb.classList.remove('on'); body.querySelector('#revS').innerHTML = revSummaryHTML(Array.isArray(D.rev) ? D.rev : []); c.refresh(); };
       const wasNone = D.rev === 'none'; if (wasNone) D.rev = null;
       const pk = revPicker($('#revP', body), D, upd, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done));
       if (wasNone) D.rev = 'none';
       body.querySelector('[data-rnone]').onclick = (ev) => { D.revPg = new Set(); D.rev = 'none'; S.haptic(6); pk.reset(); D.rev = 'none'; ev.currentTarget.classList.add('on'); body.querySelector('#revS').innerHTML = ''; c.refresh(); };
+      c.refresh();
       return;
     }
-    if (id === 'review') { body.onclick = (e) => { const g = e.target.closest('[data-goto]'); if (g) { const i = ids().indexOf(g.dataset.goto); if (i >= 0) c.goto(i); } }; return; }
+    if (id === 'review') { body.onclick = (e) => { const g = e.target.closest('[data-goto]'); if (g) { const i = ids().indexOf(stepOf(g.dataset.goto)); if (i >= 0) c.goto(i); } }; return; }
     body.onclick = (e) => {
       const t = e.target.closest('[data-set]'); if (!t) return;
       const key = t.dataset.set, v = t.dataset.v; S.haptic(6);
@@ -4278,7 +4319,7 @@ function startWizard(k, request) {
       entry.stop = pages[pages.length - 1];
       entry.sheikh = D.sheikh; entry.itqan = D.itqan; entry.tilawa = D.tilawa; entry.repeat = D.repeat;
     }
-    if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
+    if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revCount(D); entry.revDetail = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
     if (REDO && !D.linkNone && D.linkR.set.size) entry.linkPages = [...D.linkR.set].sort((a, b) => a - b);
     Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
     const up = {};
@@ -4360,7 +4401,7 @@ function startReviewWizard(k, request) {
       rev: D.rev.slice().sort((a, b) => a - b), link: D.link, status: D.request ? 'pending' : 'ok', late: D.request, at: Date.now(), requestedAt: D.request ? Date.now() : null
     };
     if (D.link === 'yes') { const lp = baseLinkPages().length ? baseLinkPages() : [...D.linkR.set]; if (lp.length) entry.linkPages = lp.sort((a, b) => a - b); }
-    if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
+    if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revCount(D); entry.revDetail = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
     Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
     const up = {}; up[`logs/${st.sid}/${D.k}`] = entry;
     if (!D.request) up[`daily/${D.k}/${st.sid}`] = { name: st.me.name, at: Date.now() };

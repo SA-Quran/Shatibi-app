@@ -1,0 +1,38 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "الصفحة (مثال: student.html)"
+        required: true
+        default: student.html
+      appname:
+        description: "اسم التطبيق"
+        required: true
+        default: الشاطبي
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Prepare web
+        run: |
+          mkdir www && cp "${{ github.event.inputs.app }}" www/index.html
+          cp -r icons www/ 2>/dev/null || true
+      - name: Capacitor
+        run: |
+          npm init -y >/dev/null
+          npm i @capacitor/core @capacitor/cli @capacitor/android >/dev/null
+          npx cap init "${{ github.event.inputs.appname }}" com.shatibi.app --web-dir=www
+          npx cap add android
+          npx cap sync android
+      - name: Build
+        run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/debug/*.apk

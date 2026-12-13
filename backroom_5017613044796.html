@@ -1613,6 +1613,7 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .tap:active{transform:scale(.965)}
 .tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
 @media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
+.dayedit{display:flex;gap:6px;margin-top:10px}.dayedit .de{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line-2,#d5ded9);background:var(--surface,#fff);font:700 12px var(--font);color:var(--ink-2,#44544f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.dayedit .de.has{background:var(--lime-soft,#eaf4d8);border-color:var(--lime,#7cb82f)}.dayedit .de small{font-size:13px}
 </style>
 <script>window.__APPKEY='backroom';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2312,7 +2313,7 @@ S.dayDetailHTML = (d) => {
     d.newHifz === 'yes' ? row('الإتقان · التلاوة نظراً · التكرار', `${S.L.yn(d.itqan)} · ${S.L.yn(d.tilawa)} · ${S.L.repeat(d.repeat)}`, i++) : '',
     row('ربط الأمس (30 مرة)', S.L.yn(d.rabt), i++),
     d.six ? row('تكرار الست', S.L.six(d.six), i++) : '',
-    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)), i++),
+    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
     row('الربط العام', S.L.yn(d.link), i++)
   ].join('')}</div>`;
 };
@@ -2905,8 +2906,8 @@ const SHEET_CSS = `
   .sdoc td .cl{max-height:40px;overflow:hidden;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word}
   .sdoc table.main td{overflow:hidden}
   .sdoc .y,.sdoc .n{display:inline-block;min-width:54px;padding:3px 0;border-radius:8px;font-size:14.5px;font-weight:800}
-  .sdoc .y{background:#e4f1ea;color:#2d7a57}
-  .sdoc .n{background:#f6e6e3;color:#a4483f}
+  .sdoc .y{background:linear-gradient(#f4fbf7,#c5e3d3);color:#2d7a57;box-shadow:0 2px 4px rgba(13,66,54,.32),inset 0 1px 0 #fff;border:1px solid #a9d2bd}
+  .sdoc .n{background:linear-gradient(#fdf1ef,#f0cfca);color:#a4483f;box-shadow:0 2px 4px rgba(120,40,30,.28),inset 0 1px 0 #fff;border:1px solid #e3b5ae}
   .sdoc .cmt{margin-top:6px;background:#fff;border:1.5px solid #0d4236;border-radius:8px;padding:6px 14px}
   .sdoc .cmt .cl{font-size:13px;color:#8a6a24;font-weight:800}
   .sdoc .cmt p{margin:2px 0 0;font-size:15px;line-height:1.5;color:#1c2723}
@@ -2938,6 +2939,17 @@ const SHEET_CSS = `
   .sdoc .brand{display:none}
 `;
 S.SHEET_CSS = SHEET_CSS;
+S.juzCountLabel = (u) => {
+  if (!(u > 0)) return '—';
+  const w = Math.floor(u), h = u - w >= 0.5 ? ' ونصف' : '';
+  if (w === 0) return 'نصف جزء';
+  return (w === 1 ? 'جزء' : w === 2 ? 'جزأين' : w <= 10 ? `${w} أجزاء` : `${w} جزءاً`) + h;
+};
+S.revUnitsLabel = (logs, wk) => {
+  const P = new Set();
+  try { S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (!x || !(x.status === 'ok' || x.status === undefined)) return; if (Array.isArray(x.revPages) && x.revPages.length) x.revPages.forEach((q) => P.add(q)); else if (Array.isArray(x.rev)) x.rev.forEach((j) => { for (let q = S.juzStart(j); q <= S.juzEnd(j); q++) P.add(q); }); }); } catch (e) {}
+  return S.juzCountLabel(Math.round((P.size / 20) * 2) / 2);
+};
 S.weekPagesOf = (logs, wk) => { try { return weekPages(logs, wk).size; } catch (e) { try { return S.rangeStats(S.weekDates(wk), logs || {}, false).total || 0; } catch (e2) { return 0; } } };
 S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.length; } catch (e) { const o = new Set(); S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (x && Array.isArray(x.rev)) x.rev.forEach((j) => o.add(j)); }); return o.size; } };
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
@@ -2985,7 +2997,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         <div><span>رقم الورقة</span><b>${num}</b></div>
         <div><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
         <div><span>الحفظ هذا الأسبوع</span><b>${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
-        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revDoneOf(ME, LOGS, wk) + ' جزء'}</b></div>
+        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revUnitsLabel(LOGS, wk)}</b></div>
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
       </div>
     </header>
@@ -3175,17 +3187,6 @@ S.sheetCanvas = async (o) => {
 
   // الخلفية والإطار الكامل بزوايا مزخرفة
   c.fillStyle = '#fdfcf8'; c.fillRect(0, 0, W, H);
-  c.lineWidth = 5; c.strokeStyle = GREEN; c.strokeRect(10, 10, W - 20, H - 20);
-  c.lineWidth = 1.6; c.strokeStyle = GOLD; c.strokeRect(19, 19, W - 38, H - 38);
-  const corner = (cx, cy, sx, sy) => {
-    c.save(); c.translate(cx, cy); c.scale(sx, sy);
-    c.fillStyle = GREEN; c.fillRect(-1, -1, 34, 34);
-    c.fillStyle = '#fdfcf8'; c.fillRect(4, 4, 24, 24);
-    c.strokeStyle = GOLD; c.lineWidth = 1.5; c.strokeRect(7, 7, 18, 18);
-    c.save(); c.translate(16, 16); c.rotate(Math.PI / 4); c.fillStyle = GOLD; c.fillRect(-4.5, -4.5, 9, 9); c.restore();
-    c.restore();
-  };
-  corner(9, 9, 1, 1); corner(W - 9, 9, -1, 1); corner(9, H - 9, 1, -1); corner(W - 9, H - 9, -1, -1);
 
   const L = 38, R = W - 38, CW = R - L;
   // الترويسة
@@ -3202,7 +3203,7 @@ S.sheetCanvas = async (o) => {
   const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
-  const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revDoneOf(ME, LOGS, wk) + ' جزء', 1.4]];
+  const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revUnitsLabel(LOGS, wk), 1.4]];
   const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 110, MH = 32;
   box(L, MY, CW, MH, 8, GREEN2, GOLD, 1.2);
   metas.forEach(([k, v, f], i) => {
@@ -3230,7 +3231,7 @@ S.sheetCanvas = async (o) => {
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, k) => txt(l, cx, y0 + k * lh, F(800, z), '#fff'));
   });
-  const yn = (v, cx, cy) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = 54, h = 26; box(cx - w / 2, cy - h / 2, w, h, 8, ok ? '#e4f1ea' : '#f6e6e3'); txt(ok ? 'نعم' : 'لا', cx, cy, F(800, 15), ok ? '#2d7a57' : '#a4483f'); };
+  const yn = (v, cx, cy) => { if (v !== 'yes' && v !== 'no') return; const ok = v === 'yes', w = 56, h = 28; c.save(); c.shadowColor = ok ? 'rgba(13,66,54,.35)' : 'rgba(120,40,30,.3)'; c.shadowBlur = 5; c.shadowOffsetY = 2.5; const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, ok ? '#f4fbf7' : '#fdf1ef'); gr.addColorStop(1, ok ? '#c5e3d3' : '#f0cfca'); rr(cx - w / 2, cy - h / 2, w, h, 9); c.fillStyle = gr; c.fill(); c.restore(); rr(cx - w / 2 + 0.5, cy - h / 2 + 0.5, w - 1, h - 1, 9); c.lineWidth = 1; c.strokeStyle = ok ? '#a9d2bd' : '#e3b5ae'; c.stroke(); txt(ok ? 'نعم' : 'لا', cx, cy, F(800, 15), ok ? '#2d7a57' : '#a4483f'); };
   const isOk = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
   dates.forEach((d, r) => {
     const y0 = TY + HH + r * RH, cy = y0 + RH / 2;
@@ -4347,9 +4348,49 @@ async function recordsSheet(sid, s) {
         <div style="font-weight:700">${S.weekTitle(wk)}</div>
         <div class="small muted" style="margin-top:4px">${S.summaryLine(sm)} · الست: ${sm.six ? 'نعم' : 'لا'}</div>
         ${sm.pending ? `<div class="small" style="color:var(--warn);margin-top:4px">${sm.pending} طلب تعويض معلّق</div>` : ''}
-        <div class="small" style="margin-top:6px">${sm.fromP ? `المحفوظ: من الوجه ${sm.fromP} إلى الوجه ${sm.toP}` : 'لا يوجد حفظ جديد'}</div></div>`;
+        <div class="small" style="margin-top:6px">${sm.fromP ? `المحفوظ: من الوجه ${sm.fromP} إلى الوجه ${sm.toP}` : 'لا يوجد حفظ جديد'}</div>
+        <div class="dayedit">${S.weekDates(wk).map((d) => { const dk = S.dkey(d), e = logs[dk]; return `<button class="de tap ${e ? 'has' : ''}" data-de="${dk}">${S.DAYS[S.dayIdx(d)].slice(0, 3)}<small>${e ? (e.status === 'ok' ? '✓' : e.status === 'pending' ? '…' : '✗') : '+'}</small></button>`; }).join('')}</div></div>`;
     }).join('');
+    sh.body.onclick = (ev) => { const b = ev.target.closest('[data-de]'); if (!b) return; dayEditSheet(sid, s, b.dataset.de, logs[b.dataset.de] || null, () => { sh.close(); recordsSheet(sid, s); }); };
   } catch (e) { sh.body.innerHTML = `<div class="empty"><div class="ei">${ic.alert}</div><h4>تعذّر التحميل</h4><p>${esc(S.errMsg(e))}</p></div>`; }
+}
+
+function dayEditSheet(sid, s, dk, old, done) {
+  const e = old || {};
+  const opt = (v, t, cur) => `<option value="${v}" ${String(cur || '') === v ? 'selected' : ''}>${t}</option>`;
+  const yn3 = (k) => `<select class="input" data-f="${k}">${opt('', '—', e[k])}${opt('yes', 'نعم', e[k])}${opt('no', 'لا', e[k])}</select>`;
+  const fld = (t, inner) => `<div class="fld" style="margin-bottom:12px"><label style="font-weight:700;font-size:13.5px;display:block;margin-bottom:5px">${t}</label>${inner}</div>`;
+  const sh = S.sheet({ title: 'تعديل يوم ' + dk, full: true, html: `<p class="muted small center" style="margin:0 0 12px">${esc(s.name)} · ${S.hijri(S.fromKey(dk))}</p>
+    ${fld('حالة اليوم', `<select class="input" data-f="status">${opt('ok', 'مُعتمد', e.status || 'ok')}${opt('pending', 'معلّق', e.status)}${opt('rejected', 'مرفوض', e.status)}</select>`)}
+    ${fld('عدد الأوجه المحفوظة (0 = لم يحفظ)', `<input class="input" type="number" min="0" max="20" data-f="amount" value="${e.hifz ? e.hifz.n : (e.amount || 0)}">`)}
+    ${fld('يبدأ من وجه', `<input class="input" type="number" min="1" max="604" data-f="from" value="${e.hifz ? e.hifz.from : ''}">`)}
+    ${fld('السماع', `<select class="input" data-f="listen">${opt('', '—', e.listen)}${opt('tasmee', 'التصحيح على الشيخ', e.listen)}${opt('listen', 'الاستماع من قارئ متقن', e.listen)}</select>`)}
+    ${fld('الإتقان غيباً', yn3('itqan'))}${fld('التكرار نظراً', yn3('tilawa'))}
+    ${fld('التكرار غيباً', `<select class="input" data-f="repeat">${opt('', '—', e.repeat)}${opt('one30', '30 مرة في جلسة', e.repeat)}${opt('two15', 'جلستان 15+15', e.repeat)}</select>`)}
+    ${fld('التسميع على الشيخ غيباً', yn3('sheikh'))}
+    ${fld('ربط الأمس', `<select class="input" data-f="rabt">${opt('', '—', e.rabt)}${opt('yes', 'نعم', e.rabt)}${opt('no', 'لا', e.rabt)}${opt('none', 'لا يوجد', e.rabt)}</select>`)}
+    ${fld('الربط العام', yn3('link'))}
+    ${fld('الأجزاء المراجَعة (أرقام تفصل بينها فاصلة)', `<input class="input" data-f="rev" inputmode="numeric" placeholder="مثال: 1,2,3" value="${Array.isArray(e.rev) ? e.rev.join(',') : ''}">`)}
+    ${fld('نص المراجعة في الورقة (اتركه فارغاً ليُحسب تلقائياً)', `<input class="input" data-f="revTxt" value="${esc(e.revTxt || '')}">`)}
+    <div class="form-err" id="deE"></div>
+    <button class="btn lime block tap" id="deS" style="margin-top:6px">حفظ التعديل</button>
+    ${old ? '<button class="btn ghost block tap" id="deD" style="margin-top:8px;color:var(--bad)">حذف هذا اليوم</button>' : ''}` });
+  const q = (k) => sh.body.querySelector(`[data-f="${k}"]`).value;
+  sh.body.querySelector('#deS').onclick = async () => {
+    const n = Math.max(0, Math.min(20, parseInt(q('amount'), 10) || 0)), from = parseInt(q('from'), 10);
+    if (n > 0 && !(from >= 1 && from <= 604)) { sh.body.querySelector('#deE').textContent = 'اكتب رقم الوجه الذي بدأ منه'; return; }
+    const ne = Object.assign({}, e, { date: dk, hijri: S.hijri(S.fromKey(dk)), day: S.DAYS[S.dayIdx(S.fromKey(dk))], status: q('status'), at: e.at || Date.now(), editedBy: st.staff, editedAt: Date.now() });
+    ['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt', 'link'].forEach((k) => { const v = q(k); if (v) ne[k] = v; else delete ne[k]; });
+    ne.amount = n;
+    if (n > 0) { const pages = []; for (let i = 0; i < n && from + i <= 604; i++) pages.push(from + i); ne.hifz = { from, pages, n: pages.length }; ne.stop = pages[pages.length - 1]; } else { delete ne.hifz; delete ne.stop; }
+    const rv = q('rev').split(/[,،\s]+/).map(Number).filter((x) => x >= 1 && x <= 30);
+    if (rv.length) { ne.rev = [...new Set(rv)].sort((a, b) => a - b); const pg = []; ne.rev.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = q('revTxt') || S.juzCountLabel(Math.round((pg.length / 20) * 2) / 2); }
+    else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
+    const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
+    try { await S.commit(S.ref().update(up)); S.toast('تم حفظ التعديل'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+  };
+  const d = sh.body.querySelector('#deD');
+  if (d) d.onclick = async () => { if (!(await S.confirm({ title: 'حذف اليوم', msg: 'سيُحذف سجل هذا اليوم لهذا الطالب.', ok: 'حذف' }))) return; const up = {}; up[`logs/${sid}/${dk}`] = null; up[`daily/${dk}/${sid}`] = null; try { await S.commit(S.ref().update(up)); S.toast('تم الحذف'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
 }
 
 /* ---------- الإعدادات ---------- */
