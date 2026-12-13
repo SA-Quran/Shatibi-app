@@ -1593,6 +1593,26 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .ipin-pad button:active{background:rgba(255,255,255,.38);transform:scale(.94)}
 .ipin-pad button.fn{background:none;font-size:15px;font-weight:600;color:#f3dfa0}
 .ipin-pad button.fn[data-k="del"]{font-size:26px}
+
+/* ===== انتقالات أنعم في كل التطبيق ===== */
+:root{--out-expo:cubic-bezier(.22,1,.36,1)}
+.view.on{animation:tabIn .5s var(--out-expo) both}
+@keyframes tabIn{from{opacity:0;transform:translateY(14px) scale(.992);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.view.on>*{animation:kidIn .55s var(--out-expo) both;animation-delay:calc(min(var(--k,0),8)*45ms)}
+.view.on>*:nth-child(1){--k:0}.view.on>*:nth-child(2){--k:1}.view.on>*:nth-child(3){--k:2}.view.on>*:nth-child(4){--k:3}.view.on>*:nth-child(5){--k:4}.view.on>*:nth-child(6){--k:5}.view.on>*:nth-child(7){--k:6}.view.on>*:nth-child(n+8){--k:7}
+@keyframes kidIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.wiz .step{animation:stepIn2 .55s var(--out-expo) both!important}
+.wiz .step.back{animation-name:stepBack2!important}
+.wiz .step.still{animation:none!important}
+@keyframes stepIn2{from{opacity:0;transform:translateX(-42px) scale(.98);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes stepBack2{from{opacity:0;transform:translateX(42px) scale(.98);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.sheet{transition:transform .55s var(--out-expo)!important}
+.backdrop{transition:opacity .4s ease!important}
+.dialog{transition:transform .45s var(--spring),opacity .3s!important}
+.tap{transition:transform .18s var(--out-expo),background-color .25s,box-shadow .25s,opacity .25s}
+.tap:active{transform:scale(.965)}
+.tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
+@media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
 </style>
 <script>window.__APPKEY='backroom';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -3581,19 +3601,21 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
   const txt = (t, x, y, font, col, al) => { c.font = font; c.fillStyle = col; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillText(String(t), x, y); };
   // الرأس
   c.fillStyle = GREEN; c.fillRect(0, 0, W, 120);
-  txt('كشف الحضور والغياب الأسبوعي', W - 50, 48, F(800, 40), '#f3dfa0', 'right');
-  txt(S.CONFIG.ORG_FULL || 'مجمع حلقات الإمام الشاطبي', W - 50, 92, F(500, 22), '#d9ebe4', 'right');
+  let hx = W - 50;
+  if (S._logoImg && S._logoImg.complete && S._logoImg.naturalWidth) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(W - 50 - 84, 18, 84, 84, 20) : c.rect(W - 134, 18, 84, 84); c.clip(); c.drawImage(S._logoImg, W - 134, 18, 84, 84); c.restore(); hx = W - 152; }
+  txt('كشف الحضور والغياب الأسبوعي', hx, 48, F(800, 40), '#f3dfa0', 'right');
+  txt(S.CONFIG.ORG_FULL || 'مجمع حلقات الإمام الشاطبي', hx, 92, F(500, 22), '#d9ebe4', 'right');
   const ds = S.weekDates(wk);
   txt(`من ${S.DAYS[0]} ${S.hijri(ds[0], false)} إلى ${S.DAYS[6]} ${S.hijri(ds[6])}`, 50, 48, F(600, 24), '#fff', 'left');
   txt(`الصفحة ${pages > 1 ? (pageNo + 1) + ' من ' + pages : '1'} · عدد الطلاب ${ids.length}`, 50, 92, F(500, 20), '#d9ebe4', 'left');
   // الأعمدة من اليمين
-  const M = 40, nW = 52, nameW = 330, cw = 76, tw = 74, x0 = W - M;
+  const M = 40, nW = 52, nameW = 312, cw = 70, tw = 70, pw = 84, x0 = W - M;
   const xNo = x0 - nW, xName = xNo - nameW;
   const dayX = (i) => xName - (i + 1) * cw * 2; // يسار عمود اسم الطالب
   const top = 150, hH1 = 56, hH2 = 40, rh = 58;
   const colRight = x0; let y = top;
   // رأس الجدول
-  c.fillStyle = GREEN; c.fillRect(xName - 14 * cw - 3 * tw, y, x0 - (xName - 14 * cw - 3 * tw), hH1 + hH2);
+  c.fillStyle = GREEN; c.fillRect(xName - 14 * cw - 3 * tw - pw, y, x0 - (xName - 14 * cw - 3 * tw - pw), hH1 + hH2);
   txt('م', x0 - nW / 2, y + (hH1 + hH2) / 2, F(700, 22), '#fff');
   txt('اسم الطالب', xNo - nameW / 2, y + (hH1 + hH2) / 2, F(700, 24), '#fff');
   ds.forEach((d, i) => {
@@ -3604,8 +3626,9 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
   });
   const tx0 = xName - 14 * cw;
   [['حاضر', 0], ['متأخر', 1], ['غائب', 2]].forEach(([t, i]) => { txt(t, tx0 - i * tw - tw / 2, y + (hH1 + hH2) / 2, F(700, 20), '#f3dfa0'); });
+  txt('النسبة', tx0 - 3 * tw - pw / 2, y + (hH1 + hH2) / 2, F(700, 20), '#f3dfa0');
   y += hH1 + hH2;
-  const left = tx0 - 3 * tw;
+  const left = tx0 - 3 * tw - pw;
   list.forEach((id, r) => {
     const yy = y + r * rh;
     c.fillStyle = r % 2 ? '#f4f7f5' : '#fff'; c.fillRect(left, yy, x0 - left, rh);
@@ -3625,19 +3648,28 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
       });
     });
     [P, L, A].forEach((n, i) => txt(n, tx0 - i * tw - tw / 2, yy + rh / 2, F(800, 22), i === 2 && n ? '#c0392b' : i === 1 && n ? '#b7791f' : GREEN));
+    const tot = P + L + A, pc = tot ? Math.round(((P + L) / tot) * 100) : null, pcx = tx0 - 3 * tw - pw / 2;
+    if (pc == null) txt('—', pcx, yy + rh / 2, F(600, 20), '#9aa7a2');
+    else { c.fillStyle = pc >= 85 ? '#e3f4ea' : pc >= 60 ? '#fdf1d8' : '#fbe3e0'; c.fillRect(pcx - pw / 2 + 6, yy + 9, pw - 12, rh - 18); txt(pc + '٪', pcx, yy + rh / 2, F(800, 21), pc >= 85 ? '#127a4b' : pc >= 60 ? '#b7791f' : '#c0392b'); }
   });
   // الخطوط
   c.strokeStyle = LINE; c.lineWidth = 1.2;
   const bot = y + S.ATT_PER_PAGE * rh;
   for (let r = 0; r <= S.ATT_PER_PAGE; r++) { c.beginPath(); c.moveTo(left, y + r * rh); c.lineTo(x0, y + r * rh); c.stroke(); }
-  [x0, xNo, xName, tx0, tx0 - tw, tx0 - 2 * tw, left].forEach((x) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); });
+  [x0, xNo, xName, tx0, tx0 - tw, tx0 - 2 * tw, tx0 - 3 * tw, left].forEach((x) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); });
   for (let i = 1; i <= 7; i++) { const x = xName - i * cw * 2; c.strokeStyle = i === 7 ? LINE : '#9fb0aa'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
   c.strokeStyle = '#e1e8e5'; for (let i = 0; i < 7; i++) { const x = xName - i * cw * 2 - cw; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
+  // ملخص الأسبوع لكل الطلاب
+  { let TP = 0, TL = 0, TA = 0; ids.forEach((id) => ds.forEach((d) => { const rec = data[S.dkey(d)] || {}; ['asr', 'maghrib'].forEach((per) => { const r0 = rec[per] && rec[per][id]; if (!r0) return; if (r0.s === 'p') TP++; else if (r0.s === 'l') TL++; else TA++; }); }));
+    const tt = TP + TL + TA, rate = tt ? Math.round(((TP + TL) / tt) * 100) : 0, by = bot + 22, bw = 1674;
+    c.fillStyle = '#eef4f1'; c.beginPath(); c.roundRect ? c.roundRect(M, by, bw, 50, 14) : c.rect(M, by, bw, 50); c.fill();
+    txt(`ملخص الأسبوع (كل الطلاب):   الحضور ${TP}   ·   التأخر ${TL}   ·   الغياب ${TA}   ·   نسبة الحضور ${rate}٪   ·   عدد الطلاب ${ids.length}`, W / 2, by + 26, F(700, 22), GREEN); }
   // مفتاح الرموز
   txt('دائرة خضراء بعلامة صح: حاضر   ·   متأخر   ·   غائب   ·   غائب بعذر   ·   مستأذن   ·   مريض   ·   آخر   ·   نقطة: لم يُسجَّل', W / 2, H - 52, F(600, 20), '#44544f');
   txt('تم إصدار الكشف من تطبيق ' + (document.title.split('·')[0].trim()), W / 2, H - 22, F(500, 16), '#8a9a95');
   return cv;
 };
+S.logoImg = () => new Promise((res) => { if (S._logoImg) return res(S._logoImg); const im = new Image(); im.onload = () => { S._logoImg = im; res(im); }; im.onerror = () => res(null); im.src = S.CONFIG.LOGO; });
 S.weeklyAttSheet = ({ students }) => {
   let wk = S.weekKey(new Date()), urls = [], token = 0;
   const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
@@ -3648,7 +3680,7 @@ S.weeklyAttSheet = ({ students }) => {
     sh.body.querySelector('#wkT').textContent = S.weekTitle ? S.weekTitle(wk) : 'الأسبوع';
     sh.body.querySelector('#wkS').textContent = `${S.hijri(ds[0], false)} ← ${S.hijri(ds[6])}`;
     prev.innerHTML = '<div class="skel" style="height:200px"></div>';
-    const data = await S.weeklyAttData(wk); if (my !== token) return;
+    const [data] = await Promise.all([S.weeklyAttData(wk), S.logoImg()]); if (my !== token) return;
     const pages = Math.max(1, Math.ceil(Object.keys(students).length / S.ATT_PER_PAGE)); urls = [];
     for (let i = 0; i < pages; i++) urls.push(S.weeklyAttCanvas(wk, students, data, i).toDataURL('image/jpeg', 0.9));
     sh.body._data = data;
@@ -4348,7 +4380,7 @@ function renderSettings() {
       <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">${BR ? 'تغيير رمز الدخول' : 'تغيير كلمة المرور'}</span></button>
       <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>
       <button class="li tap" data-a="about"><span class="lic">${ic.info}</span><span class="grow t">تعريف بالبرنامج</span></button>
-      <button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button>
+      <a class="li tap" href="https://wa.me/966551477612" target="_blank" rel="noopener"><span class="lic" style="background:#25D366;color:#fff">${`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.28.55-.35.73-.35h.52c.17 0 .39-.06.61.47.22.55.76 1.9.83 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.17-.29.37-.41.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.18 1.37z"/></svg>`}</span><span class="grow t">تواصل<small style="display:block;font-weight:400;opacity:.7;font-size:12.5px">عبر واتساب مع الدعم</small></span></a><button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button>
     </div>`;
   if (BR) loadFlags();
   v.onclick = async (e) => {

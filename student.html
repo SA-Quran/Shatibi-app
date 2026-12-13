@@ -1580,6 +1580,38 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .sp2-ring{display:none!important}
 .svf2-x{top:calc(env(safe-area-inset-top,0px) + 56px)!important;right:16px!important}
 .svf2-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+.rp-tabs{display:flex;gap:6px;background:var(--surface-2,#eef2ef);padding:5px;border-radius:16px;margin-top:12px}
+.rp-tabs button{flex:1;height:40px;border:0;border-radius:12px;background:none;font:700 15px var(--font);color:var(--ink-2,#44544f);transition:background .25s,color .25s,box-shadow .25s}
+.rp-tabs button.on{background:#fff;color:#0b3a33;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.rp-hint{font-size:13.5px;color:var(--ink-2,#5b6b66);margin:12px 2px 4px;min-height:20px;line-height:1.6}
+.rp-go{color:var(--lime-ink,#2d6b17);animation:rpBlink 1s ease-in-out infinite}
+.rp-grid.rp-sur{grid-template-columns:repeat(3,1fr)!important;max-height:46vh;overflow:auto;padding:2px}
+.rp-sur .chip{font-size:13.5px!important;height:40px!important;font-weight:700!important}
+.chip.pop{animation:rpPop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d,0)*60ms)}
+.chip.anc{outline:2.5px dashed var(--lime,#7cb82f);outline-offset:2px;animation:rpAnc 1s ease-in-out infinite}
+@keyframes rpPop{0%{transform:scale(.35);opacity:.15;box-shadow:0 0 0 0 rgba(124,184,47,.75)}55%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 12px rgba(124,184,47,0)}}
+@keyframes rpAnc{50%{transform:scale(1.08)}}
+@keyframes rpBlink{50%{opacity:.45}}
+
+/* ===== انتقالات أنعم في كل التطبيق ===== */
+:root{--out-expo:cubic-bezier(.22,1,.36,1)}
+.view.on{animation:tabIn .5s var(--out-expo) both}
+@keyframes tabIn{from{opacity:0;transform:translateY(14px) scale(.992);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.view.on>*{animation:kidIn .55s var(--out-expo) both;animation-delay:calc(min(var(--k,0),8)*45ms)}
+.view.on>*:nth-child(1){--k:0}.view.on>*:nth-child(2){--k:1}.view.on>*:nth-child(3){--k:2}.view.on>*:nth-child(4){--k:3}.view.on>*:nth-child(5){--k:4}.view.on>*:nth-child(6){--k:5}.view.on>*:nth-child(7){--k:6}.view.on>*:nth-child(n+8){--k:7}
+@keyframes kidIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.wiz .step{animation:stepIn2 .55s var(--out-expo) both!important}
+.wiz .step.back{animation-name:stepBack2!important}
+.wiz .step.still{animation:none!important}
+@keyframes stepIn2{from{opacity:0;transform:translateX(-42px) scale(.98);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes stepBack2{from{opacity:0;transform:translateX(42px) scale(.98);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.sheet{transition:transform .55s var(--out-expo)!important}
+.backdrop{transition:opacity .4s ease!important}
+.dialog{transition:transform .45s var(--spring),opacity .3s!important}
+.tap{transition:transform .18s var(--out-expo),background-color .25s,box-shadow .25s,opacity .25s}
+.tap:active{transform:scale(.965)}
+.tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
+@media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -3752,7 +3784,8 @@ function setupFlow(acc) {
     const part = S0.manual ? '' : `من الجزء ${js[0]} إلى الجزء ${js[js.length - 1]} · `;
     return `${part}${js.length} جزءاً · ${juzPages().size} صفحة`;
   };
-  const juzSq = (set, attr) => Array.from({ length: 30 }, (_, i) => `<button class="jsq tap ${set.has(i + 1) ? 'on' : ''}" ${attr}="${i + 1}">${i + 1}</button>`).join('');
+  let sweep = null;
+  const juzSq = (set, attr) => Array.from({ length: 30 }, (_, i) => { const v = i + 1, sw = sweep && v >= sweep.a && v <= sweep.z; return `<button class="jsq tap ${set.has(v) ? 'on' : ''} ${sw ? 'pop' : ''} ${set.size === 1 && S0.to == null && set.has(v) ? 'anc' : ''}" ${sw ? `style="--d:${Math.abs(v - sweep.from)}"` : ''} ${attr}="${v}">${v}</button>`; }).join('');
   const surahsIn = (j) => { const out = []; for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) { const i = S.surahIdxOfPage(p); const l = out[out.length - 1]; if (l && l.idx === i) l.to = p; else out.push({ idx: i, from: p, to: p }); } return out; };
   const pagesOfSurah = (i, j) => pageSpan(S.juzStart(j), S.juzEnd(j)).filter((p) => S.surahIdxOfPage(p) === i);
   let W0 = null;
@@ -3810,9 +3843,9 @@ function setupFlow(acc) {
         else {
           const a = Math.min(S0.from, v), z = Math.max(S0.from, v), list = [];
           for (let k = a; k <= z; k++) list.push(k);
-          S0.from = a; S0.to = z; S0.juzSet = new Set(list);
+          sweep = { a, z, from: S0.from }; S0.from = a; S0.to = z; S0.juzSet = new Set(list);
         }
-        S.haptic(6); c.redraw(false); c.refresh();
+        S.haptic(6); c.redraw(false); c.refresh(); sweep = null;
       };
       if (id === 'stop') body.onclick = (e) => {
         const sj = e.target.closest('[data-sj]'), ss = e.target.closest('[data-ss]'), sp = e.target.closest('[data-sp]'), bk = e.target.closest('[data-back-stop]');
@@ -3994,6 +4027,70 @@ function showDayDetail(k, e) {
 }
 
 /* ---------- 10. ورقة اليوم (أو يوم منسي) ---------- */
+
+/* ---------- منتقي المراجعة: أجزاء / سور / صفحات، مع تحديد النطاق بضغطتين (الأول ثم الأخير) ---------- */
+function revDerive(D) {
+  if (D.revMode === 'juz') return;
+  const pages = new Set();
+  if (D.revMode === 'surah') D.revSurahs.forEach((i) => { const a = S.SURAH_START[i], nx = i + 1 < 114 ? S.SURAH_START[i + 1] : 605; pageSpan(a, Math.max(a, Math.min(604, nx - 1))).forEach((q) => pages.add(q)); });
+  else D.revPR.set.forEach((q) => pages.add(q));
+  D.revPages = [...pages].sort((a, b) => a - b);
+  const js = new Set(D.revPages.map((q) => S.juzOfPage(q)));
+  D.rev = js.size ? [...js].sort((a, b) => a - b) : null;
+}
+function revText(D) {
+  if (!Array.isArray(D.rev) || !D.rev.length) return 'لم أراجع';
+  const j = 'الأجزاء: ' + boldNums(D.rev.join(' · '));
+  if (D.revMode === 'surah' && D.revSurahs.length) return 'سور: ' + esc(D.revSurahs.map((i) => S.SURAHS[i]).join('، ')) + '<br>' + j;
+  if (D.revMode === 'page' && D.revPR.set.size) return 'صفحات: ' + boldNums(S.pageRanges([...D.revPR.set])) + '<br>' + j;
+  return boldNums(D.rev.join(' · '));
+}
+function revPicker(host, D, onChange, doneSet) {
+  const MODES = [['juz', 'أجزاء'], ['surah', 'سور'], ['page', 'صفحات']];
+  D.revMode = D.revMode || 'juz'; D.revSurahs = D.revSurahs || []; D.revPR = D.revPR || rangeFromSet(new Set());
+  let anc = null;
+  const memo = [...memorizedJuz()].sort((x, y) => x - y);
+  const draw = () => {
+    host.innerHTML = `<div class="rp-tabs">${MODES.map(([m, t]) => `<button type="button" class="tap ${D.revMode === m ? 'on' : ''}" data-rm="${m}">${t}</button>`).join('')}</div>
+      <div class="rp-hint" id="rpH"></div><div id="rpB"></div>`;
+    const b = host.querySelector('#rpB');
+    if (D.revMode === 'juz') {
+      const sel = Array.isArray(D.rev) ? D.rev : [];
+      b.innerHTML = memo.length ? `<div class="juz-grid rp-grid">${memo.map((j) => `<button type="button" class="chip tap num ${sel.includes(j) ? 'on' : doneSet && doneSet.has(j) ? 'done' : ''}" data-rk="${j}">${j}</button>`).join('')}</div><button type="button" class="btn ghost sm tap" data-rclr style="margin-top:10px">مسح التحديد</button>` : '<p class="lead">لا توجد أجزاء محفوظة بعد، اختر «لم أراجع»</p>';
+    } else if (D.revMode === 'surah') {
+      const sel = new Set(D.revSurahs);
+      b.innerHTML = `<div class="juz-grid rp-grid rp-sur">${S.SURAHS.map((n, i) => `<button type="button" class="chip tap ${sel.has(i) ? 'on' : ''}" data-rk="${i}">${n}</button>`).join('')}</div><button type="button" class="btn ghost sm tap" data-rclr style="margin-top:10px">مسح التحديد</button>`;
+    } else {
+      b.innerHTML = '<p class="lead">اكتب أول وجه وآخر وجه راجعتهما، ويمكن إضافة نطاقات أخرى</p><div id="rEd2"></div>';
+      rangeEditor(b.querySelector('#rEd2'), D.revPR, () => { revDerive(D); onChange && onChange(); });
+    }
+    hint();
+  };
+  const hint = () => { const h = host.querySelector('#rpH'); if (!h) return; h.innerHTML = D.revMode === 'page' ? '' : anc != null ? `<b class="rp-go">اضغط الآن على ${D.revMode === 'juz' ? 'آخر جزء' : 'آخر سورة'}</b> وسيتحدد كل ما بينهما` : `اضغط على <b>أول ${D.revMode === 'juz' ? 'جزء' : 'سورة'}</b> ثم على <b>آخر ${D.revMode === 'juz' ? 'جزء' : 'سورة'}</b> وسيتحدد ما بينهما`; };
+  draw();
+  host.onclick = (e) => {
+    const tb = e.target.closest('[data-rm]'); if (tb) { D.revMode = tb.dataset.rm; anc = null; S.haptic(6); draw(); return; }
+    if (e.target.closest('[data-rclr]')) { D.rev = null; D.revSurahs = []; anc = null; S.haptic(6); draw(); onChange && onChange(); return; }
+    const el = e.target.closest('[data-rk]'); if (!el) return;
+    const id = +el.dataset.rk, items = [...host.querySelectorAll('[data-rk]')], ids = items.map((x) => +x.dataset.rk);
+    const sel = D.revMode === 'juz' ? new Set(Array.isArray(D.rev) ? D.rev : []) : new Set(D.revSurahs);
+    S.haptic(6);
+    if (anc == null) {
+      if (sel.has(id)) { sel.delete(id); el.classList.remove('on'); }
+      else { anc = id; el.classList.add('anc'); hint(); }
+    } else {
+      const i1 = ids.indexOf(anc), i2 = ids.indexOf(id), lo = Math.min(i1, i2), hi = Math.max(i1, i2); anc = null;
+      items.forEach((x) => x.classList.remove('anc'));
+      for (let i = lo; i <= hi; i++) if (!sel.has(ids[i])) { sel.add(ids[i]); const x = items[i]; x.classList.add('on'); x.style.setProperty('--d', Math.abs(i - i1)); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+      hint();
+    }
+    const a = [...sel].sort((x, y) => x - y);
+    if (D.revMode === 'juz') D.rev = a.length ? a : null; else { D.revSurahs = a; revDerive(D); }
+    onChange && onChange();
+  };
+  return { reset: () => { anc = null; draw(); } };
+}
+
 function startWizard(k, request) {
   if (st.me && st.me.khatim && st.me.track === 'review') return startReviewWizard(k, request);
   const REDO = !!(st.me && st.me.khatim && st.me.track === 'redo');
@@ -4010,6 +4107,7 @@ function startWizard(k, request) {
     itqan: prev ? prev.itqan || null : null, tilawa: prev ? prev.tilawa || null : null,
     repeat: prev ? prev.repeat || null : null, rabt: prev ? prev.rabt || null : null,
     rev: prev ? (Array.isArray(prev.rev) ? prev.rev.slice() : prev.rev === 'none' ? 'none' : null) : null,
+    revMode: prev && prev.revMode || 'juz', revSurahs: prev && prev.revSurahs ? prev.revSurahs.slice() : [], revPR: rangeFromSet(new Set(prev && prev.revPages && prev.revMode === 'page' ? prev.revPages.map(Number) : [])), sheikh: prev ? prev.sheikh || null : null,
     link: prev ? prev.link || null : null,
     showMore: false, showPick: false,
     pagesSel: new Set(prev && prev.hifz ? arr(prev.hifz.pages) : []), pagesNone: !!(prev && !prev.hifz),
@@ -4018,9 +4116,9 @@ function startWizard(k, request) {
   };
   if (REDO) D.amount = D.pagesSel.size;
   const ids = () => {
-    const s = REDO ? ['link', 'listen', 'pages'] : ['listen', 'amount'];
-    if (D.amount > 0) s.push('correct', 'itqan', 'tilawa', 'repeat');
-    s.push('rabt', 'rev'); if (!REDO) s.push('link'); s.push('review');
+    const s = REDO ? ['link', 'pages'] : ['amount'];
+    if (D.amount > 0) s.push('listen', 'itqan', 'tilawa', 'repeat', 'sheikh');
+    s.push('rabt'); if (!REDO) s.push('link'); s.push('rev', 'review');
     return s;
   };
   const pagesOfDay = () => (REDO ? [...D.pagesSel].sort((a, b) => a - b) : (D.amount > 0 && D.start ? pageSpan(D.start, Math.min(604, D.start + Math.ceil(D.amount) - 1)) : []));
@@ -4048,41 +4146,36 @@ function startWizard(k, request) {
           <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة التي تبدأ منها'}</button>` : ''}
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}`;
     },
-    correct: () => `<span class="step-k">${ic.sparkles} التصحيح</span><h2>هل قمت بتصحيح الوجه على الشيخ؟</h2>${yn('correct', D.correct)}`,
+    sheikh: () => `<span class="step-k">${ic.sparkles} التسميع</span><h2>هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟</h2>${yn('sheikh', D.sheikh)}`,
     itqan: () => `<span class="step-k">${ic.sparkles} الإتقان</span><h2>هل أتقنت الوجه غيباً بلا تردد؟</h2>${yn('itqan', D.itqan)}`,
     tilawa: () => `<span class="step-k">${ic.sparkles} التكرار نظراً</span><h2>هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟</h2>${yn('tilawa', D.tilawa)}`,
     repeat: () => `<span class="step-k">${ic.sparkles} التكرار غيباً</span><h2>كيف كان تكرارك غيباً؟</h2>
       <div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>2</b>', '30 مرة على جلستين (15 + 15)')}</div>`,
     rabt: () => `<span class="step-k">${ic.sparkles} ربط الأمس</span><h2>هل راجعت حفظ الأمس؟ 30 مرة</h2>
       <div class="opts">${opt('rabt', 'yes', D.rabt, ic.check, 'نعم')}${opt('rabt', 'none', D.rabt, ic.minus || ic.x, 'لا يوجد ربط الأمس')}${opt('rabt', 'no', D.rabt, ic.x, 'لا')}</div>`,
-    rev: () => {
-      const sel = Array.isArray(D.rev) ? D.rev : [];
-      return `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2>
-        <p class="lead">اضغط كل جزء راجعته اليوم، أو اختر «لم أراجع»</p>
-        <div class="juz-grid">${revJuzChips(sel, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done))}</div>
-        ${revSummaryHTML(sel)}
-        <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`;
-    },
-    link: () => { if (REDO) return redoLink(); const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام${li.count ? ` من صفحة ${li.from} إلى صفحة ${li.to}` : ''}؟</h2>${yn('link', D.link)}`; },
+    rev: () => `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2>
+        <p class="lead">اختر طريقة العرض: أجزاء أو سور أو صفحات</p><div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
+        <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`,
+    link: () => { if (REDO) return redoLink(); const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2>${li.count ? `<p class="lead"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`; },
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
       return `<span class="step-k">${ic.sparkles} المراجعة النهائية</span><h2>راجع إجاباتك</h2><p class="lead">اضغط أي بند لتعديله قبل الإرسال</p>
       ${D.request ? '<div class="card flat" style="margin-bottom:12px"><b>هذا طلب تعويض</b><p class="small muted" style="margin:4px 0 0">لن يُحسب حتى يقبله المشرف</p></div>' : ''}
       <div class="list review">
-        ${r('listen', 'السماع', S.L.listen(D.listen))}
         ${r(REDO ? 'pages' : 'amount', 'الحفظ الجديد', D.amount > 0 ? `${amountLabel(D.amount)} · ${rangeOf(pagesOfDay()).map(rangeTxt).join('، ')}` : 'لم أحفظ اليوم')}
-        ${D.amount > 0 ? r('correct', 'التصحيح على الشيخ', S.L.yn(D.correct)) + r('itqan', 'الإتقان', S.L.yn(D.itqan)) + r('tilawa', 'التكرار نظراً', S.L.yn(D.tilawa)) + r('repeat', 'التكرار غيباً', repeatLabel(D.repeat)) : ''}
+        ${D.amount > 0 ? r('listen', 'السماع', S.L.listen(D.listen)) : ''}
+        ${D.amount > 0 ? r('itqan', 'الإتقان', S.L.yn(D.itqan)) + r('tilawa', 'التكرار نظراً', S.L.yn(D.tilawa)) + r('repeat', 'التكرار غيباً', repeatLabel(D.repeat)) + r('sheikh', 'التسميع على الشيخ غيباً', S.L.yn(D.sheikh)) : ''}
         ${r('rabt', 'ربط الأمس', D.rabt === 'none' ? 'لا يوجد' : S.L.yn(D.rabt))}
-        ${r('rev', 'المراجعة', esc(juzTxt(D.rev)))}
-        ${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}
         ${r('link', 'الربط العام', REDO ? (D.linkNone ? 'لا يوجد' : D.linkR.set.size ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : '—') : S.L.yn(D.link))}
+        ${r('rev', 'المراجعة', revText(D))}
+        ${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}
       </div>`;
     }
   };
   const valid = (id) => ({
     listen: () => !!D.listen,
     amount: () => D.amount != null && (D.amount === 0 || !!D.start),
-    correct: () => !!D.correct, itqan: () => !!D.itqan, tilawa: () => !!D.tilawa, repeat: () => !!D.repeat,
+    sheikh: () => !!D.sheikh, itqan: () => !!D.itqan, tilawa: () => !!D.tilawa, repeat: () => !!D.repeat,
     rabt: () => !!D.rabt, rev: () => D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0),
     link: () => (REDO ? (D.linkNone || D.linkR.set.size > 0) : !!D.link), review: () => true, pages: () => D.pagesSel.size > 0 || D.pagesNone
   })[id]();
@@ -4109,16 +4202,11 @@ function startWizard(k, request) {
       return;
     }
     if (id === 'rev') {
-      body.onclick = (e) => {
-        const j = e.target.closest('[data-juz]'), n = e.target.closest('[data-rnone]');
-        if (j) {
-          const v = +j.dataset.juz; let cur = Array.isArray(D.rev) ? D.rev.slice() : [];
-          cur = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v].sort((a, b) => a - b);
-          D.rev = cur.length ? cur : null; j.classList.toggle('on', cur.includes(v)); S.haptic(6);
-          body.querySelector('[data-rnone]').classList.remove('on'); c.refresh(); return;
-        }
-        if (n) { D.rev = 'none'; body.querySelectorAll('[data-juz]').forEach((b) => b.classList.remove('on')); n.classList.add('on'); S.haptic(6); c.refresh(); }
-      };
+      const upd = () => { const nb = body.querySelector('[data-rnone]'); nb && nb.classList.remove('on'); body.querySelector('#revS').innerHTML = revSummaryHTML(Array.isArray(D.rev) ? D.rev : []); c.refresh(); };
+      if (D.rev === 'none') D.rev = null, D.revWasNone = true;
+      const pk = revPicker($('#revP', body), D, upd, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done));
+      if (D.revWasNone) { D.rev = 'none'; D.revWasNone = false; }
+      body.querySelector('[data-rnone]').onclick = (ev) => { D.rev = 'none'; D.revSurahs = []; D.revPR = rangeFromSet(new Set()); S.haptic(6); pk.reset(); ev.currentTarget.classList.add('on'); body.querySelector('#revS').innerHTML = ''; c.refresh(); };
       return;
     }
     if (id === 'review') { body.onclick = (e) => { const g = e.target.closest('[data-goto]'); if (g) { const i = ids().indexOf(g.dataset.goto); if (i >= 0) c.goto(i); } }; return; }
@@ -4139,8 +4227,9 @@ function startWizard(k, request) {
     if (D.amount > 0 && pages.length) {
       entry.hifz = { from: pages[0], pages, n: pages.length };
       entry.stop = pages[pages.length - 1];
-      entry.correct = D.correct; entry.itqan = D.itqan; entry.tilawa = D.tilawa; entry.repeat = D.repeat;
+      entry.sheikh = D.sheikh; entry.itqan = D.itqan; entry.tilawa = D.tilawa; entry.repeat = D.repeat;
     }
+    if (Array.isArray(D.rev) && D.revMode !== 'juz') { entry.revMode = D.revMode; entry.revPages = D.revPages || []; if (D.revMode === 'surah') entry.revSurahs = D.revSurahs; }
     if (REDO && !D.linkNone && D.linkR.set.size) entry.linkPages = [...D.linkR.set].sort((a, b) => a - b);
     Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
     const up = {};
@@ -4161,7 +4250,7 @@ function startWizard(k, request) {
     title: D.request ? 'تعبئة يوم منسي' : (prev ? 'تعديل ورقة اليوم' : 'سجّل ورقتي'),
     sub: `${S.DAYS[S.dayIdx(S.fromKey(k))]} · ${S.hijri(S.fromKey(k))}`,
     finishLabel: D.request ? 'إرسال الطلب' : 'إرسال للحساب',
-    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!(D.listen || D.correct || D.itqan || D.tilawa || D.repeat || D.rabt || D.link || (Array.isArray(D.rev) && D.rev.length)), finish: onFinish
+    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!(D.listen || D.sheikh || D.itqan || D.tilawa || D.repeat || D.rabt || D.link || (Array.isArray(D.rev) && D.rev.length)), finish: onFinish
   });
 }
 
@@ -4173,43 +4262,45 @@ function startReviewWizard(k, request) {
   const D = {
     k, request: !!request, link: prev ? prev.link || null : null,
     linkR: rangeFromSet(prev && prev.linkPages && prev.linkPages.length ? new Set(prev.linkPages.map(Number)) : prev && prev.linkRange && prev.linkRange.from ? new Set(pageSpan(prev.linkRange.from, prev.linkRange.to)) : new Set()),
-    rev: prev && Array.isArray(prev.rev) ? prev.rev.map(Number) : []
+    rev: prev && Array.isArray(prev.rev) ? prev.rev.map(Number) : [],
+    revMode: prev && prev.revMode || 'juz', revSurahs: prev && prev.revSurahs ? prev.revSurahs.slice() : [], revPR: rangeFromSet(new Set(prev && prev.revPages && prev.revMode === 'page' ? prev.revPages.map(Number) : []))
   };
+  if (!D.rev.length) D.rev = null;
   const NOLINK = st.me.revLink === false;
   if (NOLINK) D.link = 'none';
-  else if (!prev && st.me.revLink === true && baseLinkPages().length) { D.link = 'yes'; D.linkR = rangeFromSet(new Set(baseLinkPages())); }
   const ids = () => (NOLINK ? ['rev', 'review'] : ['link', 'rev', 'review']);
   const opt = (key, v, cur, icon, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}"><span class="oi">${icon}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
   const linkTxt = () => (D.link === 'yes' ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : D.link === 'none' ? 'لا يوجد' : '—');
   const HTML = {
-    link: () => `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل عندك ربط عام؟</h2>
-      <div class="opts">${opt('link', 'yes', D.link, ic.check, 'نعم')}${opt('link', 'none', D.link, ic.x, 'لا يوجد لدي ربط عام')}</div>
-      ${D.link === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`,
-    rev: () => `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2><p class="lead">اضغط كل جزء راجعته اليوم</p>
-      <div class="juz-grid">${revJuzChips(D.rev, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done))}</div>${revSummaryHTML(D.rev)}`,
+    link: () => {
+      const bp = baseLinkPages();
+      if (bp.length) return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2><p class="lead"><b>${rangeOf(bp).map(rangeTxt).join('، ')}</b></p>
+        <div class="opts two"><button class="opt center yes tap ${D.link === 'yes' ? 'on' : ''}" data-set="link" data-v="yes"><span class="oi">${ic.check}</span>نعم</button><button class="opt center no tap ${D.link === 'none' ? 'on' : ''}" data-set="link" data-v="none"><span class="oi">${ic.x}</span>لا</button></div>`;
+      return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2>
+      <div class="opts">${opt('link', 'yes', D.link, ic.check, 'نعم')}${opt('link', 'none', D.link, ic.x, 'لا')}</div>
+      ${D.link === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
+    },
+    rev: () => `<span class="step-k">${ic.sparkles} المراجعة</span><h2>أي الأجزاء راجعت اليوم؟</h2><p class="lead">اختر طريقة العرض: أجزاء أو سور أو صفحات</p>
+      <div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>`,
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
       return `<span class="step-k">${ic.sparkles} المراجعة النهائية</span><h2>راجع إجاباتك</h2><p class="lead">اضغط أي بند لتعديله قبل الإرسال</p>
       ${D.request ? '<div class="card flat" style="margin-bottom:12px"><b>هذا طلب تعويض</b><p class="small muted" style="margin:4px 0 0">لن يُحسب حتى يقبله المشرف</p></div>' : ''}
-      <div class="list review">${NOLINK ? '' : r('link', 'الربط العام', linkTxt())}${r('rev', 'الأجزاء التي راجعتها', boldNums(juzTxt(D.rev)))}</div>${revSummaryHTML(D.rev)}`;
+      <div class="list review">${NOLINK ? '' : r('link', 'الربط العام', linkTxt())}${r('rev', 'ما راجعته', revText(D))}</div>${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}`;
     }
   };
   const valid = (id) => ({
-    link: () => D.link === 'none' || (D.link === 'yes' && D.linkR.set.size > 0),
-    rev: () => D.rev.length > 0, review: () => true
+    link: () => D.link === 'none' || (D.link === 'yes' && (baseLinkPages().length > 0 || D.linkR.set.size > 0)),
+    rev: () => Array.isArray(D.rev) && D.rev.length > 0, review: () => true
   })[id]();
   const bind = (id, body, c) => {
     if (id === 'link') {
       body.onclick = (ev) => { const t = ev.target.closest('[data-set="link"]'); if (!t) return; D.link = t.dataset.v; S.haptic(6); c.redraw(false); c.refresh(); };
-      if (D.link === 'yes') rangeEditor($('#rEd', body), D.linkR, () => c.refresh());
+      if (D.link === 'yes' && !baseLinkPages().length) rangeEditor($('#rEd', body), D.linkR, () => c.refresh());
       return;
     }
     if (id === 'rev') {
-      body.onclick = (ev) => {
-        const j = ev.target.closest('[data-juz]'); if (!j) return; const v = +j.dataset.juz;
-        D.rev = D.rev.includes(v) ? D.rev.filter((x) => x !== v) : [...D.rev, v].sort((a, b) => a - b);
-        S.haptic(6); c.redraw(false); c.refresh();
-      };
+      revPicker($('#revP', body), D, () => { body.querySelector('#revS').innerHTML = revSummaryHTML(Array.isArray(D.rev) ? D.rev : []); c.refresh(); }, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done));
       return;
     }
     if (id === 'review') body.onclick = (ev) => { const g = ev.target.closest('[data-goto]'); if (g) { const i = ids().indexOf(g.dataset.goto); if (i >= 0) c.goto(i); } };
@@ -4219,7 +4310,8 @@ function startReviewWizard(k, request) {
       date: D.k, hijri: S.hijri(S.fromKey(D.k)), day: S.DAYS[S.dayIdx(S.fromKey(D.k))], kind: 'review', amount: 0,
       rev: D.rev.slice().sort((a, b) => a - b), link: D.link, status: D.request ? 'pending' : 'ok', late: D.request, at: Date.now(), requestedAt: D.request ? Date.now() : null
     };
-    if (D.link === 'yes' && D.linkR.set.size) entry.linkPages = [...D.linkR.set].sort((a, b) => a - b);
+    if (D.link === 'yes') { const lp = baseLinkPages().length ? baseLinkPages() : [...D.linkR.set]; if (lp.length) entry.linkPages = lp.sort((a, b) => a - b); }
+    if (D.revMode !== 'juz') { entry.revMode = D.revMode; entry.revPages = D.revPages || []; if (D.revMode === 'surah') entry.revSurahs = D.revSurahs; }
     Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
     const up = {}; up[`logs/${st.sid}/${D.k}`] = entry;
     if (!D.request) up[`daily/${D.k}/${st.sid}`] = { name: st.me.name, at: Date.now() };
@@ -4235,7 +4327,7 @@ function startReviewWizard(k, request) {
     title: D.request ? 'تعبئة يوم منسي' : (prev ? 'تعديل مراجعة اليوم' : 'سجّل مراجعتي'),
     sub: `${S.DAYS[S.dayIdx(S.fromKey(k))]} · ${S.hijri(S.fromKey(k))}`,
     finishLabel: D.request ? 'إرسال الطلب' : 'إرسال للحساب',
-    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!(D.link || D.rev.length), finish: onFinish
+    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!(D.link || (D.rev && D.rev.length)), finish: onFinish
   });
 }
 
@@ -4330,7 +4422,8 @@ function renderSettings() {
     <div class="sec rise" style="--i:8"><h3>الحساب</h3></div>
     <div class="list rise" style="--i:9">
       <button class="li tap" data-act="pass"><span class="lic">${ic.key}</span><span class="grow t">تغيير كلمة المرور</span>${chevron}</button>
-      <button class="li tap" data-act="logout" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button>
+      <a class="li tap" href="https://wa.me/966551477612" target="_blank" rel="noopener"><span class="lic" style="background:#25D366;color:#fff">${`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.28.55-.35.73-.35h.52c.17 0 .39-.06.61.47.22.55.76 1.9.83 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.17-.29.37-.41.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.18 1.37z"/></svg>`}</span><span class="grow t">تواصل<small style="display:block;font-weight:400;opacity:.7;font-size:12.5px">عبر واتساب مع الدعم</small></span></a>
+    <button class="li tap" data-act="logout" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button>
     </div>
     <p class="center tiny faint" style="margin-top:24px">${S.CONFIG.ORG_FULL}<br>الإصدار 1.0.1<br>تطوير HA895</p>`;
   v.onclick = async (e) => {
