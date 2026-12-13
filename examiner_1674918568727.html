@@ -2589,7 +2589,7 @@ S.aboutHTML = () => `
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
   </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.1</div>
 `;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -2896,6 +2896,8 @@ const SHEET_CSS = `
   .sdoc table.main{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;font-size:14px;border:1.5px solid #0d4236}
   .sdoc table.main col.c-day{width:12%}
   .sdoc table.main col.c-n{width:9.7778%}
+  .sdoc.nolk table.main col.c-n{width:11%}
+  .sdoc.nolk table.main td.lk,.sdoc.nolk table.main th.lk,.sdoc.nolk table.main col.c-lk{display:none}
   .sdoc table.main th,.sdoc table.main td{border:1px solid #c9d6ce}
   .sdoc table.main th{background:#0d4236;color:#fff;font-weight:800;font-size:13px;padding:4px 4px;line-height:1.35;vertical-align:middle}
   .sdoc table.main td{padding:0 4px;text-align:center;height:21px;vertical-align:middle}
@@ -2967,6 +2969,7 @@ S.revUnitsLabel = (logs, wk) => {
 };
 S.weekPagesOf = (logs, wk) => { try { return weekPages(logs, wk).size; } catch (e) { try { return S.rangeStats(S.weekDates(wk), logs || {}, false).total || 0; } catch (e2) { return 0; } } };
 S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.length; } catch (e) { const o = new Set(); S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (x && Array.isArray(x.rev)) x.rev.forEach((j) => o.add(j)); }); return o.size; } };
+S.hasLinkCol = (ME, LOGS) => !!(ME && ME.baseLink) || Object.values(LOGS || {}).some((e) => e && (e.link === 'yes' || e.link === 'no'));
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
   if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
@@ -2997,12 +3000,13 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
       <td>${rep}</td>
       <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
       <td>${rabt}</td>
-      <td>${ok ? yn(e.link) : ''}</td>
+      <td class="lk">${ok ? yn(e.link) : ''}</td>
       <td class="rv">${rev}</td></tr>`;
   }).join('');
   const sixYes = six && six.ans === 'yes', sixNo = six && six.ans === 'no';
   const sixDay = blank ? '' : six && six.date ? `يوم الإجابة: ${S.DAYS[S.dayIdx(S.fromKey(six.date))]}` : '';
-  return `<section class="sdoc">
+  const noLk = !blank && !S.hasLinkCol(ME, LOGS);
+  return `<section class="sdoc${noLk ? ' nolk' : ''}">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التكرار · الورقة الأسبوعية</div></div>
       </div>
@@ -3016,8 +3020,8 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
       </div>
     </header>
-    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').join('')}</colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th>الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
+    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
+      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th class="lk">الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
     </tr></thead><tbody>${rows}</tbody></table>
     ${rvBar}
     <div class="six">
@@ -3233,7 +3237,8 @@ S.sheetCanvas = async (o) => {
 
   // الجدول
   const TY = 152, HH = 56, RH = 42, cols = [112, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const rest = (CW - cols[0]) / 9; for (let i = 1; i < 10; i++) cols[i] = rest;
+  const noLkC = !blank && !S.hasLinkCol(ME, LOGS);
+  const rest = (CW - cols[0]) / (noLkC ? 8 : 9); for (let i = 1; i < 10; i++) cols[i] = (noLkC && i === 8) ? 0 : rest;
   const heads = ['اليوم والتاريخ', 'رقم الصفحة', 'التصحيح على الشيخ', 'إتقان الحفظ', 'التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل', 'التكرار ٣٠ مرة بتأنٍّ وترتيل', 'التسميع على الشيخ حفظاً', 'ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل', 'الربط العام بتأنٍّ وترتيل', 'أجزاء المراجعة بأرقامها'];
   const TH = HH + RH * 7;
   card3(L, TY, CW, TH, 6, '#fff');
@@ -3242,6 +3247,7 @@ S.sheetCanvas = async (o) => {
   let x = R;
   const xs = cols.map((w) => { const x1 = x; x -= w; return [x1, x]; });
   heads.forEach((h, i) => {
+    if (!cols[i]) return;
     const [x1, x0] = xs[i], cx = (x1 + x0) / 2, mw = x1 - x0 - 10;
     let z = 13.5, lines; do { lines = wrap(h, mw, F(800, z)); z -= 0.5; } while ((lines.length > 3 || lines.some((l) => { c.font = F(800, z + 0.5); return c.measureText(l).width > mw; })) && z > 10);
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
@@ -4170,18 +4176,11 @@ async function openExam(sid) {
         <div class="grow"><div class="xpc-o" id="xOv">${g.percent != null ? 'التقدير: ' + overallOf(g.percent) : 'اختر التقييمات الثلاثة'}</div>
           <input type="range" id="xPct" class="prange" min="0" max="100" step="1" value="${g.percent == null ? 0 : g.percent}" style="--pc:${g.percent || 0}%">
           <div class="small muted" style="margin-top:4px">تُحسب تلقائياً ويمكنك تعديلها</div></div></div>
-      <div class="xnh"><b>ملاحظات</b><span class="small muted">اضغط تعليقاً جاهزاً</span></div>
-      <div class="xpre">${PRE.concat(mine).map((t, i) => `<button class="xpc2 tap ${g.notes === t ? 'on' : ''}" data-pre="${esc(t)}">${esc(t)}${i >= PRE.length ? `<i data-delpre="${i - PRE.length}">×</i>` : ''}</button>`).join('')}</div>
-      <textarea class="input" id="xNotes" rows="2" style="height:auto;padding:10px;margin-top:8px" placeholder="أو اكتب تعليقاً">${esc(g.notes)}</textarea>
-      <button class="btn ghost sm tap" id="xSavePre" style="margin-top:6px">حفظ هذا التعليق كجاهز</button>
       <div class="form-err" id="xErr"></div>
       <button class="btn lime block tap" id="xSave" style="margin-top:12px">اعتماد النتيجة${g.percent != null ? ' · ' + g.percent + '٪' : ''}</button>`;
-    sh.body.querySelectorAll('[data-pre]').forEach((b) => (b.onclick = (e) => { if (e.target.closest('[data-delpre]')) { const a = getMine(); a.splice(+e.target.closest('[data-delpre]').dataset.delpre, 1); setMine(a); draw(); return; } g.notes = b.dataset.pre; S.haptic(6); draw(); }));
-    sh.body.querySelector('#xSavePre').onclick = () => { const t = String(g.notes || '').trim(); if (!t) return S.toast('اكتب تعليقاً أولاً', 'warn'); const a = getMine(); if (!a.includes(t) && !PRE.includes(t)) { a.push(t); setMine(a); } S.toast('حُفظ كتعليق جاهز'); draw(); };
     sh.body.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { g[b.dataset.g] = b.dataset.v; const ap = autoPct(); if (ap != null) { g.percent = ap; } S.haptic(6); draw(); }));
     const setPct = (v) => { g.percent = v; const gg = sh.body.querySelector('#xGauge'); if (gg) gg.innerHTML = gauge(v); const r = sh.body.querySelector('#xPct'); if (r) { r.value = v; r.style.setProperty('--pc', v + '%'); } const o = sh.body.querySelector('#xOv'); if (o) o.textContent = 'التقدير: ' + overallOf(v); const sv = sh.body.querySelector('#xSave'); if (sv) sv.textContent = 'اعتماد النتيجة · ' + v + '٪'; };
     const pr = sh.body.querySelector('#xPct'); if (pr) pr.oninput = (e) => setPct(Number(e.target.value));
-    sh.body.querySelector('#xNotes').oninput = (e) => (g.notes = e.target.value);
     sh.body.querySelector('#xSave').onclick = () => { g.overall = overallOf(g.percent == null ? 0 : g.percent); save(sid, s, g, sm, sh); };
   };
   draw();
@@ -4610,7 +4609,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-(function(){function go(){var u='https://wa.me/966557852201';var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
+(function(){function go(){var u='https://wa.me/966557852201?text='+encodeURIComponent('السلام عليكم ورحمة الله وبركاته، أحتاج مساعدة في تطبيق مجمع الشاطبي.');var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-wa]');if(!t)return;e.preventDefault();e.stopPropagation();go();},true);})();
 </script>
 </body>

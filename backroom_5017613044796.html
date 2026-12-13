@@ -2600,7 +2600,7 @@ S.aboutHTML = () => `
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
   </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.1</div>
 `;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -2907,6 +2907,8 @@ const SHEET_CSS = `
   .sdoc table.main{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;font-size:14px;border:1.5px solid #0d4236}
   .sdoc table.main col.c-day{width:12%}
   .sdoc table.main col.c-n{width:9.7778%}
+  .sdoc.nolk table.main col.c-n{width:11%}
+  .sdoc.nolk table.main td.lk,.sdoc.nolk table.main th.lk,.sdoc.nolk table.main col.c-lk{display:none}
   .sdoc table.main th,.sdoc table.main td{border:1px solid #c9d6ce}
   .sdoc table.main th{background:#0d4236;color:#fff;font-weight:800;font-size:13px;padding:4px 4px;line-height:1.35;vertical-align:middle}
   .sdoc table.main td{padding:0 4px;text-align:center;height:21px;vertical-align:middle}
@@ -2978,6 +2980,7 @@ S.revUnitsLabel = (logs, wk) => {
 };
 S.weekPagesOf = (logs, wk) => { try { return weekPages(logs, wk).size; } catch (e) { try { return S.rangeStats(S.weekDates(wk), logs || {}, false).total || 0; } catch (e2) { return 0; } } };
 S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.length; } catch (e) { const o = new Set(); S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (x && Array.isArray(x.rev)) x.rev.forEach((j) => o.add(j)); }); return o.size; } };
+S.hasLinkCol = (ME, LOGS) => !!(ME && ME.baseLink) || Object.values(LOGS || {}).some((e) => e && (e.link === 'yes' || e.link === 'no'));
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
   if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
@@ -3008,12 +3011,13 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
       <td>${rep}</td>
       <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
       <td>${rabt}</td>
-      <td>${ok ? yn(e.link) : ''}</td>
+      <td class="lk">${ok ? yn(e.link) : ''}</td>
       <td class="rv">${rev}</td></tr>`;
   }).join('');
   const sixYes = six && six.ans === 'yes', sixNo = six && six.ans === 'no';
   const sixDay = blank ? '' : six && six.date ? `يوم الإجابة: ${S.DAYS[S.dayIdx(S.fromKey(six.date))]}` : '';
-  return `<section class="sdoc">
+  const noLk = !blank && !S.hasLinkCol(ME, LOGS);
+  return `<section class="sdoc${noLk ? ' nolk' : ''}">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التكرار · الورقة الأسبوعية</div></div>
       </div>
@@ -3027,8 +3031,8 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
       </div>
     </header>
-    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').join('')}</colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th>الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
+    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
+      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th class="lk">الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
     </tr></thead><tbody>${rows}</tbody></table>
     ${rvBar}
     <div class="six">
@@ -3244,7 +3248,8 @@ S.sheetCanvas = async (o) => {
 
   // الجدول
   const TY = 152, HH = 56, RH = 42, cols = [112, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const rest = (CW - cols[0]) / 9; for (let i = 1; i < 10; i++) cols[i] = rest;
+  const noLkC = !blank && !S.hasLinkCol(ME, LOGS);
+  const rest = (CW - cols[0]) / (noLkC ? 8 : 9); for (let i = 1; i < 10; i++) cols[i] = (noLkC && i === 8) ? 0 : rest;
   const heads = ['اليوم والتاريخ', 'رقم الصفحة', 'التصحيح على الشيخ', 'إتقان الحفظ', 'التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل', 'التكرار ٣٠ مرة بتأنٍّ وترتيل', 'التسميع على الشيخ حفظاً', 'ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل', 'الربط العام بتأنٍّ وترتيل', 'أجزاء المراجعة بأرقامها'];
   const TH = HH + RH * 7;
   card3(L, TY, CW, TH, 6, '#fff');
@@ -3253,6 +3258,7 @@ S.sheetCanvas = async (o) => {
   let x = R;
   const xs = cols.map((w) => { const x1 = x; x -= w; return [x1, x]; });
   heads.forEach((h, i) => {
+    if (!cols[i]) return;
     const [x1, x0] = xs[i], cx = (x1 + x0) / 2, mw = x1 - x0 - 10;
     let z = 13.5, lines; do { lines = wrap(h, mw, F(800, z)); z -= 0.5; } while ((lines.length > 3 || lines.some((l) => { c.font = F(800, z + 0.5); return c.measureText(l).width > mw; })) && z > 10);
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
@@ -3685,6 +3691,26 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
   return cv;
 };
 S.logoImg = () => new Promise((res) => { if (S._logoImg) return res(S._logoImg); const im = new Image(); im.onload = () => { S._logoImg = im; res(im); }; im.onerror = () => res(null); im.src = (S.CONFIG.ORG_LOGO || S.CONFIG.LOGO); });
+S.waBulkSheet = ({ students }) => {
+  const ids = Object.keys(students).filter((id) => students[id].phone).sort((a, b) => String(students[a].name).localeCompare(students[b].name, 'ar'));
+  const DEF = 'السلام عليكم ورحمة الله وبركاته، تذكير: لا تنسَ تكرار الست بعد التسميع. بارك الله فيك.';
+  const done = new Set();
+  const sh = S.sheet({ title: 'رسالة واتساب للجميع', full: true, html: `<p class="muted small" style="margin:0 0 8px">اكتب الرسالة ثم اضغط «إرسال» أمام كل طالب؛ يفتح واتساب برسالة جاهزة من رقمك، وهي مجانية.</p>
+    <textarea class="input" id="wbT" rows="4" style="height:auto;padding:12px">${S.esc(DEF)}</textarea>
+    <div class="row" style="gap:8px;margin:10px 0"><button class="btn ghost sm tap" id="wbCopy">نسخ الرسالة</button><span class="small muted grow" id="wbC"></span></div>
+    <div class="list" id="wbL"></div>` });
+  const T = sh.body.querySelector('#wbT'), L = sh.body.querySelector('#wbL'), C = sh.body.querySelector('#wbC');
+  const draw = () => {
+    C.textContent = `${done.size} من ${ids.length}`;
+    L.innerHTML = ids.length ? ids.map((id) => `<div class="li"><span class="grow t ellipsis">${S.esc(students[id].name)}</span><button class="btn ${done.has(id) ? 'ghost' : 'lime'} sm tap" data-wb="${id}">${done.has(id) ? 'أُرسلت ✓' : 'إرسال'}</button></div>`).join('') : '<p class="small muted">لا توجد أرقام جوال مسجّلة للطلاب.</p>';
+  };
+  sh.body.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wb]');
+    if (b) { const id = b.dataset.wb; done.add(id); const u = S.waLink(students[id].phone, T.value); draw(); let w = null; try { w = window.open(u, '_blank'); } catch (x) {} if (!w) location.href = u; return; }
+    if (e.target.closest('#wbCopy')) { try { navigator.clipboard.writeText(T.value); S.toast('تم النسخ'); } catch (x) { S.toast('تعذّر النسخ', 'warn'); } }
+  });
+  draw();
+};
 S.weeklyAttSheet = ({ students }) => {
   let wk = S.weekKey(new Date()), urls = [], token = 0;
   const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
@@ -4106,7 +4132,7 @@ function renderDash() {
   v.innerHTML = `<div class="adm-banner rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><div class="ab-t">${BR ? 'المعلومات المشفرة' : 'لوحة المشرف'}</div><div class="ab-n">${esc(st.staff || '')}</div><div class="ab-o">${S.CONFIG.ORG}</div></div>${S.connPill()}</div>
     <div class="hero rise" style="--i:1"><div class="pattern pattern-l"></div>
       <div class="row between"><div><p class="hello">متابعة اليوم</p><p class="name" style="font-size:20px">${S.DAYS[S.dayIdx(now)]} · ${S.hijri(now)}</p><span class="verified">${ic.shield} ${esc(st.staff || 'المشرف')}</span></div>
-      ${S.ringHTML(pct, `<span style="color:#fff">${pct}%</span>`, 78)}</div>
+      </div>
       <div class="grid3" style="margin-top:16px">
         <div class="datebox" style="margin:0;display:block;text-align:center"><div class="d2">الطلاب</div><div class="d1 num" style="font-size:22px">${all.length}</div></div>
         <div class="datebox" style="margin:0;display:block;text-align:center"><div class="d2">أرسلوا</div><div class="d1 num" style="font-size:22px;color:#b5e57a">${sent.length}</div></div>
@@ -4439,6 +4465,7 @@ function renderSettings() {
     <div class="sec rise" style="--i:3"><h3>معلومات</h3></div>
     <div class="list rise" style="--i:4;margin-top:12px">
       <button class="li tap" data-a="att"><span class="lic">${ic.cal}</span><span class="grow t">الحضور والغياب</span></button>
+    <button class="li tap" data-a="wabulk"><span class="lic">${ic.send || ic.info}</span><span class="grow t">رسالة واتساب للجميع (تذكير)</span></button>
     <button class="li tap" data-a="wkatt"><span class="lic">${ic.pdf}</span><span class="grow t">الكشف الأسبوعي للحضور (PDF)</span></button>
       <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">${BR ? 'تغيير رمز الدخول' : 'تغيير كلمة المرور'}</span></button>
       <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>
@@ -4456,6 +4483,7 @@ function renderSettings() {
     else if (a === 'groups') groupsSheet();
     else if (a === 'att') S.attendanceSheet({ students: st.students });
     else if (a === 'wkatt') S.weeklyAttSheet({ students: st.students });
+    else if (a === 'wabulk') S.waBulkSheet({ students: st.students });
     else if (a === 'mypass') { if (BR) changeBackCode(); else S.changeMyPassword('admin'); }
     else if (a === 'out') { if (BR) { sessionStorage.removeItem('br.ok'); location.reload(); } else S.gateLogout('admin'); }
   };
@@ -5271,7 +5299,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-(function(){function go(){var u='https://wa.me/966557852201';var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
+(function(){function go(){var u='https://wa.me/966557852201?text='+encodeURIComponent('السلام عليكم ورحمة الله وبركاته، أحتاج مساعدة في تطبيق مجمع الشاطبي.');var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-wa]');if(!t)return;e.preventDefault();e.stopPropagation();go();},true);})();
 </script>
 </body>

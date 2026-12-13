@@ -1674,6 +1674,12 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 :root[data-theme="dark"] .hz-range b{color:var(--lime)!important}
 .hzh i{background:var(--lime)!important;color:var(--lime-on)!important}
 .rc-act .btn.primary{background:var(--brand)!important}
+.mush .pg{height:48px!important;font-size:17px!important;font-weight:800!important}
+.hzb{min-height:58px!important;font-size:16.5px!important;border-radius:16px!important;box-shadow:0 4px 0 rgba(0,0,0,.12),0 8px 16px -8px rgba(0,0,0,.25)!important;transition:transform .12s,box-shadow .12s!important}
+.hzb:active{transform:translateY(3px)!important;box-shadow:0 1px 0 rgba(0,0,0,.12)!important}
+.hzq{padding:16px 14px!important}.hzq h3{font-size:16.5px!important;line-height:1.7}
+.chip.num{min-height:50px!important;font-size:17px!important;border-radius:14px!important;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.mush .pg.st{background:var(--brand,#0f4d43)!important;color:#fff!important;border-color:transparent!important;outline:none!important;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2635,7 +2641,7 @@ S.aboutHTML = () => `
     <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
     <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
   </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 2.1.3</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.1</div>
 `;
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -2943,6 +2949,8 @@ const SHEET_CSS = `
   .sdoc table.main{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;font-size:14px}
   .sdoc table.main col.c-day{width:12%}
   .sdoc table.main col.c-n{width:9.7778%}
+  .sdoc.nolk table.main col.c-n{width:11%}
+  .sdoc.nolk table.main td.lk,.sdoc.nolk table.main th.lk,.sdoc.nolk table.main col.c-lk{display:none}
   .sdoc table.main th,.sdoc table.main td{border:1px solid #c9d6ce}
   .sdoc table.main th{background:#0d4236;color:#fff;font-weight:800;font-size:13px;padding:4px 4px;line-height:1.35;vertical-align:middle}
   .sdoc table.main td{padding:0 4px;text-align:center;height:21px;vertical-align:middle}
@@ -3014,6 +3022,7 @@ S.revUnitsLabel = (logs, wk) => {
 };
 S.weekPagesOf = (logs, wk) => { try { return weekPages(logs, wk).size; } catch (e) { try { return S.rangeStats(S.weekDates(wk), logs || {}, false).total || 0; } catch (e2) { return 0; } } };
 S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.length; } catch (e) { const o = new Set(); S.weekDates(wk).forEach((d) => { const x = (logs || {})[S.dkey(d)]; if (x && Array.isArray(x.rev)) x.rev.forEach((j) => o.add(j)); }); return o.size; } };
+S.hasLinkCol = (ME, LOGS) => !!(ME && ME.baseLink) || Object.values(LOGS || {}).some((e) => e && (e.link === 'yes' || e.link === 'no'));
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
   if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
@@ -3044,12 +3053,13 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
       <td>${rep}</td>
       <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
       <td>${rabt}</td>
-      <td>${ok ? yn(e.link) : ''}</td>
+      <td class="lk">${ok ? yn(e.link) : ''}</td>
       <td class="rv">${rev}</td></tr>`;
   }).join('');
   const sixYes = six && six.ans === 'yes', sixNo = six && six.ans === 'no';
   const sixDay = blank ? '' : six && six.date ? `يوم الإجابة: ${S.DAYS[S.dayIdx(S.fromKey(six.date))]}` : '';
-  return `<section class="sdoc">
+  const noLk = !blank && !S.hasLinkCol(ME, LOGS);
+  return `<section class="sdoc${noLk ? ' nolk' : ''}">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التكرار · الورقة الأسبوعية</div></div>
       </div>
@@ -3063,8 +3073,8 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.percent))}%</b></div>` : ''}
       </div>
     </header>
-    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').join('')}</colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th>الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
+    <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
+      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th class="lk">الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
     </tr></thead><tbody>${rows}</tbody></table>
     ${rvBar}
     <div class="six">
@@ -3325,7 +3335,8 @@ S.sheetCanvas = async (o) => {
 
   // الجدول
   const TY = 152, HH = 56, RH = 42, cols = [112, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const rest = (CW - cols[0]) / 9; for (let i = 1; i < 10; i++) cols[i] = rest;
+  const noLkC = !blank && !S.hasLinkCol(ME, LOGS);
+  const rest = (CW - cols[0]) / (noLkC ? 8 : 9); for (let i = 1; i < 10; i++) cols[i] = (noLkC && i === 8) ? 0 : rest;
   const heads = ['اليوم والتاريخ', 'رقم الصفحة', 'التصحيح على الشيخ', 'إتقان الحفظ', 'التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل', 'التكرار ٣٠ مرة بتأنٍّ وترتيل', 'التسميع على الشيخ حفظاً', 'ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل', 'الربط العام بتأنٍّ وترتيل', 'أجزاء المراجعة بأرقامها'];
   const TH = HH + RH * 7;
   card3(L, TY, CW, TH, 6, '#fff');
@@ -3334,6 +3345,7 @@ S.sheetCanvas = async (o) => {
   let x = R;
   const xs = cols.map((w) => { const x1 = x; x -= w; return [x1, x]; });
   heads.forEach((h, i) => {
+    if (!cols[i]) return;
     const [x1, x0] = xs[i], cx = (x1 + x0) / 2, mw = x1 - x0 - 10;
     let z = 13.5, lines; do { lines = wrap(h, mw, F(800, z)); z -= 0.5; } while ((lines.length > 3 || lines.some((l) => { c.font = F(800, z + 0.5); return c.measureText(l).width > mw; })) && z > 10);
     z += 0.5; const lh = z * 1.35, y0 = TY + HH / 2 - (lines.length - 1) * lh / 2;
@@ -4028,8 +4040,8 @@ function renderHome() {
       <div class="cta">${cta}</div>
     </div>
     <div class="tiles rise" style="--i:1">
-      ${me.khatim && me.track ? `<div class="tile dark"><span class="tk">مسارك</span><b class="tv sm">${me.track === 'review' ? 'مراجعة فقط' : 'إعادة البرنامج'}</b><span class="td">للخاتمين</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
-      ${me.khatim && me.track === 'review' ? `<div class="tile light"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile light"><span class="tk">المحفوظ الكلي</span><b class="tv">${memoN}</b><span class="td">صفحة</span></div>`}
+      ${me.khatim && me.track ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
+      ${me.khatim && me.track === 'review' ? `<div class="tile light"><span class="tk">الأجزاء المحفوظة</span><b class="tv">${memorizedJuz().size}<small> جزءاً</small></b><span class="td">للمراجعة</span></div>` : `<div class="tile light"><span class="tk">المحفوظ الكلي</span><b class="tv">${memoN}</b><span class="td">صفحة</span></div>`}
       <div class="tile light"><span class="tk">الربط العام</span><b class="tv sm">${li.count ? `من صفحة ${li.from} إلى صفحة ${li.to}` : 'لا يوجد ربط بعد'}</b><span class="td">${li.count} صفحة</span></div>
       <div class="tile light"><span class="tk">المراجعة هذا الأسبوع</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً` : 'لا يوجد محفوظ بعد'}</span>${weekRev.length ? `<span class="td mini-rev">راجعت: ${S.juzNums(weekRev)}</span>` : ''}</div>
     </div>
@@ -4234,11 +4246,19 @@ function startWizard(k, request) {
     linkNone: !!(prev && prev.link === 'none'),
     linkR: rangeFromSet(prev && prev.linkPages && prev.linkPages.length ? new Set(prev.linkPages.map(Number)) : prev && prev.linkRange && prev.linkRange.from ? new Set(pageSpan(prev.linkRange.from, prev.linkRange.to)) : new Set())
   };
+  const storedLink = () => { const b = baseLinkPages(); if (b.length) return { pages: b, count: b.length, from: Math.min(...b), to: Math.max(...b) }; return revLinkInfo(); };
+  const hasStored = !!storedLink().count;
+  const storedTxt = () => { const sl = storedLink(); return sl.pages.length ? 'صفحات ' + S.pageRanges(sl.pages) : `من صفحة ${sl.from} إلى صفحة ${sl.to}`; };
+  if (REDO && !prev) {
+    let mx = 0; for (const kk of Object.keys(st.logs)) { const ee = st.logs[kk]; if (kk < k && isCounted(ee) && ee.hifz) arr(ee.hifz.pages).forEach((pp) => { if (pp > mx) mx = pp; }); }
+    if (mx && mx < 604) { D.pagesSel = new Set([mx + 1]); D.sugg = mx + 1; }
+  }
   if (REDO) D.amount = D.pagesSel.size;
+  const hasLk = !REDO && linkInfo().count > 0;
   const ids = () => {
     if (REDO) return ['link', 'pages', 'hz', 'rev', 'review'];
-    if (D.planB) return ['amount', 'link', 'rev', 'review'];
-    return ['amount', 'hz', 'link', 'rev', 'review'];
+    if (D.planB) return hasLk ? ['amount', 'link', 'rev', 'review'] : ['amount', 'rev', 'review'];
+    return hasLk ? ['amount', 'hz', 'link', 'rev', 'review'] : ['amount', 'hz', 'rev', 'review'];
   };
   const stepOf = (id) => (['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt'].includes(id) ? 'hz' : id);
   const pagesOfDay = () => (REDO ? [...D.pagesSel].sort((a, b) => a - b) : (D.amount > 0 && D.start ? pageSpan(D.start, Math.min(604, D.start + Math.ceil(D.amount) - 1)) : []));
@@ -4266,7 +4286,7 @@ function startWizard(k, request) {
       ${sec('هل قمت بمراجعة الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`)}
       ${sec('أي الأجزاء راجعت اليوم؟', `<div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`)}`; },
-    pages: () => `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم. لا يلزم الترتيب.</p><div id="pgPick"></div>
+    pages: () => `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">${D.sugg ? `اخترنا لك <b>صفحة ${D.sugg}</b> لأنها تلي آخر ما أتقنتَه، وتستطيع تعديلها. ` : ''}اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم.</p><div id="pgPick"></div>
       <button class="opt tap ${D.pagesNone ? 'on' : ''}" data-pnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أتقن وجهاً اليوم</span><span class="ck">${ic.check}</span></button>`,
     listen: () => `<span class="step-k">${ic.sparkles} السماع</span><h2>كيف كان سماعك لمقطع اليوم؟</h2>
       <div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`,
@@ -4281,7 +4301,7 @@ function startWizard(k, request) {
         <p class="lead">تبدأ الصفحة من موضع وقوفك${D.start ? ' (ص ' + D.start + ')' : ''}</p>
         <div class="opts amt">${list}</div>
         ${cur > 0 ? `<div class="calc rise"><span class="grow">${lastPosition() ? `<span class="calc-last">وقفتَ عند صفحة ${lastPosition().page}، وتبدأ من صفحة ${D.start}</span>` : ''}<b>${pgsText()}</b></span></div>
-          <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة التي تبدأ منها'}</button>` : ''}
+          <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة'}</button>` : ''}
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}
         <button class="btn block tap ${D.planB ? 'primary' : 'ghost'}" data-planb style="margin-top:22px;height:54px;font-weight:800">${ic.sparkles} خطة ب · الربط والمراجعة فقط</button>`;
     },
@@ -4295,8 +4315,8 @@ function startWizard(k, request) {
     rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3>
         <p class="lead">اختر طريقة العرض: أجزاء أو سور</p><div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`,
-    link: () => { if (REDO) return redoLink(); const li = linkInfo(); return `<div class="hz-top"><span class="step-k">${ic.sparkles} الربط العام</span><h1 class="hz-title">الربط العام</h1></div>
-      <div class="hzq"><div class="hzh"><h3>هل قمت بمراجعة الربط العام؟</h3></div>${li.count ? `<div class="hz-range">من صفحة <b>${li.from}</b> إلى صفحة <b>${li.to}</b></div>` : ''}${hzg('link', D.link, [['yes', 'نعم'], ['no', 'لا']])}</div>`; },
+    link: () => { if (REDO && !hasStored) return redoLink(); const li = REDO ? { count: 1, from: 0, to: 0 } : linkInfo(); return `<div class="hz-top"><span class="step-k">${ic.sparkles} الربط العام</span><h1 class="hz-title">الربط العام</h1></div>
+      <div class="hzq"><div class="hzh"><h3>هل قمت بمراجعة الربط العام؟</h3></div>${REDO ? `<div class="hz-range"><b>${storedTxt()}</b></div>` : li.count ? `<div class="hz-range">من صفحة <b>${li.from}</b> إلى صفحة <b>${li.to}</b></div>` : ''}${hzg('link', D.link, [['yes', 'نعم'], ['no', 'لا']])}</div>`; },
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
       return `<span class="step-k">${ic.sparkles} المراجعة النهائية</span><h2>راجع إجاباتك</h2><p class="lead">اضغط أي بند لتعديله قبل الإرسال</p>
@@ -4306,7 +4326,7 @@ function startWizard(k, request) {
         ${D.amount > 0 ? r('listen', 'السماع', S.L.listen(D.listen)) : ''}
         ${D.amount > 0 ? r('itqan', 'الإتقان', S.L.yn(D.itqan)) + r('tilawa', 'التكرار نظراً', S.L.yn(D.tilawa)) + r('repeat', 'التكرار غيباً', repeatLabel(D.repeat)) + r('sheikh', 'التسميع على الشيخ غيباً', S.L.yn(D.sheikh)) : ''}
         ${r('rabt', 'ربط الأمس', D.rabt === 'none' ? 'لا يوجد' : S.L.yn(D.rabt))}
-        ${r('link', 'الربط العام', REDO ? (D.linkNone ? 'لا يوجد' : D.linkR.set.size ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : '—') : S.L.yn(D.link))}
+        ${REDO && !hasStored || hasLk || REDO ? r('link', 'الربط العام', REDO && !hasStored ? (D.linkNone ? 'لا يوجد' : D.linkR.set.size ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : '—') : S.L.yn(D.link)) : ''}
         ${r('rev', 'المراجعة', revText(D))}
         ${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}
       </div>`;
@@ -4319,7 +4339,7 @@ function startWizard(k, request) {
     rabt: () => !!D.rabt, rev: () => D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0),
     hz: () => !!D.rabt && (D.amount > 0 ? !!(D.listen && D.itqan && D.tilawa && D.repeat && D.sheikh) : true),
     lr: () => !!D.link && (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)),
-    link: () => (REDO ? (D.linkNone || D.linkR.set.size > 0) : !!D.link), review: () => true, pages: () => D.pagesSel.size > 0 || D.pagesNone
+    link: () => (REDO && !hasStored ? (D.linkNone || D.linkR.set.size > 0) : !!D.link), review: () => true, pages: () => D.pagesSel.size > 0 || D.pagesNone
   })[id]();
   const bind = (id, body, c) => {
     if (REDO && id === 'pages') {
@@ -4327,7 +4347,7 @@ function startWizard(k, request) {
       body.querySelector('[data-pnone]').onclick = () => { D.pagesSel.clear(); D.pagesNone = true; D.amount = 0; S.haptic(6); c.redraw(false); c.refresh(); };
       return;
     }
-    if (REDO && id === 'link') {
+    if (REDO && id === 'link' && !hasStored) {
       rangeEditor($('#rEd', body), D.linkR, () => { if (D.linkR.set.size) { D.linkNone = false; const nb = body.querySelector('[data-lnone]'); nb && nb.classList.remove('on'); } c.refresh(); });
       body.querySelector('[data-lnone]').onclick = (ev) => { D.linkNone = true; ev.currentTarget.classList.add('on'); S.haptic(6); c.refresh(); };
       return;
@@ -4367,7 +4387,7 @@ function startWizard(k, request) {
     const pages = pagesOfDay(), dIdx = S.dayIdx(S.fromKey(D.k));
     const entry = {
       date: D.k, hijri: S.hijri(S.fromKey(D.k)), day: S.DAYS[dIdx],
-      listen: D.listen, amount: D.amount || 0, rabt: D.planB ? 'none' : D.rabt, planB: D.planB ? true : undefined, link: REDO ? (D.linkNone ? 'none' : 'yes') : D.link,
+      listen: D.listen, amount: D.amount || 0, rabt: D.planB ? 'none' : D.rabt, planB: D.planB ? true : undefined, link: REDO && !hasStored ? (D.linkNone ? 'none' : 'yes') : D.link,
       rev: D.rev === 'none' || !D.rev ? 'none' : D.rev,
       status: D.request ? 'pending' : 'ok', late: D.request, at: Date.now(), requestedAt: D.request ? Date.now() : null
     };
@@ -4377,9 +4397,11 @@ function startWizard(k, request) {
       entry.sheikh = D.sheikh; entry.itqan = D.itqan; entry.tilawa = D.tilawa; entry.repeat = D.repeat;
     }
     if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revCount(D); entry.revDetail = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
-    if (REDO && !D.linkNone && D.linkR.set.size) entry.linkPages = [...D.linkR.set].sort((a, b) => a - b);
+    if (REDO && !hasStored && !D.linkNone && D.linkR.set.size) entry.linkPages = [...D.linkR.set].sort((a, b) => a - b);
+    if (REDO && hasStored && D.link === 'yes' && storedLink().pages.length) entry.linkPages = storedLink().pages.slice();
     Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
     const up = {};
+    if (REDO && !hasStored && entry.linkPages) { const pgsO = {}; entry.linkPages.forEach((pp) => (pgsO[pp] = true)); up[`students/${st.sid}/baseLink`] = { from: Math.min(...entry.linkPages), to: Math.max(...entry.linkPages), since: todayKey(), pages: pgsO }; }
     up[`logs/${st.sid}/${D.k}`] = entry;
     if (!D.request) {
       up[`daily/${D.k}/${st.sid}`] = { name: st.me.name, at: Date.now() };
@@ -4588,8 +4610,8 @@ function renderSettings() {
     <div class="rise" style="--i:3">${palHTML()}</div>
     <div class="sec rise" style="--i:4"><h3>الحفظ</h3></div>
     <div class="list rise" style="--i:5">
-      <button class="li tap" data-act="prog"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">برنامج التكرار للطباعة</span><br><span class="s">ورقة جاهزة للطباعة باسمك</span></span></button>
-      ${me.khatim ? `<button class="li tap" data-act="track"><span class="lic">${ic.target}</span><span class="grow"><span class="t">مسارك بعد الختم</span><br><span class="s">${me.track === 'review' ? 'مراجعة فقط' : me.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : 'غير محدد'}</span></span>${chevron}</button>` : ''}
+      
+      
       <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span>
         <div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></span></div>
       <button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
@@ -5095,7 +5117,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-(function(){function go(){var u='https://wa.me/966557852201';var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
+(function(){function go(){var u='https://wa.me/966557852201?text='+encodeURIComponent('السلام عليكم ورحمة الله وبركاته، أحتاج مساعدة في تطبيق مجمع الشاطبي.');var w=null;try{w=window.open(u,'_blank');}catch(e){}if(!w){location.href=u;}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-wa]');if(!t)return;e.preventDefault();e.stopPropagation();go();},true);})();
 </script>
 </body>
