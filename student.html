@@ -1680,6 +1680,13 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .hzq{padding:16px 14px!important}.hzq h3{font-size:16.5px!important;line-height:1.7}
 .chip.num{min-height:50px!important;font-size:17px!important;border-radius:14px!important;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .mush .pg.st{background:var(--brand,#0f4d43)!important;color:#fff!important;border-color:transparent!important;outline:none!important;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.wz-body .rp-grid.juz-grid{grid-template-columns:repeat(5,1fr)!important;gap:12px!important;margin-top:16px!important}
+.wz-body .rp-grid.juz-grid .chip{height:58px!important;min-height:58px!important;font-size:19px!important;border-radius:16px!important}
+.wz-body .rp-grid.rp-sur{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.wz-body .rp-grid.rp-sur .chip{height:52px!important;min-height:52px!important;font-size:15px!important}
+.wz-body .rp-tabs{margin-top:14px}.wz-body .rp-tabs button{height:46px}
+.wz-body .rp-hint{margin:14px 2px 2px}
+.wz-body #revS{margin-top:18px;padding-bottom:24px}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -3890,7 +3897,7 @@ function setupFlow(acc) {
   let W0 = null;
   W0 = openWizard({
     title: 'إعداد حسابك', sub: 'مرة واحدة فقط', finishLabel: 'إنشاء الحساب',
-    ids: () => (S0.kind === 'khatim' ? (S0.track === 'review' ? ['kind', 'track', 'rlink', 'confirm'] : S0.track === 'redo' ? ['kind', 'track', 'confirm'] : ['kind', 'track']) : ['kind', 'memo', 'stop', 'link', 'confirm']),
+    ids: () => (S0.kind === 'khatim' ? (S0.track === 'review' || S0.track === 'redo' ? ['kind', 'track', 'rlink', 'confirm'] : ['kind', 'track']) : ['kind', 'memo', 'stop', 'link', 'confirm']),
     valid: (id) => (id === 'kind' ? !!S0.kind : id === 'track' ? (S0.track === 'redo' || S0.track === 'review') : id === 'stop' ? !!S0.stop : id === 'link' ? S0.link.set.size > 0 : id === 'rlink' ? (S0.rl === 'none' || (S0.rl === 'yes' && S0.link.set.size > 0)) : true), dirty: () => true,
     html: (id) => {
       const kopt = (k, v, cur, big, small) => `<button class="kopt tap ${cur === v ? 'on' : ''}" data-${k}="${v}"><b>${big}</b><span>${small}</span></button>`;
@@ -3910,7 +3917,7 @@ function setupFlow(acc) {
       }
       if (id === 'rlink') {
         const ro = (v, ic2, t) => `<button class="opt tap ${S0.rl === v ? 'on' : ''}" data-rl="${v}"><span class="oi">${ic2}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
-        return `<span class="step-k">الربط العام</span><h2>هل لديك ربط عام؟</h2><p class="lead">إن اخترت «لا» فلن تظهر لك خانة الربط العام بعد ذلك</p><div class="opts">${ro('yes', ic.check, 'نعم، عندي ربط عام')}${ro('none', ic.x, 'لا يوجد لدي ربط عام')}</div>${S0.rl === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
+        return `<span class="step-k">الربط العام</span><h2>هل لديك ربط عام؟</h2><p class="lead">تحدده مرة واحدة هنا، ولن يُطلب منك كتابته كل يوم. يمكنك تعديله لاحقاً من الإعدادات.</p><div class="opts">${ro('yes', ic.check, 'نعم، عندي ربط عام')}${ro('none', ic.x, 'لا يوجد لدي ربط عام')}</div>${S0.rl === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
       }
       if (id === 'link') {
         return `<span class="step-k">الربط</span><h2>اكتب أول وجه وآخر وجه في ربطك</h2><p class="lead">اكتب رقمي الوجهين ثم اضغط التالي</p><div id="rEd"></div>`;
@@ -3921,7 +3928,7 @@ function setupFlow(acc) {
         ${r(0, 'الحالة', S0.kind === 'khatim' ? 'خاتم للقرآن' : 'أحفظ حالياً')}
         ${S0.kind === 'khatim' ? '' : r(1, 'المحفوظ السابق', sortedJuz().length ? `من الجزء ${sortedJuz()[0]} إلى الجزء ${sortedJuz()[sortedJuz().length - 1]} · ${sortedJuz().length} جزءاً` : 'لا يوجد')}
         ${S0.kind === 'khatim' ? r(1, 'المسار', S0.track === 'review' ? 'مراجعة فقط' : 'أعيد البرنامج على الأوجه غير المتقنة') : r(2, 'موضع الوقوف', S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد')}
-        ${S0.kind === 'khatim' && S0.track === 'review' ? r(2, 'الربط العام', S0.rl === 'yes' && S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد') : ''}
+        ${S0.kind === 'khatim' ? r(2, 'الربط العام', S0.rl === 'yes' && S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد') : ''}
         ${S0.kind === 'khatim' ? '' : r(3, 'الربط', S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد')}`;
     },
     bind: (id, body, c) => {
@@ -3969,7 +3976,7 @@ function setupFlow(acc) {
         name: S0.acc.name, password: S0.acc.password, phone: S0.acc.phone,
         memo: [...juzPages()], memoJuz: sortedJuz(), stop: S0.stop,
         link: S0.link.set.size && (S0.kind !== 'khatim' || S0.rl === 'yes') ? [...S0.link.set].sort((a, b) => a - b) : null,
-        revLink: S0.kind === 'khatim' && S0.track === 'review' ? S0.rl === 'yes' : undefined,
+        revLink: S0.kind === 'khatim' ? S0.rl === 'yes' : undefined,
         revDir: 'up', revJuz: 1, khatim: S0.kind === 'khatim', track: S0.kind === 'khatim' ? S0.track : null
       });
       close(); loginDone(res.sid, res.data, true);
@@ -4248,6 +4255,8 @@ function startWizard(k, request) {
   };
   const storedLink = () => { const b = baseLinkPages(); if (b.length) return { pages: b, count: b.length, from: Math.min(...b), to: Math.max(...b) }; return revLinkInfo(); };
   const hasStored = !!storedLink().count;
+  const RNONE = REDO && !hasStored && st.me.revLink === false;
+  if (RNONE) D.linkNone = true;
   const storedTxt = () => { const sl = storedLink(); return sl.pages.length ? 'صفحات ' + S.pageRanges(sl.pages) : `من صفحة ${sl.from} إلى صفحة ${sl.to}`; };
   if (REDO && !prev) {
     let mx = 0; for (const kk of Object.keys(st.logs)) { const ee = st.logs[kk]; if (kk < k && isCounted(ee) && ee.hifz) arr(ee.hifz.pages).forEach((pp) => { if (pp > mx) mx = pp; }); }
@@ -4256,7 +4265,7 @@ function startWizard(k, request) {
   if (REDO) D.amount = D.pagesSel.size;
   const hasLk = !REDO && linkInfo().count > 0;
   const ids = () => {
-    if (REDO) return ['link', 'pages', 'hz', 'rev', 'review'];
+    if (REDO) return RNONE ? ['pages', 'hz', 'rev', 'review'] : ['link', 'pages', 'hz', 'rev', 'review'];
     if (D.planB) return hasLk ? ['amount', 'link', 'rev', 'review'] : ['amount', 'rev', 'review'];
     return hasLk ? ['amount', 'hz', 'link', 'rev', 'review'] : ['amount', 'hz', 'rev', 'review'];
   };
@@ -4326,7 +4335,7 @@ function startWizard(k, request) {
         ${D.amount > 0 ? r('listen', 'السماع', S.L.listen(D.listen)) : ''}
         ${D.amount > 0 ? r('itqan', 'الإتقان', S.L.yn(D.itqan)) + r('tilawa', 'التكرار نظراً', S.L.yn(D.tilawa)) + r('repeat', 'التكرار غيباً', repeatLabel(D.repeat)) + r('sheikh', 'التسميع على الشيخ غيباً', S.L.yn(D.sheikh)) : ''}
         ${r('rabt', 'ربط الأمس', D.rabt === 'none' ? 'لا يوجد' : S.L.yn(D.rabt))}
-        ${REDO && !hasStored || hasLk || REDO ? r('link', 'الربط العام', REDO && !hasStored ? (D.linkNone ? 'لا يوجد' : D.linkR.set.size ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : '—') : S.L.yn(D.link)) : ''}
+        ${RNONE ? '' : REDO && !hasStored || hasLk || REDO ? r('link', 'الربط العام', REDO && !hasStored ? (D.linkNone ? 'لا يوجد' : D.linkR.set.size ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : '—') : S.L.yn(D.link)) : ''}
         ${r('rev', 'المراجعة', revText(D))}
         ${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}
       </div>`;
@@ -4436,8 +4445,9 @@ function startReviewWizard(k, request) {
   };
   revSync(D);
   const NOLINK = st.me.revLink === false;
-  if (NOLINK) D.link = 'none';
-  const ids = () => (NOLINK ? ['rev', 'review'] : ['link', 'rev', 'review']);
+  const AUTOLINK = !NOLINK && baseLinkPages().length > 0;
+  if (NOLINK) D.link = 'none'; else if (AUTOLINK) D.link = 'yes';
+  const ids = () => (NOLINK || AUTOLINK ? ['rev', 'review'] : ['link', 'rev', 'review']);
   const opt = (key, v, cur, icon, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}"><span class="oi">${icon}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
   const linkTxt = () => (D.link === 'yes' ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : D.link === 'none' ? 'لا يوجد' : '—');
   const HTML = {
@@ -4449,13 +4459,13 @@ function startReviewWizard(k, request) {
       <div class="opts">${opt('link', 'yes', D.link, ic.check, 'نعم')}${opt('link', 'none', D.link, ic.x, 'لا')}</div>
       ${D.link === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
     },
-    rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3><p class="lead">اختر طريقة العرض: أجزاء أو سور</p>
+    rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3>
       <div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>`,
     review: () => {
       const r = (id, kk, v) => `<button class="ri tap" data-goto="${id}"><div class="grow"><div class="k">${kk}</div><div class="v">${v}</div></div>${ic.pen.replace('<svg', '<svg class="ed"')}</button>`;
       return `<span class="step-k">${ic.sparkles} المراجعة النهائية</span><h2>راجع إجاباتك</h2><p class="lead">اضغط أي بند لتعديله قبل الإرسال</p>
       ${D.request ? '<div class="card flat" style="margin-bottom:12px"><b>هذا طلب تعويض</b><p class="small muted" style="margin:4px 0 0">لن يُحسب حتى يقبله المشرف</p></div>' : ''}
-      <div class="list review">${NOLINK ? '' : r('link', 'الربط العام', linkTxt())}${r('rev', 'ما راجعته', revText(D))}</div>${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}`;
+      <div class="list review">${NOLINK || AUTOLINK ? '' : r('link', 'الربط العام', linkTxt())}${r('rev', 'ما راجعته', revText(D))}</div>${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}`;
     }
   };
   const valid = (id) => ({
@@ -4496,7 +4506,7 @@ function startReviewWizard(k, request) {
     title: D.request ? 'تعبئة يوم منسي' : (prev ? 'تعديل مراجعة اليوم' : 'سجّل مراجعتي'),
     sub: `${S.DAYS[S.dayIdx(S.fromKey(k))]} · ${S.hijri(S.fromKey(k))}`,
     finishLabel: D.request ? 'إرسال الطلب' : 'إرسال للحساب',
-    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!(D.link || (D.rev && D.rev.length)), finish: onFinish
+    ids, valid, html: (id) => HTML[id](), bind, dirty: () => !!((!NOLINK && !AUTOLINK && D.link) || (D.rev && D.rev.length)), finish: onFinish
   });
 }
 
@@ -4615,7 +4625,7 @@ function renderSettings() {
       <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span>
         <div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></span></div>
       <button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
-      <button class="li tap" data-act="link"><span class="lic">${ic.link}</span><span class="grow"><span class="t">الربط الأساسي</span><br><span class="s">${li.count ? `من صفحة ${li.from} إلى صفحة ${li.to}` : 'لا يوجد'}</span></span>${chevron}</button>
+      <button class="li tap" data-act="link"><span class="lic">${ic.link}</span><span class="grow"><span class="t">الربط العام</span><br><span class="s">${(me.khatim && me.track) ? (baseLinkPages().length ? 'صفحات ' + S.pageRanges(baseLinkPages()) : 'لا يوجد') : li.count ? `من صفحة ${li.from} إلى صفحة ${li.to}` : 'لا يوجد'}</span></span>${chevron}</button>
     </div>
     <div class="sec rise" style="--i:6"><h3>برنامج التكرار</h3></div>
     <div class="list rise" style="--i:7">
@@ -4641,7 +4651,7 @@ function renderSettings() {
     if (act === 'prog') S.programSheet(me.name);
     else if (act === 'track') changeTrack();
     if (act === 'memo') editRange('memo', 'المحفوظ السابق', 'حدّد الصفحات التي حفظتها قبل التسجيل');
-    if (act === 'link') editRange('link', 'الربط الأساسي', 'حدّد الربط الذي تحفظه الآن');
+    if (act === 'link') editRange('link', 'الربط العام', 'حدّده مرة واحدة ويُحتسب تلقائياً كل يوم، واتركه فارغاً إن لم يكن لديك ربط عام');
     if (act === 'program') exportReport('program', S.weekKey(new Date()), 'pdf', b);
     if (act === 'blank') downloadProgram(b);
     if (act === 'guide') S.sheet({ title: 'تعريف ببرنامج التكرار', full: true, html: ABOUT_HTML });
@@ -4674,6 +4684,7 @@ function editRange(kind, title, lead) {
     const up = {};
     if (kind === 'memo') up[`students/${st.sid}/baseMemo`] = Object.keys(pages).length ? pages : null;
     else up[`students/${st.sid}/baseLink`] = R.set.size ? { from: R.from || Math.min(...R.set), to: R.to || Math.max(...R.set), since: me.baseLink && me.baseLink.since ? me.baseLink.since : todayKey(), pages } : null;
+    if (kind === 'link' && me.khatim && me.track) up[`students/${st.sid}/revLink`] = R.set.size > 0;
     try { const r = await S.commit(S.ref().update(up)); sh.close(); r.queued ? S.queuedToast() : S.toast('تم الحفظ'); }
     catch (ex) { e.target.classList.remove('loading'); S.toast(S.errMsg(ex), 'bad'); }
   };
