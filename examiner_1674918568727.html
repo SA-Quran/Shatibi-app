@@ -1603,6 +1603,19 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .tap:active{transform:scale(.965)}
 .tabbar .pill{transition:transform .5s var(--spring),width .5s var(--spring)!important}
 @media (prefers-reduced-motion:reduce){.view.on,.view.on>*,.wiz .step{animation:none!important}.sheet{transition-duration:.01s!important}}
+.xsum-s{padding:10px 12px!important;margin-bottom:10px!important}.xsum-s .xs-v{font-size:13.5px}
+.xg{padding:10px 0;border-bottom:1px solid var(--line,#e3e9e6)}.xg:last-child{border:0}
+.xg-t{font-weight:800;font-size:14px;margin-bottom:8px}
+.xg-c{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.xgc{height:38px;border-radius:11px;border:1.5px solid var(--line-2,#d5ded9);background:var(--surface,#fff);font:700 12px var(--font);color:var(--ink,#1c2b27);padding:0 2px;transition:.2s}
+.xgc.on{background:var(--brand,#0b3a33);border-color:var(--brand,#0b3a33);color:#fff;transform:translateY(-1px)}
+.xpc{display:flex;flex-direction:row!important;align-items:center;gap:14px;padding:12px 14px;margin:10px 0}
+.xpc .grow{min-width:0}.xpc-o{font-weight:800;font-size:15px;margin-bottom:8px}
+.xnh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px}
+.xpre{display:flex;flex-wrap:wrap;gap:6px}
+.xpc2{border:1.5px solid var(--line-2,#d5ded9);background:var(--surface,#fff);border-radius:12px;padding:8px 11px;font:600 12.5px var(--font);color:var(--ink,#1c2b27);text-align:right;position:relative}
+.xpc2.on{background:var(--lime-soft,#eaf4d8);border-color:var(--lime,#7cb82f)}.xpc2 i{font-style:normal;margin-right:8px;color:#c0392b;font-weight:800}
+.xpc .pgauge svg{width:104px!important;height:104px!important}.xpc .pgauge{flex:none}.xpc .pgauge .pv,.xpc .pgauge text{font-size:22px!important}
 </style>
 <script>window.__APPKEY='examiner';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -3004,7 +3017,7 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
     const lt = good ? S.linkText(e) : '', lr = null;
     const link = !good ? '' : lt ? `<div class="r2link">${S.esc(lt)}</div>` : '<span class="r2no">لا يوجد ربط عام</span>';
     return `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
-      <td>${rev.length ? `<div class="r2juz">${rev.join('، ')}</div>` : ''}</td><td>${rev.length ? rev.length : ''}</td><td>${link}</td></tr>`;
+      <td>${rev.length ? `<div class="r2juz">${S.esc(e.revTxt || rev.join('، '))}</div>` : ''}</td><td>${rev.length ? rev.length : ''}</td><td>${link}</td></tr>`;
   }).join('');
   const sq = Array.from({ length: 30 }, (_, i) => `<i class="rvq ${done.has(i + 1) ? 'dn' : 'lf'}">${i + 1}</i>`).join('');
   return `<section class="sdoc">
@@ -3052,7 +3065,7 @@ S.reviewSheetCanvas = async (o) => {
     const e = (LOGS || {})[S.dkey(d)] || null, good = ok(e);
     const rev = good && Array.isArray(e.rev) ? e.rev.map(Number).sort((a, b) => a - b) : [];
     if (good) { sent++; rev.forEach((j) => done.add(j)); }
-    return { d, good, rev, link: good ? S.linkText(e) : '' };
+    return { d, good, rev, rt: good && e.revTxt ? e.revTxt : '', link: good ? S.linkText(e) : '' };
   });
   const anyLink = rows.some((r) => r.link);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
@@ -3087,7 +3100,7 @@ S.reviewSheetCanvas = async (o) => {
     txt(S.DAYS[S.dayIdx(r.d)], col[0][0] + wDay / 2, y + 18, F(800, 18), INK);
     txt(S.hijri(r.d, false), col[0][0] + wDay / 2, y + 37, F(500, 12.5), MUTE);
     if (r.rev.length) {
-      const L = lines(r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
+      const L = lines(r.rt || r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
       L.out.forEach((t, k) => txt(t, col[1][0] + wParts / 2, y0 + k * lh, F(700, L.z), GREEN2));
       txt(r.rev.length, col[2][0] + wCnt / 2, y + rh / 2, F(800, 20), GREEN);
     }
@@ -3953,7 +3966,11 @@ S.programCanvas = async (i, name) => {
   }
   return cv;
 };
-S.programSheet = (name0) => {
+S.programSheet = async (name0) => {
+  try { const r = await fetch('program.pdf', { cache: 'no-store' }); if (r.ok) { const b = await r.blob(); if (b.size > 1000) return S.deliver(b, 'برنامج-التكرار.pdf', 'برنامج التكرار'); } } catch (e) {}
+  return S.programSheetGen(name0);
+};
+S.programSheetGen = (name0) => {
   let nm = String(name0 || '').trim(), tm = null;
   const sh = S.sheet({ title: 'برنامج التكرار للطباعة', full: true, html: `<p class="muted small" style="margin:0 0 10px">ورقتا البرنامج كما في النموذج الورقي، جاهزتان للطباعة على A4 أفقي، ويُكتب اسم الطالب فيهما.</p>
     <input class="input" id="pgName" placeholder="اسم الطالب (يُكتب في الورقة)" value="${S.esc(nm)}" style="margin-bottom:12px">
@@ -3994,7 +4011,8 @@ S.programSheet = (name0) => {
 'use strict';
 const S = window.S;
 const $ = S.$, $$ = S.$$, esc = S.esc, ic = S.ic;
-const st = { students: {}, logs: {}, exams: {}, filter: 'not', q: '', wk: S.weekKey(new Date()), staff: '' };
+const prevWk = () => S.weekKey(S.addDays(new Date(), -7));
+const st = { students: {}, logs: {}, exams: {}, filter: 'not', q: '', wk: prevWk(), cur: false, staff: '' };
 let refs = [];
 
 async function boot() {
@@ -4003,7 +4021,7 @@ async function boot() {
   await S.ready;
   st.staff = await S.staffGate({ role: 'examiner', title: 'المختبر الأسبوعي', sub: S.CONFIG.ORG, icon: ic.clipboard });
   subscribe();
-  S.onDayChange(() => { st.wk = S.weekKey(new Date()); subscribe(); render(); });
+  S.onDayChange(() => { st.wk = st.cur ? S.weekKey(new Date()) : prevWk(); subscribe(); render(); });
   render();
 }
 
@@ -4060,7 +4078,7 @@ function render() {
   const shown = pool.filter((id) => !q || S.norm(st.students[id].name).includes(q));
   const pct = ids.length ? (done.length / ids.length) * 100 : 0;
   app.innerHTML = `<main class="shell no-nav">
-    <div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>المختبر الأسبوعي</h1><p>أسبوع ${S.weekTitle(st.wk)}</p></div>${S.connPill()}<button class="icon-btn tap" id="menuBtn" aria-label="الإعدادات">${ic.gear}</button></div>
+    <div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>المختبر الأسبوعي</h1><p>${st.cur ? 'الأسبوع الحالي' : 'الأسبوع المنتهي'} · ${S.weekTitle(st.wk)}</p></div><button class="btn ghost sm tap" data-swk style="font-size:12px;padding:0 10px">${st.cur ? 'الأسبوع المنتهي' : 'الحالي'}</button>${S.connPill()}<button class="icon-btn tap" id="menuBtn" aria-label="الإعدادات">${ic.gear}</button></div>
     <div class="hero rise" style="--i:1"><div class="pattern pattern-l"></div>
       <div class="row between"><div><p class="hello">${isSun ? 'تنبيه · اليوم الأحد' : 'الاختبار الأسبوعي'}</p>
         <p class="name" style="font-size:19px">${isSun ? 'يوم الاختبار الأسبوعي' : `يوم الاختبار الأحد · بعد ${daysToSun === 1 ? 'يوم' : daysToSun === 2 ? 'يومين' : daysToSun + ' أيام'}`}</p>
@@ -4078,6 +4096,7 @@ function render() {
   $$('[data-f]').forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; S.haptic(); render(); }));
   const l = $('#xList'); if (l) l.onclick = (e) => { const tb = e.target.closest('[data-test]'); if (tb) return openExam(tb.dataset.test); const r = e.target.closest('[data-sid]'); if (r) openInfo(r.dataset.sid); };
   $('#menuBtn').onclick = menu;
+  const sw = $('[data-swk]'); if (sw) sw.onclick = () => { st.cur = !st.cur; st.wk = st.cur ? S.weekKey(new Date()) : prevWk(); S.haptic(8); subscribe(); render(); };
   S.animateRings(app);
 }
 
@@ -4114,41 +4133,44 @@ async function openExam(sid) {
     logs = logs || {}; six = six || {};
   } catch (e) { sh.body.innerHTML = `<div class="empty"><div class="ei">${ic.alert}</div><h4>تعذّر التحميل</h4><p>${esc(S.errMsg(e))}</p></div>`; return; }
 
+  const SCORE = { 'ممتاز': 100, 'جيد جداً': 90, 'جيد': 80, 'مقبول': 65, 'يحتاج مراجعة': 50 };
+  const W = { hifz: 0.7, tajweed: 0.15, perf: 0.15 };
+  const overallOf = (p) => (p >= 90 ? 'ممتاز' : p >= 80 ? 'جيد جداً' : p >= 65 ? 'جيد' : p >= 50 ? 'مقبول' : 'يحتاج مراجعة');
+  const autoPct = () => { if (!g.hifz || !g.tajweed || !g.perf) return null; return Math.round(['hifz', 'tajweed', 'perf'].reduce((a, k) => a + SCORE[g[k]] * W[k], 0)); };
+  const PRE = ['ما شاء الله، حفظ متقن وأداء متميز', 'بارك الله فيك، استمر على هذا المستوى', 'التزام ممتاز بالبرنامج', 'يحتاج تحسين التجويد', 'يحتاج مراجعة أكثر للمحفوظ', 'تأخّر في الحفظ هذا الأسبوع، نرجو الاجتهاد'];
+  const getMine = () => { try { return JSON.parse(localStorage.getItem('xpre') || '[]'); } catch (e) { return []; } };
+  const setMine = (a) => { try { localStorage.setItem('xpre', JSON.stringify(a.slice(0, 12))); } catch (e) {} };
   const draw = () => {
     const sm = S.rangeStats(S.weekDates(st.wk), logs, six[st.wk] && six[st.wk].ans === 'yes');
-    const field = (k, title) => `<div class="card flat" style="padding:13px;margin-bottom:12px;text-align:center"><div style="font-weight:700;margin-bottom:10px">${title}</div>
-      <div class="chips" style="justify-content:center">${S.GRADES.map((x) => `<button class="chip tap ${g[k] === x ? 'on' : ''}" data-g="${k}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
+    const row = (k, title) => `<div class="xg"><div class="xg-t">${title}</div><div class="xg-c">${S.GRADES.map((x) => `<button class="xgc tap ${g[k] === x ? 'on' : ''}" data-g="${k}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
+    const mine = getMine();
     sh.body.innerHTML = `
-      <div class="xsum"><div class="xs-k">حفظ هذا الأسبوع</div>
-        <div class="xs-v">${sm.fromP ? `من الوجه <b>${S.fmtN(sm.fromP)}</b> إلى الوجه <b>${S.fmtN(sm.toP)}</b>` : 'لا يوجد حفظ مسجّل'}</div>
-        <div class="xs-n">${sm.total ? `${S.pagesLabel(sm.total)} · ${S.fmtN(sm.counted)} من 7 أيام` : ''}</div></div>
-      ${field('hifz', 'التقييم الأساسي للحفظ')}
-      ${field('tajweed', 'تقييم التجويد')}
-      ${field('perf', 'تقييم الأداء')}
-      ${field('overall', 'التقدير العام')}
-      <div class="card flat pctcard"><div style="font-weight:700;text-align:center">النسبة المئوية</div>
-        <div class="pgauge" id="xGauge">${gauge(g.percent)}</div>
-        <input type="range" id="xPct" class="prange" min="0" max="100" step="1" value="${g.percent == null ? 0 : g.percent}" style="--pc:${g.percent || 0}%">
-        <div class="chips pchips">${[50, 60, 70, 80, 90, 100].map((x) => `<button class="chip tap ${g.percent === x ? 'on' : ''}" data-pct="${x}">${x}%</button>`).join('')}</div>
-      </div>
-      <label class="small muted" style="display:block;margin:4px 0 6px">ملاحظات</label>
-      <textarea class="input" id="xNotes" rows="3" style="height:auto;padding:12px">${esc(g.notes)}</textarea>
-      <p class="small muted center" style="margin:12px 0 0">المختبر: ${esc(g.examiner || st.staff)}</p>
+      <div class="xsum xsum-s"><div class="xs-v">${sm.fromP ? `حفظ الأسبوع: من وجه <b>${S.fmtN(sm.fromP)}</b> إلى وجه <b>${S.fmtN(sm.toP)}</b>` : 'لا يوجد حفظ مسجّل'}${sm.total ? ` · ${S.pagesLabel(sm.total)}` : ''}</div></div>
+      <div class="card flat" style="padding:6px 14px">${row('hifz', 'الحفظ (٧٠٪)')}${row('tajweed', 'التجويد (١٥٪)')}${row('perf', 'الأداء (١٥٪)')}</div>
+      <div class="card flat xpc"><div class="pgauge" id="xGauge" style="width:104px;height:104px">${gauge(g.percent)}</div>
+        <div class="grow"><div class="xpc-o" id="xOv">${g.percent != null ? 'التقدير: ' + overallOf(g.percent) : 'اختر التقييمات الثلاثة'}</div>
+          <input type="range" id="xPct" class="prange" min="0" max="100" step="1" value="${g.percent == null ? 0 : g.percent}" style="--pc:${g.percent || 0}%">
+          <div class="small muted" style="margin-top:4px">تُحسب تلقائياً ويمكنك تعديلها</div></div></div>
+      <div class="xnh"><b>ملاحظات</b><span class="small muted">اضغط تعليقاً جاهزاً</span></div>
+      <div class="xpre">${PRE.concat(mine).map((t, i) => `<button class="xpc2 tap ${g.notes === t ? 'on' : ''}" data-pre="${esc(t)}">${esc(t)}${i >= PRE.length ? `<i data-delpre="${i - PRE.length}">×</i>` : ''}</button>`).join('')}</div>
+      <textarea class="input" id="xNotes" rows="2" style="height:auto;padding:10px;margin-top:8px" placeholder="أو اكتب تعليقاً">${esc(g.notes)}</textarea>
+      <button class="btn ghost sm tap" id="xSavePre" style="margin-top:6px">حفظ هذا التعليق كجاهز</button>
       <div class="form-err" id="xErr"></div>
-      <button class="btn lime block tap" id="xSave" style="margin-top:14px">اعتماد النتيجة</button>`;
-    sh.body.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { g[b.dataset.g] = b.dataset.v; S.haptic(6); draw(); }));
-    const setPct = (v, redraw) => { g.percent = v; const gg = sh.body.querySelector('#xGauge'); if (gg) gg.innerHTML = gauge(v); const r = sh.body.querySelector('#xPct'); if (r) { r.value = v; r.style.setProperty('--pc', v + '%'); } sh.body.querySelectorAll('[data-pct]').forEach((b) => b.classList.toggle('on', Number(b.dataset.pct) === v)); };
-    sh.body.querySelectorAll('[data-pct]').forEach((b) => (b.onclick = () => { setPct(Number(b.dataset.pct)); S.haptic(6); }));
+      <button class="btn lime block tap" id="xSave" style="margin-top:12px">اعتماد النتيجة${g.percent != null ? ' · ' + g.percent + '٪' : ''}</button>`;
+    sh.body.querySelectorAll('[data-pre]').forEach((b) => (b.onclick = (e) => { if (e.target.closest('[data-delpre]')) { const a = getMine(); a.splice(+e.target.closest('[data-delpre]').dataset.delpre, 1); setMine(a); draw(); return; } g.notes = b.dataset.pre; S.haptic(6); draw(); }));
+    sh.body.querySelector('#xSavePre').onclick = () => { const t = String(g.notes || '').trim(); if (!t) return S.toast('اكتب تعليقاً أولاً', 'warn'); const a = getMine(); if (!a.includes(t) && !PRE.includes(t)) { a.push(t); setMine(a); } S.toast('حُفظ كتعليق جاهز'); draw(); };
+    sh.body.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { g[b.dataset.g] = b.dataset.v; const ap = autoPct(); if (ap != null) { g.percent = ap; } S.haptic(6); draw(); }));
+    const setPct = (v) => { g.percent = v; const gg = sh.body.querySelector('#xGauge'); if (gg) gg.innerHTML = gauge(v); const r = sh.body.querySelector('#xPct'); if (r) { r.value = v; r.style.setProperty('--pc', v + '%'); } const o = sh.body.querySelector('#xOv'); if (o) o.textContent = 'التقدير: ' + overallOf(v); const sv = sh.body.querySelector('#xSave'); if (sv) sv.textContent = 'اعتماد النتيجة · ' + v + '٪'; };
     const pr = sh.body.querySelector('#xPct'); if (pr) pr.oninput = (e) => setPct(Number(e.target.value));
     sh.body.querySelector('#xNotes').oninput = (e) => (g.notes = e.target.value);
-    sh.body.querySelector('#xSave').onclick = () => save(sid, s, g, sm, sh);
+    sh.body.querySelector('#xSave').onclick = () => { g.overall = overallOf(g.percent == null ? 0 : g.percent); save(sid, s, g, sm, sh); };
   };
   draw();
 }
 
 async function save(sid, s, g, sm, sh) {
   const err = S.$('#xErr', sh.body);
-  if (!g.hifz || !g.tajweed || !g.perf || !g.overall) { err.textContent = 'اختر التقييمات الأربعة قبل الاعتماد'; return; }
+  if (!g.hifz || !g.tajweed || !g.perf) { err.textContent = 'اختر تقييم الحفظ والتجويد والأداء قبل الاعتماد'; return; }
   if (g.percent == null) { err.textContent = 'حدّد النسبة المئوية قبل الاعتماد'; return; }
   if (!String(g.examiner || '').trim()) { err.textContent = 'اكتب اسم المختبر'; return; }
   const exam = {

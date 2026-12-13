@@ -3013,7 +3013,7 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
     const lt = good ? S.linkText(e) : '', lr = null;
     const link = !good ? '' : lt ? `<div class="r2link">${S.esc(lt)}</div>` : '<span class="r2no">لا يوجد ربط عام</span>';
     return `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
-      <td>${rev.length ? `<div class="r2juz">${rev.join('، ')}</div>` : ''}</td><td>${rev.length ? rev.length : ''}</td><td>${link}</td></tr>`;
+      <td>${rev.length ? `<div class="r2juz">${S.esc(e.revTxt || rev.join('، '))}</div>` : ''}</td><td>${rev.length ? rev.length : ''}</td><td>${link}</td></tr>`;
   }).join('');
   const sq = Array.from({ length: 30 }, (_, i) => `<i class="rvq ${done.has(i + 1) ? 'dn' : 'lf'}">${i + 1}</i>`).join('');
   return `<section class="sdoc">
@@ -3061,7 +3061,7 @@ S.reviewSheetCanvas = async (o) => {
     const e = (LOGS || {})[S.dkey(d)] || null, good = ok(e);
     const rev = good && Array.isArray(e.rev) ? e.rev.map(Number).sort((a, b) => a - b) : [];
     if (good) { sent++; rev.forEach((j) => done.add(j)); }
-    return { d, good, rev, link: good ? S.linkText(e) : '' };
+    return { d, good, rev, rt: good && e.revTxt ? e.revTxt : '', link: good ? S.linkText(e) : '' };
   });
   const anyLink = rows.some((r) => r.link);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
@@ -3096,7 +3096,7 @@ S.reviewSheetCanvas = async (o) => {
     txt(S.DAYS[S.dayIdx(r.d)], col[0][0] + wDay / 2, y + 18, F(800, 18), INK);
     txt(S.hijri(r.d, false), col[0][0] + wDay / 2, y + 37, F(500, 12.5), MUTE);
     if (r.rev.length) {
-      const L = lines(r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
+      const L = lines(r.rt || r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
       L.out.forEach((t, k) => txt(t, col[1][0] + wParts / 2, y0 + k * lh, F(700, L.z), GREEN2));
       txt(r.rev.length, col[2][0] + wCnt / 2, y + rh / 2, F(800, 20), GREEN);
     }
