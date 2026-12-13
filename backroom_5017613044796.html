@@ -2967,12 +2967,12 @@ S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.l
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
   if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
-  const rvBar = rs.need ? `<div class="rvbar"><div class="rvt"><b>أجزاء المراجعة هذا الأسبوع</b><span>راجع ${rs.done.length} من ${rs.need}</span><span class="lg"><i class="dn"></i>تمت<i class="lf"></i>لم تُراجع<i class="na"></i>غير محفوظ</span></div><div class="rvg">${Array.from({ length: 30 }, (_, i) => { const j = i + 1; const c = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf'; return `<i class="rvq ${c}">${j}</i>`; }).join('')}</div></div>` : '';
+  const rvBar = false ? `<div class="rvbar"><div class="rvt"><b>أجزاء المراجعة هذا الأسبوع</b><span>راجع ${rs.done.length} من ${rs.need}</span><span class="lg"><i class="dn"></i>تمت<i class="lf"></i>لم تُراجع<i class="na"></i>غير محفوظ</span></div><div class="rvg">${Array.from({ length: 30 }, (_, i) => { const j = i + 1; const c = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf'; return `<i class="rvq ${c}">${j}</i>`; }).join('')}</div></div>` : '';
   const cmt = blank || !CMT || !CMT.text ? null : CMT;
   const issued = blank || !issuer ? '' : (issuer === 'student' ? ' · تم الإصدار من الطالب' : ' · تم الإصدار من المشرف');
   const dates = S.weekDates(wk), E = dates.map((d) => (blank ? null : (LOGS || {})[S.dkey(d)] || null));
   const prevWk = S.dkey(S.addDays(S.fromKey(wk), -7));
-  const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
+  const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const name = blank ? esc(arguments[0].printName || '') : esc(rawName || '');
@@ -3213,7 +3213,7 @@ S.sheetCanvas = async (o) => {
   // بيانات الطالب
   const dates = S.weekDates(wk);
   const prevWk = S.dkey(S.addDays(S.fromKey(wk), -7));
-  const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
+  const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revUnitsLabel(LOGS, wk), 1.4]];
@@ -3267,20 +3267,7 @@ S.sheetCanvas = async (o) => {
   // أجزاء المراجعة
   let y = TY + TH + 10;
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
-  if (rs.need) {
-    const bh = 58; card3(L, y, CW, bh, 8, '#fff');
-    txt('أجزاء المراجعة هذا الأسبوع', R - 12, y + 14, F(800, 14), GREEN, 'right');
-    txt(`المطلوب ${rs.need} · راجعت ${rs.done.length}`, R - 230, y + 14, F(600, 13), MUTE, 'right');
-    [['تمت', GREEN, null], ['لم تُراجع', '#fff', GOLD], ['غير محفوظ', '#eceee9', '#d3d9d4']].forEach(([l, f, s], i) => { const lx2 = L + 12 + (2 - i) * 82 + 0; box(lx2 + 56, y + 8, 12, 12, 3, f, s, 1); txt(l, lx2 + 50, y + 14, F(400, 12), MUTE, 'right'); });
-    const gw = (CW - 24) / 30;
-    for (let i = 0; i < 30; i++) {
-      const j = i + 1, st2 = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf';
-      const bx = R - 12 - (i + 1) * gw + 2;
-      box(bx, y + 28, gw - 4, 22, 5, st2 === 'dn' ? '#1f6b58' : st2 === 'na' ? '#eceee9' : '#fff', st2 === 'dn' ? '#1f6b58' : st2 === 'na' ? '#d3d9d4' : GOLD, 1);
-      txt(j, bx + (gw - 4) / 2, y + 39, F(800, 12), st2 === 'dn' ? '#fff' : st2 === 'na' ? '#6f7a73' : '#8a6a24');
-    }
-    y += bh + 10;
-  }
+
 
   // تكرار الست
   const six = blank ? null : (SIX || {})[wk], sh = 74;

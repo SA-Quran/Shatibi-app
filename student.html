@@ -1625,6 +1625,15 @@ html body .wlc{background:radial-gradient(120% 80% at 50% 0%,#1f7a66 0%,#0b3a33 
 .hz-sec{margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line-2,#d5ded9)}.hz-sec:first-of-type{border-top:0;padding-top:0}
 .hz-sec h3{font-size:15.5px;font-weight:800;margin:0 0 10px;line-height:1.5}
 .wz-body .hz-sec .opt{min-height:50px}
+.hz-top{text-align:center;margin-bottom:6px}.hz-title{font-size:30px;font-weight:900;margin:8px 0 4px;color:var(--ink);letter-spacing:-.3px}
+.hzq{width:100%;box-sizing:border-box;align-self:stretch;background:var(--surface,#fff);border:1px solid var(--line-2,#e1e8e4);border-radius:20px;padding:14px 14px 14px;margin-top:12px;box-shadow:0 6px 16px -10px rgba(13,66,54,.35)}
+.hzh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hzh h3{margin:0;font-size:16.5px;font-weight:800;line-height:1.55;flex:1}
+.hzh i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--lime,#b6e36b);color:#0b2a12;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
+.hzg{display:grid;gap:8px}.hzg.c2{grid-template-columns:1fr 1fr}.hzg.c3{grid-template-columns:repeat(3,1fr)}
+.hzb{min-height:54px;border-radius:15px;border:1.5px solid var(--line-2,#d5ded9);background:var(--surface-2,#f4f7f5);font:800 15px var(--font);color:var(--ink-2,#44544f);padding:6px 8px;line-height:1.4;transition:background .2s,border-color .2s,color .2s,transform .15s}
+.hzb:active{transform:scale(.97)}.hzb.on{background:var(--hero-a,#0d4236);border-color:var(--hero-a,#0d4236);color:#fff;box-shadow:0 8px 16px -8px var(--hero-a,#0d4236)}
+.rp-grid.rp-sur{max-height:none!important;overflow:visible!important;padding:6px 2px!important;contain:none!important}
+.mini-rev{display:block;font-size:12.5px;font-weight:700;margin-top:2px;line-height:1.6}
 </style>
 <script>window.__APPKEY='student';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
@@ -2965,12 +2974,12 @@ S.revDoneOf = (me, logs, wk) => { try { return S.revSummary(me, logs, wk).done.l
 S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six: SIX, comment: CMT, exam: EXAM, issuer, blank = false }) {
   if (!blank && ME && ME.khatim && ME.track === 'review') return S.reviewSheetPage(arguments[0]);
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
-  const rvBar = rs.need ? `<div class="rvbar"><div class="rvt"><b>أجزاء المراجعة هذا الأسبوع</b><span>راجع ${rs.done.length} من ${rs.need}</span><span class="lg"><i class="dn"></i>تمت<i class="lf"></i>لم تُراجع<i class="na"></i>غير محفوظ</span></div><div class="rvg">${Array.from({ length: 30 }, (_, i) => { const j = i + 1; const c = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf'; return `<i class="rvq ${c}">${j}</i>`; }).join('')}</div></div>` : '';
+  const rvBar = false ? `<div class="rvbar"><div class="rvt"><b>أجزاء المراجعة هذا الأسبوع</b><span>راجع ${rs.done.length} من ${rs.need}</span><span class="lg"><i class="dn"></i>تمت<i class="lf"></i>لم تُراجع<i class="na"></i>غير محفوظ</span></div><div class="rvg">${Array.from({ length: 30 }, (_, i) => { const j = i + 1; const c = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf'; return `<i class="rvq ${c}">${j}</i>`; }).join('')}</div></div>` : '';
   const cmt = blank || !CMT || !CMT.text ? null : CMT;
   const issued = blank || !issuer ? '' : (issuer === 'student' ? ' · تم الإصدار من الطالب' : ' · تم الإصدار من المشرف');
   const dates = S.weekDates(wk), E = dates.map((d) => (blank ? null : (LOGS || {})[S.dkey(d)] || null));
   const prevWk = S.dkey(S.addDays(S.fromKey(wk), -7));
-  const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
+  const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const name = blank ? esc(arguments[0].printName || '') : esc(rawName || '');
@@ -3256,7 +3265,7 @@ S.sheetCanvas = async (o) => {
   // بيانات الطالب
   const dates = S.weekDates(wk);
   const prevWk = S.dkey(S.addDays(S.fromKey(wk), -7));
-  const lastPages = blank ? '' : weekPages(LOGS, prevWk).size;
+  const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة', blank ? '' : S.revUnitsLabel(LOGS, wk), 1.4]];
@@ -3310,20 +3319,7 @@ S.sheetCanvas = async (o) => {
   // أجزاء المراجعة
   let y = TY + TH + 10;
   const rs = blank ? { need: 0 } : S.revSummary(ME, LOGS, wk);
-  if (rs.need) {
-    const bh = 58; card3(L, y, CW, bh, 8, '#fff');
-    txt('أجزاء المراجعة هذا الأسبوع', R - 12, y + 14, F(800, 14), GREEN, 'right');
-    txt(`المطلوب ${rs.need} · راجعت ${rs.done.length}`, R - 230, y + 14, F(600, 13), MUTE, 'right');
-    [['تمت', GREEN, null], ['لم تُراجع', '#fff', GOLD], ['غير محفوظ', '#eceee9', '#d3d9d4']].forEach(([l, f, s], i) => { const lx2 = L + 12 + (2 - i) * 82 + 0; box(lx2 + 56, y + 8, 12, 12, 3, f, s, 1); txt(l, lx2 + 50, y + 14, F(400, 12), MUTE, 'right'); });
-    const gw = (CW - 24) / 30;
-    for (let i = 0; i < 30; i++) {
-      const j = i + 1, st2 = !rs.pool.includes(j) ? 'na' : rs.done.includes(j) ? 'dn' : 'lf';
-      const bx = R - 12 - (i + 1) * gw + 2;
-      box(bx, y + 28, gw - 4, 22, 5, st2 === 'dn' ? '#1f6b58' : st2 === 'na' ? '#eceee9' : '#fff', st2 === 'dn' ? '#1f6b58' : st2 === 'na' ? '#d3d9d4' : GOLD, 1);
-      txt(j, bx + (gw - 4) / 2, y + 39, F(800, 12), st2 === 'dn' ? '#fff' : st2 === 'na' ? '#6f7a73' : '#8a6a24');
-    }
-    y += bh + 10;
-  }
+
 
   // تكرار الست
   const six = blank ? null : (SIX || {})[wk], sh = 74;
@@ -3992,9 +3988,8 @@ function renderHome() {
       ${me.khatim && me.track ? `<div class="tile dark"><span class="tk">مسارك</span><b class="tv sm">${me.track === 'review' ? 'مراجعة فقط' : 'إعادة البرنامج'}</b><span class="td">للخاتمين</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       ${me.khatim && me.track === 'review' ? `<div class="tile light"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile light"><span class="tk">المحفوظ الكلي</span><b class="tv">${memoN}</b><span class="td">صفحة</span></div>`}
       <div class="tile light"><span class="tk">الربط العام</span><b class="tv sm">${li.count ? `من صفحة ${li.from} إلى صفحة ${li.to}` : 'لا يوجد ربط بعد'}</b><span class="td">${li.count} صفحة</span></div>
-      <div class="tile light"><span class="tk">المراجعة هذا الأسبوع</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً` : 'لا يوجد محفوظ بعد'}</span></div>
+      <div class="tile light"><span class="tk">المراجعة هذا الأسبوع</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً` : 'لا يوجد محفوظ بعد'}</span>${weekRev.length ? `<span class="td mini-rev">راجعت: ${S.juzNums(weekRev)}</span>` : ''}</div>
     </div>
-    ${weekRev.length ? `<div class="mini-tags rise" style="--i:2"><span class="tiny faint" style="width:100%">أجزاء راجعتها هذا الأسبوع</span>${weekRev.map((j) => `<span class="badge">${j}</span>`).join('')}</div>` : ''}
     ${sixCard}
     ${ex ? `<div class="sec rise" style="--i:5"><h3>نتيجة الاختبار الأسبوعي</h3></div>${S.examCardHTML(ex, false)}` : ''}
     <button class="missed tap rise" style="--i:5" id="missedBtn">
@@ -4184,12 +4179,12 @@ function startWizard(k, request) {
     k, request: !!request,
     listen: prev ? prev.listen || null : null,
     amount: carry ? (carry.amount != null ? carry.amount : (carry.hifz ? carry.hifz.n : 0)) : 1,
-    start: prev && prev.hifz ? prev.hifz.from : (pos ? pos.page : 1),
+    start: prev && prev.hifz ? prev.hifz.from : (pos ? Math.min(604, pos.page + 1) : 1),
     correct: prev ? prev.correct || null : null,
     itqan: prev ? prev.itqan || null : null, tilawa: prev ? prev.tilawa || null : null,
     repeat: prev ? prev.repeat || null : null, rabt: prev ? prev.rabt || null : null,
     rev: prev ? (Array.isArray(prev.rev) ? prev.rev.slice() : prev.rev === 'none' ? 'none' : null) : null,
-    revMode: prev && prev.revMode === 'surah' ? 'surah' : 'juz', revPg: revPgFrom(prev), sheikh: prev ? prev.sheikh || null : null,
+    revMode: 'juz', revPg: revPgFrom(prev), sheikh: prev ? prev.sheikh || null : null,
     link: prev ? prev.link || null : null,
     showMore: false, showPick: false,
     pagesSel: new Set(prev && prev.hifz ? arr(prev.hifz.pages) : []), pagesNone: !!(prev && !prev.hifz),
@@ -4212,15 +4207,20 @@ function startWizard(k, request) {
     <button class="opt tap ${D.linkNone ? 'on' : ''}" data-lnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لا يوجد لدي ربط عام</span><span class="ck">${ic.check}</span></button>`;
   const sec = (t, inner) => `<div class="hz-sec"><h3>${t}</h3>${inner}</div>`;
   const HTML = {
-    hz: () => `<span class="step-k">${ic.sparkles} ورقة اليوم</span><h2>${D.amount > 0 ? 'الحفظ والتكرار' : 'ربط الأمس'}</h2>
-      ${D.amount > 0 ? sec('كيف كان سماعك لمقطع اليوم؟', `<div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`)
-        + sec('هل أتقنت الوجه غيباً بلا تردد؟', yn('itqan', D.itqan))
-        + sec('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', yn('tilawa', D.tilawa))
-        + sec('كيف كان تكرارك غيباً؟', `<div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>2</b>', '30 مرة على جلستين (15 + 15)')}</div>`)
-        + sec('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', yn('sheikh', D.sheikh)) : ''}
-      ${sec('هل راجعت حفظ الأمس؟ 30 مرة', `<div class="opts">${opt('rabt', 'yes', D.rabt, ic.check, 'نعم')}${opt('rabt', 'none', D.rabt, ic.minus || ic.x, 'لا يوجد ربط الأمس')}${opt('rabt', 'no', D.rabt, ic.x, 'لا')}</div>`)}`,
+    hz: () => {
+      const g = (key, cur, items, cols) => `<div class="hzg c${cols || items.length}">${items.map(([v, t]) => `<button class="hzb tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+      const YN = (key, cur) => g(key, cur, [['yes', 'نعم'], ['no', 'لا']]);
+      let n = 0; const q = (t, inner) => `<div class="hzq"><div class="hzh"><i>${++n}</i><h3>${t}</h3></div>${inner}</div>`;
+      return `<div class="hz-top"><span class="step-k">${ic.sparkles} ورقة اليوم</span><h1 class="hz-title">${D.amount > 0 ? 'الحفظ والتكرار' : 'ربط الأمس'}</h1></div>
+      ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', g('listen', D.listen, [['tasmee', 'التصحيح على الشيخ'], ['listen', 'الاستماع من قارئ متقن']], 2))
+        + q('هل أتقنت الوجه غيباً بلا تردد؟', YN('itqan', D.itqan))
+        + q('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', YN('tilawa', D.tilawa))
+        + q('كيف كان تكرارك غيباً (30 مرة)؟', g('repeat', D.repeat, [['one30', 'جلسة واحدة'], ['two15', 'جلستان']], 2))
+        + q('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', YN('sheikh', D.sheikh)) : ''}
+      ${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', g('rabt', D.rabt, [['yes', 'نعم'], ['no', 'لا'], ['none', 'لا يوجد']], 3))}`;
+    },
     lr: () => { const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط والمراجعة</span><h2>الربط العام والمراجعة</h2>
-      ${sec('هل قرأت الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`)}
+      ${sec('هل قمت بمراجعة الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>من صفحة ${li.from} إلى صفحة ${li.to}</b></p>` : ''}${yn('link', D.link)}`)}
       ${sec('أي الأجزاء راجعت اليوم؟', `<div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`)}`; },
     pages: () => `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم. لا يلزم الترتيب.</p><div id="pgPick"></div>
@@ -4366,7 +4366,7 @@ function startReviewWizard(k, request) {
     k, request: !!request, link: prev ? prev.link || null : null,
     linkR: rangeFromSet(prev && prev.linkPages && prev.linkPages.length ? new Set(prev.linkPages.map(Number)) : prev && prev.linkRange && prev.linkRange.from ? new Set(pageSpan(prev.linkRange.from, prev.linkRange.to)) : new Set()),
     rev: prev && Array.isArray(prev.rev) ? prev.rev.map(Number) : [],
-    revMode: prev && prev.revMode === 'surah' ? 'surah' : 'juz', revPg: revPgFrom(prev)
+    revMode: 'juz', revPg: revPgFrom(prev)
   };
   revSync(D);
   const NOLINK = st.me.revLink === false;
