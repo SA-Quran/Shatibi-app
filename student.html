@@ -1807,6 +1807,32 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .ftab{display:grid;gap:6px;margin:10px 0}.fr{display:grid;grid-template-columns:44px 1fr 1fr 78px;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f4f7f5);font-size:13.5px;animation:itemUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 60ms)}
 .fr.fh{background:var(--brand);color:#fff;font-weight:800;animation:none}.fr b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime-soft);color:var(--brand)}
 </style>
+<style id="u22c">
+.kopts{perspective:900px}
+.kopt{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .3s;position:relative;will-change:transform}
+.kopt .ki{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;margin-bottom:8px;background:linear-gradient(145deg,var(--lime-soft,#f3e3b0),rgba(255,255,255,.4));transform:translateZ(26px);animation:kFloat 3.2s ease-in-out infinite;box-shadow:0 10px 18px -8px rgba(0,0,0,.35)}
+.kopt .ki svg{width:26px;height:26px}.kopt b,.kopt span{transform:translateZ(16px);display:block}
+.kopt.on{box-shadow:0 18px 32px -14px rgba(0,0,0,.5),0 0 0 2px var(--brand)}.kopt.on .ki{background:var(--brand);color:#fff}
+@keyframes kFloat{0%,100%{transform:translateZ(26px) translateY(0)}50%{transform:translateZ(34px) translateY(-4px)}}
+.rp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.msrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.msrow label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-3)}
+.hzb[data-v="tasmee"].on svg{animation:micP .9s ease-in-out infinite}.hzb[data-v="listen"].on svg{animation:hpB .8s ease-in-out infinite}
+.hzb[data-v="no"].on svg{animation:xShake .5s}.hzb[data-v="yes"].on svg path,.hzb[data-v="yes"].on svg polyline{stroke-dasharray:30;animation:ckDraw .5s ease-out both}
+@keyframes micP{0%,100%{transform:scale(1.15)}50%{transform:scale(1.3) rotate(-8deg)}}@keyframes hpB{0%,100%{transform:translateY(0) scale(1.15)}50%{transform:translateY(-3px) scale(1.25)}}
+@keyframes xShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-8deg)}75%{transform:translateX(4px) rotate(8deg)}}@keyframes ckDraw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.hzn{width:auto;min-width:30px;padding:0 8px;border-radius:15px;font-size:14px}
+.chip.on,.chip.half,.jsq.on,.pgsq.on,.srow:active{animation:selPop .38s cubic-bezier(.34,1.56,.64,1)}
+.srow{animation:itemUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms)}
+.rc2{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.rc2.two{grid-template-columns:1fr 1fr}.rc2>div{padding:10px 6px;text-align:center;display:flex;flex-direction:column-reverse;gap:4px;align-items:center;justify-content:center}.rc2>div+div{border-right:1px solid var(--line)}
+.rc2 b{font-size:20px;color:var(--brand);line-height:1}.rc2 span{font-size:10.5px;color:var(--ink-2);line-height:1.35}
+.fami-note small{opacity:.75;margin-top:6px}.qp{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.qp::-webkit-scrollbar{display:none}
+.qpc{flex:none;display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:112px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line-2,#d5ded9);background:var(--surface);text-align:right}
+.qpc b{font-size:13px;color:var(--brand)}.qpc span{font-size:11px;color:var(--ink-2)}.qpc.cur{border-color:var(--brand)}.qpc.sel{background:var(--brand);color:#fff;animation:selPop .38s}.qpc.sel b,.qpc.sel span{color:#fff}
+.fr.cur{outline:2px solid var(--brand)}
+.amc.on{border-color:var(--brand)}
+</style>
+<style id="u23z">.svf2-bar .zb,[class*="svf2"] .zb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:6px 8px;border-radius:12px;line-height:1.1}.zb b{font-size:18px}.zb small{font-size:10.5px;font-weight:700;opacity:.95;white-space:nowrap}</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -2745,30 +2771,65 @@ S.studentRowHTML = (id, s, right, i = 0, sub) => `<button class="li tap rise" st
   <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">' + (s.track === 'review' ? 'خاتم · مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج' : 'خاتم') + '</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
 S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '');
 
-/* ---------- نص تعريف البرنامج ---------- */
-S.aboutHTML = () => `
-  <div class="about-hero"><div class="about-t">برنامج التكرار</div><p>برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك.</p></div>
-  <div class="about-quote"><b>من كانت بدايته محرقة كانت نهايته مشرقة</b><span>تطبيق البرنامج مقدَّم على كثرة المحفوظ</span><span>الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن</span></div>
-  <div class="about-list">
-    <div class="ab"><i>١</i><div><b>السماع</b><p>التسميع على الشيخ، أو الاستماع من قارئ متقن مجود.</p></div></div>
-    <div class="ab"><i>٢</i><div><b>الحفظ الجديد</b><p>الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة.</p></div></div>
-    <div class="ab"><i>٣</i><div><b>الإتقان</b><p>إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار.</p></div></div>
-    <div class="ab"><i>٤</i><div><b>التكرار نظراً</b><p>عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء.</p></div></div>
-    <div class="ab"><i>٥</i><div><b>التكرار غيباً</b><p>ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15.</p></div></div>
-    <div class="ab"><i>٦</i><div><b>ربط الأمس</b><p>قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل.</p></div></div>
-    <div class="ab"><i>٧</i><div><b>الربط العام</b><p>ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك.</p></div></div>
-    <div class="ab"><i>٨</i><div><b>المراجعة العامة</b><p>مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء.</p></div></div>
-    <div class="ab"><i>٩</i><div><b>تكرار الست</b><p>تكرار الأوجه التي حفظتها في الأسبوع ٦ مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت.</p></div></div>
-  </div>
-  <div class="about-rules">
-    <p><b>تصحيح الخطأ:</b> إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة.</p>
-    <p><b>الوجه المحفوظ سابقاً غير المتقن</b> يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر.</p>
-    <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
-    <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
-    <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.4</div>
-`;
+
+/* ---------- نص تعريف البرنامج (قابل للتعديل من المشرف: settings/tikrar) ---------- */
+S.ABOUT_DEFAULT = {"hero": {"t": "برنامج التكرار", "p": "برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك."}, "quote": ["من كانت بدايته محرقة كانت نهايته مشرقة", "تطبيق البرنامج مقدَّم على كثرة المحفوظ", "الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن"], "items": [{"b": "السماع", "p": "التسميع على الشيخ، أو الاستماع من قارئ متقن مجود."}, {"b": "الحفظ الجديد", "p": "الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة."}, {"b": "الإتقان", "p": "إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار."}, {"b": "التكرار نظراً", "p": "عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء."}, {"b": "التكرار غيباً", "p": "ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15."}, {"b": "ربط الأمس", "p": "قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل."}, {"b": "الربط العام", "p": "ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك."}, {"b": "المراجعة العامة", "p": "مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء."}, {"b": "تكرار الست", "p": "تكرار الأوجه التي حفظتها في الأسبوع ٦ مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت."}], "rules": [{"b": "تصحيح الخطأ:", "p": "إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة."}, {"b": "الوجه المحفوظ سابقاً غير المتقن", "p": "يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر."}, {"b": "التعويض", "p": "لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف."}, {"b": "الرد", "p": "يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ."}, {"b": "علاج التفريط:", "p": "زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل."}]};
+S.ABOUT_VER = 'الإصدار 1.9.4';
+S.ABOUT_CFG = (() => { try { return JSON.parse(localStorage.getItem('about.cfg') || 'null'); } catch (e) { return null; } })();
+S.aboutNorm = (v) => {
+  if (!v || typeof v !== 'object') return null;
+  const arr = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []);
+  const D = S.ABOUT_DEFAULT;
+  return { hero: { t: (v.hero && v.hero.t) || D.hero.t, p: (v.hero && v.hero.p) || '' }, quote: arr(v.quote).filter(Boolean), items: arr(v.items).filter((x) => x && (x.b || x.p)), rules: arr(v.rules).filter((x) => x && (x.b || x.p)) };
+};
+S.aboutCfg = () => S.aboutNorm(S.ABOUT_CFG) || S.ABOUT_DEFAULT;
+S.aboutHTML = () => {
+  const c = S.aboutCfg(), e = S.esc || ((x) => x), dg = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  return `<div class="about-hero"><div class="about-t">${e(c.hero.t)}</div><p>${e(c.hero.p)}</p></div>
+  ${c.quote.length ? `<div class="about-quote"><b>${e(c.quote[0])}</b>${c.quote.slice(1).map((q) => `<span>${e(q)}</span>`).join('')}</div>` : ''}
+  <div class="about-list">${c.items.map((x, i) => `<div class="ab"><i>${dg(i + 1)}</i><div><b>${e(x.b)}</b><p>${e(x.p)}</p></div></div>`).join('')}</div>
+  <div class="about-rules">${c.rules.map((x) => `<p><b>${e(x.b)}</b> ${e(x.p)}</p>`).join('')}</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">${S.ABOUT_VER}</div>`;
+};
+S.aboutWatch = () => { try { S.ready.then(() => S.ref('settings/tikrar').on('value', (x) => { const v = x.val(); S.ABOUT_CFG = v; try { v ? localStorage.setItem('about.cfg', JSON.stringify(v)) : localStorage.removeItem('about.cfg'); } catch (e) {} }, () => {})); } catch (e) {} };
+setTimeout(() => S.aboutWatch(), 0);
+S.aboutEditor = () => {
+  const base = S.aboutNorm(S.ABOUT_CFG) || JSON.parse(JSON.stringify(S.ABOUT_DEFAULT));
+  const c = JSON.parse(JSON.stringify(base)), e = S.esc;
+  const sh = S.sheet({ title: 'تعديل ورقة التكرار', full: true, html: '<div id="abE"></div>' });
+  const ta = (k, v, rows = 2) => `<textarea class="input" rows="${rows}" data-k="${k}" style="width:100%;margin:4px 0 8px">${e(v || '')}</textarea>`;
+  const draw = () => {
+    sh.body.querySelector('#abE').innerHTML = `
+      <p class="small muted" style="margin:0 0 10px">ما تكتبه هنا يظهر لجميع الطلاب في «معلومات برنامج التكرار».</p>
+      <b>العنوان</b>${ta('ht', c.hero.t, 1)}<b>المقدمة</b>${ta('hp', c.hero.p, 3)}
+      <b>العبارات البارزة (السطر الأول كبير)</b>${c.quote.map((q, i) => `<div style="display:flex;gap:6px;align-items:flex-start">${ta('q' + i, q, 1)}<button class="btn ghost sm tap" data-qd="${i}">حذف</button></div>`).join('')}<button class="btn ghost sm tap" data-qa>+ عبارة</button>
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>الخطوات</b>
+      ${c.items.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b>${i + 1}</b><span><button class="btn ghost sm tap" data-iu="${i}">↑</button> <button class="btn ghost sm tap" data-id="${i}">↓</button> <button class="btn ghost sm tap" data-ix="${i}">حذف</button></span></div>${ta('ib' + i, x.b, 1)}${ta('ip' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ia>+ خطوة</button>
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>القواعد والتنبيهات</b>
+      ${c.rules.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="text-align:left"><button class="btn ghost sm tap" data-rx="${i}">حذف</button></div>${ta('rb' + i, x.b, 1)}${ta('rp' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ra>+ قاعدة</button>
+      <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0"><button class="btn primary tap grow" data-save>حفظ ونشر</button><button class="btn ghost tap" data-reset>استعادة الأصل</button></div>`;
+  };
+  const sync = () => { sh.body.querySelectorAll('[data-k]').forEach((t) => { const k = t.dataset.k, v = t.value, i = +k.slice(2) ; if (k === 'ht') c.hero.t = v; else if (k === 'hp') c.hero.p = v; else if (k[0] === 'q') c.quote[+k.slice(1)] = v; else if (k.startsWith('ib')) c.items[i].b = v; else if (k.startsWith('ip')) c.items[i].p = v; else if (k.startsWith('rb')) c.rules[i].b = v; else if (k.startsWith('rp')) c.rules[i].p = v; }); };
+  draw();
+  sh.body.onclick = async (ev) => {
+    const g = (a) => { const b = ev.target.closest('[' + a + ']'); return b ? +b.getAttribute(a) : null; };
+    if (ev.target.closest('[data-save]')) {
+      sync(); const out = { hero: c.hero, quote: c.quote.filter((x) => x.trim()), items: c.items.filter((x) => x.b.trim() || x.p.trim()), rules: c.rules.filter((x) => x.b.trim() || x.p.trim()), at: Date.now() };
+      try { await S.commit(S.ref('settings/tikrar').set(out)); S.ABOUT_CFG = out; try { localStorage.setItem('about.cfg', JSON.stringify(out)); } catch (x) {} S.toast('تم النشر للطلاب', 'ok'); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
+      return;
+    }
+    if (ev.target.closest('[data-reset]')) { if (!(await S.confirm({ title: 'استعادة الأصل', msg: 'سيعود النص الافتراضي لجميع الطلاب.', ok: 'استعادة' }))) return; try { await S.commit(S.ref('settings/tikrar').remove()); S.ABOUT_CFG = null; try { localStorage.removeItem('about.cfg'); } catch (x) {} c.hero = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.hero)); c.quote = S.ABOUT_DEFAULT.quote.slice(); c.items = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.items)); c.rules = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.rules)); draw(); S.toast('أُعيد النص الأصلي'); } catch (x) { S.toast(S.errMsg(x), 'bad'); } return; }
+    let n;
+    sync();
+    if ((n = g('data-qd')) != null) c.quote.splice(n, 1); else if (ev.target.closest('[data-qa]')) c.quote.push('');
+    else if ((n = g('data-ix')) != null) c.items.splice(n, 1); else if (ev.target.closest('[data-ia]')) c.items.push({ b: '', p: '' });
+    else if ((n = g('data-iu')) != null) { if (n > 0) [c.items[n - 1], c.items[n]] = [c.items[n], c.items[n - 1]]; }
+    else if ((n = g('data-id')) != null) { if (n < c.items.length - 1) [c.items[n + 1], c.items[n]] = [c.items[n], c.items[n + 1]]; }
+    else if ((n = g('data-rx')) != null) c.rules.splice(n, 1); else if (ev.target.closest('[data-ra]')) c.rules.push({ b: '', p: '' });
+    else return;
+    draw();
+  };
+};
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -3587,7 +3648,17 @@ const getPref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (
 const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const surahEnd = (i) => (i >= 113 ? 604 : S.SURAH_START[i + 1] - 1);
 const FAMI = [[0, 3], [4, 8], [9, 15], [16, 24], [25, 35], [36, 48], [49, 113]];
-const famiN = (idx) => ((idx - 3 + 7) % 7) + 1; /* اليوم 1 = الأحد */
+const famiJuz = (n) => { const d = famiDay(n), a = S.juzOfPage(d.from), b = S.juzOfPage(d.to); return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
+/* المنهج لا ينتقل بالتاريخ: يبقى الجزء الحالي حتى تُراجَع أجزاؤه كلها */
+function famiState() {
+  let n = 1, cycles = 0, pend = new Set(famiJuz(1));
+  Object.keys(st.logs || {}).sort().forEach((k) => {
+    const e = st.logs[k]; if (!isCounted(e) || !Array.isArray(e.rev)) return;
+    const rv = new Set(e.rev.map(Number));
+    for (let g = 0; g < 7; g++) { rv.forEach((j) => pend.delete(j)); if (pend.size) break; n = (n % 7) + 1; if (n === 1) cycles++; pend = new Set(famiJuz(n)); }
+  });
+  return { n, cycles, left: [...pend] };
+}
 const famiDay = (n) => { const [a, b] = FAMI[Math.max(1, Math.min(7, n)) - 1]; return { n, a: S.SURAHS[a], b: S.SURAHS[b], from: S.SURAH_START[a], to: surahEnd(b) }; };
 const juzChips = (set, attr) => Array.from({ length: 30 }, (_, i) => `<button class="chip tap num ${set.has(i + 1) ? 'on' : ''}" ${attr}="${i + 1}">${i + 1}</button>`).join('');
 const markIn = (root, key, v) => root.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
@@ -3595,6 +3666,9 @@ const markIn = (root, key, v) => root.querySelectorAll(`[data-set="${key}"]`).fo
 /* ---------- 2. الحالة والبيانات المشتقة ---------- */
 const st = { sid: null, me: null, logs: {}, exams: {}, six: {}, comments: {}, settings: {}, subs: [], tab: 'home', allowRegister: true };
 let WZ = null;
+(() => { const rs = (k) => { k.style.transform = ''; };
+  document.addEventListener('pointermove', (e) => { const k = e.target.closest && e.target.closest('.kopt'); if (!k) return; const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; k.style.transform = `perspective(700px) rotateY(${x * 16}deg) rotateX(${-y * 14}deg) translateZ(8px)`; });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => { const k = e.target.closest && e.target.closest('.kopt'); if (k) rs(k); }, true)); })();
 const hifzDir = () => (st.me && st.me.hifzDir === 'up' ? 'up' : 'down');
 /* بداية حفظ اليوم: التنازلي يمضي بالصفحات تباعاً، والتصاعدي يُكمل السورة ثم ينتقل إلى السورة التي قبلها */
 function nextStartPage(pos) {
@@ -4031,7 +4105,7 @@ function openWizard(o) {
 
 /* ---------- 7. التسجيل: المحفوظ السابق، الموضع، الربط، مراجعة البيانات ---------- */
 function setupFlow(acc) {
-  const S0 = { acc, manual: false, from: null, to: null, juzSet: new Set(), stopView: 'juz', stopJuz: null, stopSurah: null, stop: null, link: rangeFromSet(new Set()), kind: null, thabit: null, track: null };
+  const S0 = { acc, manual: false, from: null, to: null, juzSet: new Set(), stopView: 'all', stopJuz: null, stopSurah: null, stop: null, link: rangeFromSet(new Set()), kind: null, thabit: null, track: null };
   S0.part = {}; S0.dir = 'down'; let lastTap = { v: 0, t: 0 };
   const juzPages = () => { const s2 = new Set(); S0.juzSet.forEach((j) => pageSpan(S.juzStart(j), S0.part[j] ? S0.part[j] : S.juzEnd(j)).forEach((p) => s2.add(p))); return s2; };
   const sortedJuz = () => [...S0.juzSet].sort((a, b) => a - b);
@@ -4043,6 +4117,9 @@ function setupFlow(acc) {
   let sweep = null;
   const juzSq = (set, attr) => Array.from({ length: 30 }, (_, i) => { const v = i + 1, sw = sweep && v >= sweep.a && v <= sweep.z; return `<button class="jsq tap ${set.has(v) ? (S0.part[v] ? 'on half' : 'on') : ''} ${sw ? 'pop' : ''} ${set.size === 1 && S0.to == null && set.has(v) ? 'anc' : ''}" ${sw ? `style="--d:${Math.abs(v - sweep.from)}"` : ''} ${attr}="${v}">${v}</button>`; }).join('');
   const surahsIn = (j) => { const out = []; for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) { const i = S.surahIdxOfPage(p); const l = out[out.length - 1]; if (l && l.idx === i) l.to = p; else out.push({ idx: i, from: p, to: p }); } return out; };
+  const memoJuzList = () => (S0.juzSet.size ? [...S0.juzSet].sort((a, b) => a - b) : Array.from({ length: 30 }, (_, i) => i + 1));
+  const stopRows = () => { const out = []; memoJuzList().forEach((j) => surahsIn(j).forEach((x) => { const l = out[out.length - 1]; if (l && l.idx === x.idx && x.from <= l.to + 1) l.to = x.to; else out.push({ idx: x.idx, from: x.from, to: x.to }); })); return out; };
+  const stopPages = (i) => memoJuzList().flatMap((j) => pageSpan(S.juzStart(j), S.juzEnd(j)).filter((p) => S.surahIdxOfPage(p) === i));
   const pagesOfSurah = (i, j) => pageSpan(S.juzStart(j), S.juzEnd(j)).filter((p) => S.surahIdxOfPage(p) === i);
   const partialSheet = (j, c) => {
     let view = 'surah', sur = null;
@@ -4064,52 +4141,65 @@ function setupFlow(acc) {
   let W0 = null;
   W0 = openWizard({
     title: 'إعداد حسابك', sub: 'مرة واحدة فقط', finishLabel: 'إنشاء الحساب',
-    ids: () => (S0.kind === 'khatim' ? ['kind', 'rlink', 'confirm'] : ['kind', 'memo', 'stop', 'link', 'confirm']),
-    valid: (id) => (id === 'kind' ? !!S0.kind : id === 'track' ? (S0.track === 'redo' || S0.track === 'review') : id === 'stop' ? !!S0.stop : id === 'link' ? S0.link.set.size > 0 : id === 'rlink' ? (S0.rl === 'none' || (S0.rl === 'yes' && S0.link.set.size > 0)) : true), dirty: () => true,
+    ids: () => (S0.kind === 'khatim' ? (S0.track === 'review' || S0.track === 'redo' ? ['kind', 'track', 'rlink', 'confirm'] : ['kind', 'track']) : ['kind', 'memo', 'stop', 'link', 'confirm']),
+    valid: (id) => (id === 'kind' ? !!S0.kind : id === 'track' ? (S0.track === 'redo' || S0.track === 'review') : id === 'stop' ? !!S0.stop : id === 'link' ? (S0.lnone || S0.link.set.size > 0) : id === 'rlink' ? (S0.rl === 'none' || (S0.rl === 'yes' && S0.link.set.size > 0)) : true), dirty: () => true,
     html: (id) => {
-      const kopt = (k, v, cur, big, small) => `<button class="kopt tap ${cur === v ? 'on' : ''}" data-${k}="${v}"><b>${big}</b><span>${small}</span></button>`;
-      if (id === 'kind') return `<span class="step-k">البداية</span><h2>ما حالتك مع حفظ القرآن؟</h2><div class="kopts">${kopt('kind', 'hifz', S0.kind, 'أحفظ حالياً', 'لم أختم القرآن بعد')}${kopt('kind', 'khatim', S0.kind, 'ختمت القرآن', 'برنامج فمي بشوق: مراجعة القرآن كاملاً في 7 أيام')}</div>`;
+      const kopt = (k, v, cur, big, small) => `<button class="kopt tap ${cur === v ? 'on' : ''}" data-${k}="${v}"><i class="ki">${v === 'khatim' ? ic.sparkles : v === 'hifz' ? ic.book : ic.pen}</i><b>${big}</b><span>${small}</span></button>`;
+      if (id === 'kind') return `<span class="step-k">البداية</span><h2>ما حالتك مع حفظ القرآن؟</h2><div class="kopts">${kopt('kind', 'hifz', S0.kind, 'أحفظ حالياً', 'لم أختم القرآن بعد')}${kopt('kind', 'khatim', S0.kind, 'ختمت القرآن', 'أنا خاتم للقرآن كاملاً')}</div>`;
       if (id === 'track') return `<span class="step-k">المسار</span><h2>ما هو مسارك؟</h2><p class="lead">اختر المسار الذي تسير عليه بعد الختم</p><div class="kopts one">${kopt('track', 'thabit', S0.track, '١ · برنامج التثبيت', 'تطبيق مستقل يظهر قريباً بإذن الله')}${kopt('track', 'redo', S0.track, '٢ · أعيد البرنامج على الأوجه غير المتقنة', 'تختار الوجه الذي أتقنته اليوم بلا ترتيب ولا تمشي على ٦٠٤ وجه')}${kopt('track', 'review', S0.track, '٣ · مراجعة فقط', 'تسجّل الأجزاء التي راجعتها كل يوم والربط العام إن وُجد')}</div>${S0.track === 'thabit' ? '<div class="attn-note">برنامج التثبيت سيكون تطبيقاً مستقلاً يظهر قريباً بإذن الله، وليس ضمن هذا التطبيق. اختر مساراً آخر لإنشاء حسابك الآن، أو عُد إلينا حين يصدر التطبيق.</div>' : ''}`;
       if (id === 'memo') return `<span class="step-k">المحفوظ السابق</span>
         <h2>${!S0.juzSet.size ? 'اضغط الجزء الأول' : S0.to == null ? 'اضغط الجزء الأخير' : 'أضف أجزاء أخرى أو ألغِ منها'}</h2>
         <p class="lead">${!S0.juzSet.size ? 'ثم اضغط الجزء الأخير، وما بينهما يتحدد تلقائياً' : S0.to == null ? 'ما بين الأول والأخير يتحدد تلقائياً' : 'كل ضغطة تضيف جزءاً أو تلغيه'}</p>
-        <div class="jgrid-sq">${juzSq(S0.juzSet, 'data-mj')}</div>
+        <div class="rp-tabs"><button type="button" class="tap ${S0.mm !== 's' ? 'on' : ''}" data-mm="j">بالأجزاء</button><button type="button" class="tap ${S0.mm === 's' ? 'on' : ''}" data-mm="s">بالسور</button></div>
+        ${S0.mm === 's' ? `<div class="msrow"><label>من سورة<select class="input" data-ms="a"><option value="">اختر</option>${S.SURAHS.map((n, i) => `<option value="${i}" ${S0.msA === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>إلى سورة<select class="input" data-ms="b"><option value="">اختر</option>${S.SURAHS.map((n, i) => `<option value="${i}" ${S0.msB === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>` : `<div class="jgrid-sq">${juzSq(S0.juzSet, 'data-mj')}</div>`}
         <div class="sum">${sumTxt()}</div>
         ${S0.juzSet.size ? '<button class="btn ghost block tap" data-mreset style="margin-top:12px">إعادة التحديد من البداية</button>' : ''}`;
       if (id === 'stop') {
         const dirSeg = () => `<div class="dirbox"><span class="dl">مسار الحفظ</span><div class="dseg"><button class="dopt tap ${S0.dir !== 'up' ? 'on' : ''}" data-dir="down"><b>تنازلي</b><small>من الفاتحة إلى الناس</small></button><button class="dopt tap ${S0.dir === 'up' ? 'on' : ''}" data-dir="up"><b>تصاعدي</b><small>تُكمل السورة ثم تنتقل إلى ما قبلها</small></button></div></div>`;
         const head = `<span class="step-k">${S0.kind === 'khatim' ? 'نقطة البداية' : 'موضع الوقوف'}</span>`;
+        if (S0.stopView === 'all') return `${head}${dirSeg()}<h2>اختر السورة التي وقفت عندها</h2><p class="lead">تظهر لك السور التي في محفوظك</p><div class="surah-list">${stopRows().map((x, i) => `<button class="srow tap" style="--i:${Math.min(i, 12)}" data-ss="${x.idx}"><span>${S.SURAHS[x.idx]}</span><span class="sp">من صفحة ${x.from} إلى ${x.to}</span></button>`).join('')}</div><div class="sum">${S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد الموضع بعد'}</div>`;
         if (S0.stopView === 'juz') return `${head}${dirSeg()}<h2>${S0.kind === 'khatim' ? 'ابدأ من الأوجه التي أتقنتها ولم تتقنها' : 'اختر الجزء الذي وقفت فيه'}</h2>${S0.kind === 'khatim' ? '<p class="lead">اختر الجزء ثم السورة ثم الوجه</p>' : ''}<div class="jgrid-sq">${juzSq(new Set(), 'data-sj')}</div><div class="sum">${S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد الموضع بعد'}</div>`;
         if (S0.stopView === 'surah') return `${head}<h2>اختر السورة في الجزء ${S0.stopJuz}</h2><div class="surah-list">${surahsIn(S0.stopJuz).map((x) => `<button class="srow tap" data-ss="${x.idx}"><span>${S.SURAHS[x.idx]}</span><span class="sp">من صفحة ${x.from} إلى ${x.to}</span></button>`).join('')}</div><button class="btn ghost block tap" data-back-stop style="margin-top:12px">${ic.arrowR} رجوع إلى الأجزاء</button>`;
-        return `${head}<h2>اختر رقم الصفحة</h2><p class="lead">سورة ${S.SURAHS[S0.stopSurah]} · الجزء ${S0.stopJuz}</p><div class="pgrid">${pagesOfSurah(S0.stopSurah, S0.stopJuz).map((p) => `<button class="pgsq tap ${S0.stop === p ? 'on' : ''}" data-sp="${p}">${p}</button>`).join('')}</div><button class="btn ghost block tap" data-back-stop style="margin-top:12px">${ic.arrowR} رجوع إلى السور</button>`;
+        return `${head}<h2>اختر رقم الصفحة</h2><p class="lead">سورة ${S.SURAHS[S0.stopSurah]}</p><div class="pgrid">${stopPages(S0.stopSurah).map((p) => `<button class="pgsq tap ${S0.stop === p ? 'on' : ''}" data-sp="${p}">${p}</button>`).join('')}</div><div class="sum">${S0.stop ? pageTxt(S0.stop) : 'اختر آخر صفحة حفظتها'}</div><button class="btn ghost block tap" data-back-stop style="margin-top:12px">${ic.arrowR} رجوع إلى السور</button>`;
       }
       if (id === 'rlink') {
         const ro = (v, ic2, t) => `<button class="opt tap ${S0.rl === v ? 'on' : ''}" data-rl="${v}"><span class="oi">${ic2}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
         return `<span class="step-k">الربط العام</span><h2>هل لديك ربط عام؟</h2><p class="lead">تحدده مرة واحدة هنا، ولن يُطلب منك كتابته كل يوم. يمكنك تعديله لاحقاً من الإعدادات.</p><div class="opts">${ro('yes', ic.check, 'نعم، عندي ربط عام')}${ro('none', ic.x, 'لا يوجد لدي ربط عام')}</div>${S0.rl === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
       }
       if (id === 'link') {
-        return `<span class="step-k">الربط</span><h2>اكتب أول وجه وآخر وجه في ربطك</h2><p class="lead">اكتب رقمي الوجهين ثم اضغط التالي</p><div id="rEd"></div>`;
+        return `<span class="step-k">الربط</span><h2>هل لديك ربط عام؟</h2><div class="opts"><button class="opt tap ${!S0.lnone ? 'on' : ''}" data-ln="0"><span class="oi">${ic.check}</span><span class="grow">نعم، عندي ربط عام</span><span class="ck">${ic.check}</span></button><button class="opt tap ${S0.lnone ? 'on' : ''}" data-ln="1"><span class="oi">${ic.x}</span><span class="grow">ليس لدي ربط عام</span><span class="ck">${ic.check}</span></button></div>${S0.lnone ? '' : '<p class="lead" style="margin-top:14px">اكتب أول وجه وآخر وجه في ربطك</p><div id="rEd"></div>'}`;
       }
       const r = (i, kk, val) => `<button class="ri tap" ${i != null ? `data-goto="${i}"` : 'disabled'}><div class="grow"><div class="k">${kk}</div><div class="v">${val}</div></div>${i != null ? ic.pen.replace('<svg', '<svg class="ed"') : ''}</button>`;
       return `<span class="step-k">المراجعة</span><h2>راجع بياناتك</h2><p class="lead">اضغط أي بند لتعديله قبل إنشاء الحساب</p>
         ${r(null, 'الاسم', esc(S0.acc.name))}
         ${r(0, 'الحالة', S0.kind === 'khatim' ? 'خاتم للقرآن' : 'أحفظ حالياً')}
         ${S0.kind === 'khatim' ? '' : r(1, 'المحفوظ السابق', sortedJuz().length ? `من الجزء ${sortedJuz()[0]} إلى الجزء ${sortedJuz()[sortedJuz().length - 1]} · ${sortedJuz().length} جزءاً` : 'لا يوجد')}
-        ${S0.kind === 'khatim' ? r(null, 'البرنامج', 'فمي بشوق · ختم القرآن في 7 أيام') : r(2, 'موضع الوقوف', S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد') + r(2, 'مسار الحفظ', S0.dir === 'up' ? 'تصاعدي · سورة سورة' : 'تنازلي · من الفاتحة إلى الناس')}
-        ${S0.kind === 'khatim' ? r(1, 'الربط العام', S0.rl === 'yes' && S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد') : ''}
+        ${S0.kind === 'khatim' ? r(1, 'المسار', S0.track === 'review' ? 'مراجعة فقط' : 'أعيد البرنامج على الأوجه غير المتقنة') : r(2, 'موضع الوقوف', S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد') + r(2, 'مسار الحفظ', S0.dir === 'up' ? 'تصاعدي · سورة سورة' : 'تنازلي · من الفاتحة إلى الناس')}
+        ${S0.kind === 'khatim' ? r(2, 'الربط العام', S0.rl === 'yes' && S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد') : ''}
         ${S0.kind === 'khatim' ? '' : r(3, 'الربط', S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد')}`;
     },
     bind: (id, body, c) => {
       body.onclick = null;
       if (id === 'kind' || id === 'track') body.onclick = (e) => {
         const k = e.target.closest('[data-kind]'), th = e.target.closest('[data-track]');
-        if (k) { S0.kind = k.dataset.kind; S0.track = S0.kind === 'khatim' ? 'review' : null; }
+        if (k) { S0.kind = k.dataset.kind; if (S0.kind !== 'khatim') S0.track = null; }
         else if (th) S0.track = th.dataset.track;
         else return;
         if (S0.kind === 'khatim') { S0.juzSet = new Set(pageSpan(1, 30)); S0.from = 1; S0.to = 30; } else if (k) { S0.juzSet = new Set(); S0.from = S0.to = null; }
         S.haptic(6); c.redraw(false); c.refresh();
       };
+      if (id === 'memo') body.onchange = (e) => {
+        const sl = e.target.closest('[data-ms]'); if (!sl) return;
+        if (sl.dataset.ms === 'a') S0.msA = sl.value === '' ? null : +sl.value; else S0.msB = sl.value === '' ? null : +sl.value;
+        if (S0.msA != null && S0.msB != null) {
+          const a = Math.min(S0.msA, S0.msB), z = Math.max(S0.msA, S0.msB), ja = S.juzOfPage(S.SURAH_START[a]), jz = S.juzOfPage(surahEnd(z)), list = [];
+          for (let k = ja; k <= jz; k++) list.push(k);
+          S0.from = ja; S0.to = jz; S0.juzSet = new Set(list); S.haptic(8);
+        }
+        c.redraw(false); c.refresh();
+      };
       if (id === 'memo') body.onclick = (e) => {
+        const mm = e.target.closest('[data-mm]'); if (mm) { S0.mm = mm.dataset.mm; S.haptic(5); c.redraw(false); return; }
         if (e.target.closest('[data-mreset]')) { S0.from = null; S0.to = null; S0.juzSet = new Set(); S.haptic(4); c.redraw(false); c.refresh(); return; }
         const j = e.target.closest('[data-mj]'); if (!j) return; const v = +j.dataset.mj;
         if (!S0.juzSet.size) { S0.from = v; S0.to = null; S0.juzSet = new Set([v]); }
@@ -4122,12 +4212,13 @@ function setupFlow(acc) {
         S.haptic(6); c.redraw(false); c.refresh(); sweep = null;
       };
       if (id === 'stop') body.onclick = (e) => {
-        const dr = e.target.closest('[data-dir]'); if (dr) { S0.dir = dr.dataset.dir; S.haptic(6); c.redraw(false); return; }
+        const dr = e.target.closest('[data-dir]');
+        if (dr) { if (dr.dataset.dir === S0.dir) return; S.haptic(6); S.confirm({ title: 'مسار الحفظ', msg: 'هل أنت متأكد من اختيار مسار الحفظ ' + (dr.dataset.dir === 'up' ? 'التصاعدي' : 'التنازلي') + '؟ تغييره بعد إنشاء الحساب يحتاج موافقة المشرف.', ok: 'متأكد' }).then((y) => { if (y) { S0.dir = dr.dataset.dir; c.redraw(false); } }); return; }
         const sj = e.target.closest('[data-sj]'), ss = e.target.closest('[data-ss]'), sp = e.target.closest('[data-sp]'), bk = e.target.closest('[data-back-stop]');
         if (sp) { S0.stop = +sp.dataset.sp; S.haptic(6); c.refresh(); c.redraw(false); return; }
         if (sj) { S0.stopJuz = +sj.dataset.sj; S0.stopView = 'surah'; }
         else if (ss) { S0.stopSurah = +ss.dataset.ss; S0.stopView = 'page'; }
-        else if (bk) { S0.stopView = S0.stopView === 'page' ? 'surah' : 'juz'; }
+        else if (bk) { S0.stopView = 'all'; }
         else return;
         S.haptic(6); c.redraw(true); c.refresh();
       };
@@ -4136,7 +4227,8 @@ function setupFlow(acc) {
         if (S0.rl === 'yes') rangeEditor($('#rEd', body), S0.link, () => c.refresh());
       }
       if (id === 'link') {
-        rangeEditor($('#rEd', body), S0.link, () => c.refresh());
+        body.onclick = (e) => { const t = e.target.closest('[data-ln]'); if (!t) return; S0.lnone = t.dataset.ln === '1'; if (S0.lnone) S0.link = rangeFromSet(new Set()); S.haptic(6); c.redraw(false); c.refresh(); };
+        if (!S0.lnone) rangeEditor($('#rEd', body), S0.link, () => c.refresh());
       }
       if (id === 'confirm') body.onclick = (e) => { const g = e.target.closest('[data-goto]'); if (g) c.goto(+g.dataset.goto); };
     },
@@ -4146,7 +4238,7 @@ function setupFlow(acc) {
         memo: [...juzPages()], memoJuz: sortedJuz(), stop: S0.stop,
         link: S0.link.set.size && (S0.kind !== 'khatim' || S0.rl === 'yes') ? [...S0.link.set].sort((a, b) => a - b) : null,
         revLink: S0.kind === 'khatim' ? S0.rl === 'yes' : undefined,
-        revDir: 'up', revJuz: 1, khatim: S0.kind === 'khatim', track: S0.kind === 'khatim' ? 'review' : null, hifzDir: S0.kind === 'khatim' ? undefined : S0.dir
+        revDir: 'up', revJuz: 1, khatim: S0.kind === 'khatim', track: S0.kind === 'khatim' ? S0.track : null, hifzDir: S0.kind === 'khatim' ? undefined : S0.dir
       });
       close(); loginDone(res.sid, res.data, true);
     }
@@ -4188,7 +4280,7 @@ function renderHome() {
   const memoN = allMemorized().size, ex = st.exams[wk], sixDone = st.six[wk], sixOpen = (dIdx === 1 || dIdx === 2) && (!me.khatim || me.track === 'redo');
   const weekRev = weekRevJuz(wk);
   const revW = S.revSummary(st.me, st.logs, wk);
-  const isK = !!(me.khatim && me.track === 'review'), fd = famiDay(famiN(dIdx));
+  const isK = !!(me.khatim && me.track === 'review'), fs = famiState(), fd = famiDay(fs.n);
   const sixCard = (sixOpen || sixDone) && (!me.khatim || me.track === 'redo') ? `<div class="card rise" style="--i:6;margin-top:14px">
       <div class="row between"><b>تكرار الست</b>${sixDone ? `<span class="badge ${sixDone.ans === 'yes' ? 'ok' : ''}">${sixDone.ans === 'yes' ? 'تم هذا الأسبوع' : 'لم يُكرَّر هذا الأسبوع'}</span>` : `<span class="badge info">الجمعة أو السبت</span>`}</div>
       ${sixDone ? `<p class="small muted" style="margin:6px 0 0">تم تسجيل الإجابة ليوم ${S.DAYS[S.dayIdx(S.fromKey(sixDone.date))]}.</p>` : `
@@ -4216,7 +4308,7 @@ function renderHome() {
       <div class="datebox"><div><div class="d1">${S.DAYS[dIdx]} · ${S.hijri(now)}</div><div class="d2">${now.toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' })} م</div></div></div>
       <div class="cta">${cta}</div>
     </div>
-    ${isK ? `<div class="card fami rise" style="--i:1;margin-bottom:12px"><div class="row between"><b>مقرر اليوم · فمي بشوق</b><span class="badge info">اليوم ${fd.n} من 7</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></div>` : ''}
+    ${isK && me.track === 'review' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="mnhaj"><div class="row between"><b>منهج المراجعة</b><span class="badge info">${fs.n} من 7${fs.cycles ? ' · الدورة ' + (fs.cycles + 1) : ''}</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></button>` : ''}
     <div class="tiles rise" style="--i:1">
       ${isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       <button class="tile light tap tbtn" data-open="week"><span class="tk">هذا الأسبوع</span><span class="wk2">${isK ? '' : `<span><b class="tv">${weekPages(wk).size}</b><small>وجهاً حفظ</small></span>`}<span><b class="tv">${revW.done.length}</b><small>جزءاً مراجعة</small></span></span><span class="td">اضغط للتفاصيل</span></button>
@@ -4237,10 +4329,16 @@ function renderHome() {
   $('#bellBtn').onclick = () => { S.haptic(); openInbox(); renderHome(); };
   $('#missedBtn').onclick = () => { S.haptic(); openMissedPicker(); };
   $$('[data-day]', v).forEach((b) => (b.onclick = () => openDay(b.dataset.day)));
+  $$('[data-act-m]', v).forEach((b) => (b.onclick = () => { S.haptic(); const t = document.createElement('button'); t.dataset.act = 'fami'; /* يفتح الجدول */ document.dispatchEvent(new CustomEvent('openfami')); }));
   $$('[data-open]', v).forEach((b) => (b.onclick = () => { S.haptic(); openTileDetail(b.dataset.open); }));
   $$('[data-six]', v).forEach((b) => (b.onclick = () => answerSix(b.dataset.six)));
   S.refreshConn();
 }
+function openFami() {
+  S.sheet({ title: 'منهج المراجعة', full: true, html: `<p class="small muted" style="margin-top:0">مراجعة القرآن كاملاً على سبعة أقسام. تبقى عند القسم الحالي حتى تنتهي منه.</p>
+    <div class="ftab"><div class="fr fh"><span>القسم</span><span>من سورة</span><span>إلى سورة</span><span>الصفحات</span></div>${FAMI.map((_, i) => { const d = famiDay(i + 1); return `<div class="fr ${famiState().n === d.n ? 'cur' : ''}" style="--i:${i}"><b>${d.n}</b><span>${d.a}</span><span>${d.b}</span><span>${d.from}–${d.to}</span></div>`; }).join('')}</div>` });
+}
+document.addEventListener('openfami', () => openFami());
 function openTileDetail(kind) {
   const wk = S.weekKey(new Date()), tk = todayKey(), isK = !!(st.me.khatim && st.me.track === 'review');
   if (kind === 'week') {
@@ -4429,7 +4527,7 @@ function revPicker(host, D, onChange, doneSet) {
     items.forEach((x) => { if (!x.classList.contains('pop') && !x.classList.contains('anc')) mark(x, state(pg(+x.dataset.rk))); });
     hint(); upd();
   };
-  return { reset: () => { anc = null; D.revPg.clear(); draw(); } };
+  return { reset: () => { anc = null; D.revPg.clear(); draw(); }, set: (pgs) => { D.revPg = new Set(pgs); anc = null; draw(); upd(); } };
 }
 
 function startWizard(k, request) {
@@ -4495,7 +4593,7 @@ function startWizard(k, request) {
       ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', hzg('listen', D.listen, [['tasmee', 'التصحيح على الشيخ', ic.mic], ['listen', 'الاستماع من قارئ متقن مجوِّد', ic.headphones]]))
         + q('هل أتقنت الوجه غيباً بلا تردد؟', YN('itqan', D.itqan))
         + q('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', YN('tilawa', D.tilawa))
-        + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', '<b class="hzn">1</b>'], ['two15', 'جلستان', '<b class="hzn">2</b>']]))
+        + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', '<b class="hzn">30</b>'], ['two15', 'جلستان', '<b class="hzn">15+15</b>']]))
         + q('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', YN('sheikh', D.sheikh)) : ''}
       ${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', hzg('rabt', D.rabt, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x], ['none', 'لا يوجد', ic.minus || ic.x]]))}`;
     },
@@ -4513,20 +4611,20 @@ function startWizard(k, request) {
       const choice = (v, t, sub, i) => `<button class="amc tap ${cur === v ? 'on' : ''}" style="--i:${i}" data-set="amount" data-v="${v}"><span class="amc-i">${v === 0 ? ico[0] : ico[1]}</span><span class="grow"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="amc-ck">${ic.check}</span></button>`;
       const list = D.showMore
         ? `${AMOUNTS_MORE.map(([v, t], i) => choice(v, t, '', i)).join('')}<button class="btn ghost block tap" data-less style="margin-top:12px">${ic.arrowR} رجوع</button>`
-        : `${choice(1, 'صفحة واحدة', 'الأصل', 0)}${choice(0, 'لم أحفظ اليوم', 'سأسجّل الربط والمراجعة', 1)}<button class="amc tap" style="--i:2" data-more><span class="amc-i">${ico.m}</span><span class="grow"><b>أكثر من صفحة</b><small>نصف صفحة، صفحتان، ثلاث…</small></span><span class="amc-ck">${ic.chevL}</span></button>`;
+        : `${choice(1, 'صفحة واحدة', 'الأصل', 0)}<button class="amc tap" style="--i:1" data-more><span class="amc-i">${ico.m}</span><span class="grow"><b>أكثر من صفحة</b><small>نصف صفحة، صفحتان، ثلاث…</small></span><span class="amc-ck">${ic.chevL}</span></button>${choice(0, 'لم أحفظ اليوم', 'سأسجّل الربط والمراجعة', 2)}`;
       return `<div class="am-hero"><svg viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="amg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d779"/><stop offset="1" stop-color="#c9a04a"/></linearGradient></defs><path d="M60 14c-12-8-34-8-46-2v52c12-6 34-6 46 2 12-8 34-8 46-2V12c-12-6-34-6-46 2z" fill="url(#amg)" opacity=".95"/><path d="M60 14v52" stroke="#7a5a12" stroke-width="2"/><g stroke="#7a5a12" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M22 26h28M22 34h28M22 42h24M70 26h28M70 34h28M70 42h24"/></g><circle cx="94" cy="14" r="9" fill="var(--brand)"/><path d="M90 14l3 3 6-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <span class="step-k">${ic.sparkles} الحفظ الجديد</span><h2>كم حفظت اليوم؟</h2>
         <p class="lead">تبدأ من موضع وقوفك${D.start ? ' (صفحة ' + D.start + ')' : ''}</p>
         <div class="am-list">${list}</div>
         <div id="amRes">${amRes()}</div>
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}
-        <button class="btn block tap ${D.planB ? 'primary' : 'ghost'}" data-planb style="margin-top:22px;height:54px;font-weight:800">${ic.sparkles} خطة ب · الربط والمراجعة فقط</button>`;
+        <button class="amc tap ${D.planB ? 'on' : ''}" style="--i:3;margin-top:10px" data-planb><span class="amc-i">${ic.sparkles}</span><span class="grow"><b>خطة ب</b><small>الربط والمراجعة فقط</small></span><span class="amc-ck">${ic.check}</span></button>`;
     },
     sheikh: () => `<span class="step-k">${ic.sparkles} التسميع</span><h2>هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟</h2>${yn('sheikh', D.sheikh)}`,
     itqan: () => `<span class="step-k">${ic.sparkles} الإتقان</span><h2>هل أتقنت الوجه غيباً بلا تردد؟</h2>${yn('itqan', D.itqan)}`,
     tilawa: () => `<span class="step-k">${ic.sparkles} التكرار نظراً</span><h2>هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟</h2>${yn('tilawa', D.tilawa)}`,
     repeat: () => `<span class="step-k">${ic.sparkles} التكرار غيباً</span><h2>كيف كان تكرارك غيباً؟</h2>
-      <div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>2</b>', '30 مرة على جلستين (15 + 15)')}</div>`,
+      <div class="opts">${opt('repeat', 'one30', D.repeat, '<b>30</b>', '30 مرة في جلسة واحدة')}${opt('repeat', 'two15', D.repeat, '<b>15+15</b>', '30 مرة على جلستين (15 + 15)')}</div>`,
     rabt: () => `<span class="step-k">${ic.sparkles} ربط الأمس</span><h2>هل راجعت حفظ الأمس؟ 30 مرة</h2>
       <div class="opts">${opt('rabt', 'yes', D.rabt, ic.check, 'نعم')}${opt('rabt', 'none', D.rabt, ic.minus || ic.x, 'لا يوجد ربط الأمس')}${opt('rabt', 'no', D.rabt, ic.x, 'لا')}</div>`,
     rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div><h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3>
@@ -4642,7 +4740,7 @@ function startWizard(k, request) {
 
 /* ---------- ورقة اليوم لمن مساره «مراجعة فقط» ---------- */
 const boldNums = (t) => esc(String(t)).replace(/[\d٠-٩]+/g, (m) => '<b style="font-weight:900;font-size:1.12em">' + m + '</b>');
-const famiNote = (k) => { const d = famiDay(famiN(S.dayIdx(S.fromKey(k)))); return `<div class="fami-note"><b>مقرر اليوم ${d.n} · فمي بشوق</b><span>من سورة ${d.a} إلى سورة ${d.b}</span></div>`; };
+const famiNote = () => { const fs = famiState(), d = famiDay(fs.n); return `<div class="fami-note"><b>منهج المراجعة · الجزء ${d.n} من 7</b><span>من سورة ${d.a} إلى سورة ${d.b}</span><small>اختر من الأجزاء أو السور، أو اضغط أحد أقسام المنهج:</small><div class="qp">${FAMI.map((_, i) => { const x = famiDay(i + 1); return `<button type="button" class="qpc tap ${x.n === fs.n ? 'cur' : ''}" data-qp="${x.n}"><b>${x.n}</b><span>${x.a} ← ${x.b}</span></button>`; }).join('')}</div></div>`; };
 function startReviewWizard(k, request) {
   const e = st.logs[k];
   const prev = e && (isCounted(e) || e.status === 'pending' || e.status === 'rejected') ? e : null;
@@ -4688,7 +4786,8 @@ function startReviewWizard(k, request) {
       return;
     }
     if (id === 'rev') {
-      revPicker($('#revP', body), D, () => { body.querySelector('#revS').innerHTML = revSummaryHTML(Array.isArray(D.rev) ? D.rev : []); c.refresh(); }, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done));
+      const rp = revPicker($('#revP', body), D, () => { body.querySelector('#revS').innerHTML = revSummaryHTML(Array.isArray(D.rev) ? D.rev : []); c.refresh(); }, new Set(S.revSummary(st.me, st.logs, S.weekKey(new Date())).done));
+      body.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const d = famiDay(+b.dataset.qp); S.haptic(8); body.querySelectorAll('.qpc').forEach((x) => x.classList.toggle('sel', x === b)); rp.set(pageSpan(d.from, d.to)); }));
       return;
     }
     if (id === 'review') body.onclick = (ev) => { const g = ev.target.closest('[data-goto]'); if (g) { const i = ids().indexOf(g.dataset.goto); if (i >= 0) c.goto(i); } };
@@ -4748,8 +4847,7 @@ function renderHistory() {
       </div></article>`;
   }).join('');
   v.innerHTML = `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>سجلّي</h1><p>ورقة كل أسبوع كما تُطبع تماماً</p></div></div>
-    <div class="rc-sum rise"><div><b class="num">${totalDays}</b><span>يوم مُرسل</span></div><div><b class="num">${totalPages}</b><span>صفحة محفوظة</span></div><div><b class="num">${S.revSummary(st.me, st.logs, S.weekKey(new Date())).need}</b><span>أجزاء المراجعة التقريبية أسبوعياً</span></div></div>
-    <p class="small muted rise" style="margin:-4px 4px 12px">${st.me.khatim ? 'مراجعة القرآن كاملاً خلال 7 أيام بحسب فمي بشوق.' : 'تقريباً جزء مراجعة لكل 5 أجزاء محفوظة، وبحد أقصى 3 أجزاء في الأسبوع.'}</p>
+    ${(() => { const wk0 = S.weekKey(new Date()), rs0 = S.revSummary(st.me, st.logs, wk0), kh = !!st.me.khatim; return `<div class="rc2 rise${kh ? ' two' : ''}">${kh ? '' : `<div><span>أوجه الحفظ هذا الأسبوع</span><b>${weekPages(wk0).size}</b></div>`}<div><span>أجزاء المراجعة هذا الأسبوع</span><b>${weekRevJuz(wk0).length}</b></div>${kh ? '' : `<div><span>مقدار المراجعة العامة</span><b>${rs0.need}</b></div>`}</div>`; })()}
     ${cards || '<div class="empty"><div class="ei">' + ic.clock + '</div><h4>لا توجد سجلات بعد</h4></div>'}`;
   v.onclick = (e) => {
     const vb = e.target.closest('[data-view]'); if (vb) return openSheetViewer(vb.dataset.view);
@@ -4784,7 +4882,7 @@ S.sheetZoom = (html) => {
   const ov = document.createElement('div'); ov.className = 'svf2';
   ov.innerHTML = `<div class="svf2-stage"><div class="svf2-sheet">${html}</div></div>
     <button class="svf2-x tap" data-close aria-label="إغلاق">✕</button>
-    <div class="svf2-bar"><button class="tap" data-z="-1" aria-label="تصغير">−</button><span class="svf2-pc" data-pc>100%</span><button class="tap" data-z="1" aria-label="تكبير">+</button><i></i><button class="tap" data-rot>⟳ تدوير</button><button class="tap" data-fit>ملاءمة</button><button class="tap" data-close style="background:#b3382c;color:#fff">إغلاق</button></div>
+    <div class="svf2-bar"><button class="tap zb" data-z="-1" aria-label="تصغير"><b>−</b><small>تصغير</small></button><span class="svf2-pc" data-pc>100%</span><button class="tap zb" data-z="1" aria-label="تكبير"><b>+</b><small>تكبير</small></button><i></i><button class="tap zb" data-rot><b>⟳</b><small>تدوير الورقة</small></button><button class="tap zb" data-fit><b>⤢</b><small>ملاءمة الشاشة</small></button><button class="tap zb" data-close style="background:#b3382c;color:#fff"><b>✕</b><small>إغلاق</small></button></div>
     <div class="svf2-tip">اقرص بإصبعين أو اضغط مرتين للتكبير · اسحب للتحريك</div>`;
   document.body.appendChild(ov);
   const stage = ov.querySelector('.svf2-stage'), sheet = ov.querySelector('.svf2-sheet'), pc = ov.querySelector('[data-pc]');
@@ -4832,7 +4930,7 @@ function renderSettings() {
     <div class="list rise" style="--i:5">
       ${me.khatim ? '' : `<div class="li"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ الكلي</span><br><span class="s">${allMemorized().size} صفحة</span></span></div>
       <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.arrowL || ic.book}</span><span class="grow"><span class="t">مسار الحفظ</span><br><span class="s">${hifzDir() === 'up' ? 'تصاعدي: تُكمل السورة ثم تنتقل إلى ما قبلها' : 'تنازلي: من الفاتحة إلى الناس'}</span>
-        <div class="seg mini" style="margin-top:8px"><button data-hdir="down" class="${hifzDir() === 'down' ? 'on' : ''}">تنازلي</button><button data-hdir="up" class="${hifzDir() === 'up' ? 'on' : ''}">تصاعدي</button></div></span></div>`}
+        ${me.hifzDirReq ? `<div class="attn-note" style="margin-top:8px">طلب التغيير إلى المسار ${me.hifzDirReq.to === 'up' ? 'التصاعدي' : 'التنازلي'} بانتظار موافقة المشرف</div>` : ''}<div class="seg mini" style="margin-top:8px"><button data-hdir="down" class="${hifzDir() === 'down' ? 'on' : ''}">تنازلي</button><button data-hdir="up" class="${hifzDir() === 'up' ? 'on' : ''}">تصاعدي</button></div></span></div>`}
       <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span>
         <div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></span></div>
       <button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
@@ -4843,7 +4941,7 @@ function renderSettings() {
       <button class="li tap" data-act="program"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">ورقة الأسبوع الحالي</span><br><span class="s">تحميل الورقة كما تُطبع بصيغة PDF</span></span>${chevron}</button>
       <button class="li tap" data-act="blank"><span class="lic">${ic.download}</span><span class="grow"><span class="t">برنامج التكرار للطباعة</span><br><span class="s">النسخة الأصلية الفارغة للتعبئة اليدوية</span></span>${chevron}</button>
       <button class="li tap" data-act="guide"><span class="lic">${ic.info}</span><span class="grow"><span class="t">معلومات برنامج التكرار</span><br><span class="s">فكرة البرنامج وخطواته وقواعده</span></span>${chevron}</button>
-      ${me.khatim ? `<button class="li tap" data-act="fami"><span class="lic">${ic.book}</span><span class="grow"><span class="t">معلومات برنامج فمي بشوق</span><br><span class="s">مراجعة القرآن في 7 أيام · جدول التحزيب</span></span>${chevron}</button>` : ''}
+      ${me.khatim ? `<button class="li tap" data-act="fami"><span class="lic">${ic.book}</span><span class="grow"><span class="t">منهج المراجعة</span><br><span class="s">جدول التحزيب على سبعة أقسام</span></span>${chevron}</button>` : ''}
     </div>
     <div class="sec rise" style="--i:8"><h3>الحساب</h3></div>
     <div class="list rise" style="--i:9">
@@ -4854,7 +4952,13 @@ function renderSettings() {
     <p class="center tiny faint" style="margin-top:24px">${S.CONFIG.ORG_FULL}<br>الإصدار 1.9.4<br>تطوير HA895</p>`;
   v.onclick = async (e) => {
     const hd = e.target.closest('[data-hdir]');
-    if (hd) { S.haptic(); if (hd.dataset.hdir === hifzDir()) return; try { const r = await S.commit(S.ref().update({ [`students/${st.sid}/hifzDir`]: hd.dataset.hdir })); r.queued ? S.queuedToast() : S.toast('تم تغيير مسار الحفظ'); } catch (ex) { S.toast(S.errMsg(ex), 'bad'); } return; }
+    if (hd) {
+      S.haptic(); const to = hd.dataset.hdir; if (to === hifzDir() || st.me.hifzDirReq) return;
+      const y = await S.confirm({ title: 'تغيير مسار الحفظ', msg: 'هل أنت متأكد من التغيير إلى المسار ' + (to === 'up' ? 'التصاعدي' : 'التنازلي') + '؟ سيُرسل الطلب إلى المشرف وينتظر موافقته.', ok: 'متأكد' });
+      if (!y) return;
+      try { await S.commit(S.ref(`students/${st.sid}/hifzDirReq`).set({ to, at: Date.now() })); S.pushNote('hdir', `طلب تغيير مسار الحفظ: ${st.me.name} ← ${to === 'up' ? 'تصاعدي' : 'تنازلي'}`, { sid: st.sid, to }); S.toast('أُرسل الطلب وبانتظار موافقة المشرف', 'ok', 4200); } catch (ex) { S.toast(S.errMsg(ex), 'bad'); }
+      return;
+    }
     const pvb = e.target.closest('[data-pv]');
     if (pvb) { setPref('posView', pvb.dataset.pv); S.haptic(); renderSettings(); return; }
     const plb = e.target.closest('button.pal');
@@ -4868,10 +4972,11 @@ function renderSettings() {
     if (act === 'link') editRange('link', 'الربط العام', 'حدّده مرة واحدة ويُحتسب تلقائياً كل يوم، واتركه فارغاً إن لم يكن لديك ربط عام');
     if (act === 'program') exportReport('program', S.weekKey(new Date()), 'pdf', b);
     if (act === 'blank') downloadProgram(b);
-    if (act === 'fami') S.sheet({ title: 'برنامج فمي بشوق', full: true, html: `<p class="small muted" style="margin-top:0">مراجعة القرآن كاملاً في سبعة أيام، لكل يوم مقرر من السور.</p>
-      <div class="ftab"><div class="fr fh"><span>اليوم</span><span>من سورة</span><span>إلى سورة</span><span>الصفحات</span></div>${FAMI.map((_, i) => { const d = famiDay(i + 1); return `<div class="fr" style="--i:${i}"><b>${d.n}</b><span>${d.a}</span><span>${d.b}</span><span>${d.from}–${d.to}</span></div>`; }).join('')}</div>
-      <p class="small muted">«فمي بشوق»: الفاتحة، المائدة، يونس، الإسراء، الشعراء، الصافات، قاف، وهي بدايات مقررات الأيام السبعة.</p>` });
-    if (act === 'guide') S.sheet({ title: 'تعريف ببرنامج التكرار', full: true, html: ABOUT_HTML });
+    if (act === 'fami') openFami();
+    if (false) S.sheet({ title: 'منهج المراجعة', full: true, html: `<p class="small muted" style="margin-top:0">مراجعة القرآن كاملاً على سبعة أقسام. تبقى عند القسم الحالي حتى تنتهي منه.</p>
+      <div class="ftab"><div class="fr fh"><span>القسم</span><span>من سورة</span><span>إلى سورة</span><span>الصفحات</span></div>${FAMI.map((_, i) => { const d = famiDay(i + 1); return `<div class="fr" style="--i:${i}"><b>${d.n}</b><span>${d.a}</span><span>${d.b}</span><span>${d.from}–${d.to}</span></div>`; }).join('')}</div>
+` });
+    if (act === 'guide') S.sheet({ title: 'تعريف ببرنامج التكرار', full: true, html: S.aboutHTML() });
     if (act === 'pass') changePass();
     if (act === 'logout' && (await S.confirm({ title: 'تسجيل الخروج؟', msg: 'ستحتاج إلى اسمك وكلمة المرور أو اسمك الثلاثي وكلمة المرور للدخول مجدداً.', ok: 'خروج', icon: ic.logout }))) {
       unsub(); S.ls.del('student'); S.ls.del('cache.' + st.sid); st.sid = null; st.me = null; st.tab = 'home'; S.authReset(); renderAuth('login');

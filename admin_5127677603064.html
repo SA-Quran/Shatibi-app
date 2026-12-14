@@ -1655,6 +1655,7 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 <script>window.__APPKEY='admin';</script>
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
 <script>(function(){var w=window.scrollTo.bind(window);window.scrollTo=function(a,b){var sh=document.querySelector('.shell');if(!sh)return w(a,b);var t=(a&&typeof a==='object')?(a.top||0):(b||0);try{sh.scrollTo({top:t,behavior:(a&&a.behavior)||'auto'})}catch(e){sh.scrollTop=t}}})();</script>
+<style id="u23z">.svf2-bar .zb,[class*="svf2"] .zb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:6px 8px;border-radius:12px;line-height:1.1}.zb b{font-size:18px}.zb small{font-size:10.5px;font-weight:700;opacity:.95;white-space:nowrap}</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -1951,7 +1952,7 @@ S.notesSheet = () => {
   const draw = () => {
     const items = Object.entries(S.NOTES.list || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     sh.body.querySelector('#nsB').innerHTML = items.length
-      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${n.type === 'track' && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
+      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${(n.type === 'track' || n.type === 'hdir') && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
       : '<div class="empty"><h4>لا توجد إشعارات</h4><p>تظهر هنا إضافة الطلاب وطلبات الانضمام.</p></div>';
   };
   S._notesRedraw = draw; draw();
@@ -1961,6 +1962,11 @@ S.notesSheet = () => {
     const ok = e.target.closest('[data-tok]'), no = e.target.closest('[data-tno]');
     if (ok || no) {
       const id = (ok || no).dataset.tok || (ok || no).dataset.tno, nt = S.NOTES.list[id]; if (!nt) return;
+      if (nt.type === 'hdir') {
+        try { const up = {}; up['students/' + nt.sid + '/hifzDirReq'] = null; if (ok) up['students/' + nt.sid + '/hifzDir'] = nt.to; up['adminNotes/' + id] = null; await S.ref().update(up);
+          S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تغيير مسار الحفظ' : 'لم تتم الموافقة على تغيير مسار الحفظ', role: 'admin', by: 'المشرف' }).catch(() => {}); S.toast(ok ? 'تمت الموافقة' : 'تم الرفض'); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+        return;
+      }
       try {
         const up = {}; up['students/' + nt.sid + '/trackReq'] = null; if (ok) up['students/' + nt.sid + '/track'] = nt.to; up['adminNotes/' + id] = null;
         await S.ref().update(up);
@@ -2607,30 +2613,65 @@ S.studentRowHTML = (id, s, right, i = 0, sub) => `<button class="li tap rise" st
   <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${S.esc(s.name)}${s.khatim ? ' <span class="badge info" style="font-size:10.5px;padding:1px 7px">' + (s.track === 'review' ? 'خاتم · مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج' : 'خاتم') + '</span>' : ''}</span><span class="s ellipsis" style="display:block">${sub != null ? sub : (s.position && s.position.page ? `الوجه ${s.position.page} · ${S.esc(s.position.surah || '')}` : 'لم يُحدد الموضع')}</span></span>${right || ''}${S.ic.chevL.replace('<svg', '<svg class="chev"')}</button>`;
 S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '');
 
-/* ---------- نص تعريف البرنامج ---------- */
-S.aboutHTML = () => `
-  <div class="about-hero"><div class="about-t">برنامج التكرار</div><p>برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك.</p></div>
-  <div class="about-quote"><b>من كانت بدايته محرقة كانت نهايته مشرقة</b><span>تطبيق البرنامج مقدَّم على كثرة المحفوظ</span><span>الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن</span></div>
-  <div class="about-list">
-    <div class="ab"><i>١</i><div><b>السماع</b><p>التسميع على الشيخ، أو الاستماع من قارئ متقن مجود.</p></div></div>
-    <div class="ab"><i>٢</i><div><b>الحفظ الجديد</b><p>الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة.</p></div></div>
-    <div class="ab"><i>٣</i><div><b>الإتقان</b><p>إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار.</p></div></div>
-    <div class="ab"><i>٤</i><div><b>التكرار نظراً</b><p>عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء.</p></div></div>
-    <div class="ab"><i>٥</i><div><b>التكرار غيباً</b><p>ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15.</p></div></div>
-    <div class="ab"><i>٦</i><div><b>ربط الأمس</b><p>قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل.</p></div></div>
-    <div class="ab"><i>٧</i><div><b>الربط العام</b><p>ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك.</p></div></div>
-    <div class="ab"><i>٨</i><div><b>المراجعة العامة</b><p>مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء.</p></div></div>
-    <div class="ab"><i>٩</i><div><b>تكرار الست</b><p>تكرار الأوجه التي حفظتها في الأسبوع ٦ مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت.</p></div></div>
-  </div>
-  <div class="about-rules">
-    <p><b>تصحيح الخطأ:</b> إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة.</p>
-    <p><b>الوجه المحفوظ سابقاً غير المتقن</b> يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر.</p>
-    <p><b>التعويض</b> لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف.</p>
-    <p><b>الرد</b> يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ.</p>
-    <p><b>علاج التفريط:</b> زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل.</p>
-  </div>
-  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">الإصدار 1.9.3</div>
-`;
+
+/* ---------- نص تعريف البرنامج (قابل للتعديل من المشرف: settings/tikrar) ---------- */
+S.ABOUT_DEFAULT = {"hero": {"t": "برنامج التكرار", "p": "برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك."}, "quote": ["من كانت بدايته محرقة كانت نهايته مشرقة", "تطبيق البرنامج مقدَّم على كثرة المحفوظ", "الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن"], "items": [{"b": "السماع", "p": "التسميع على الشيخ، أو الاستماع من قارئ متقن مجود."}, {"b": "الحفظ الجديد", "p": "الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة."}, {"b": "الإتقان", "p": "إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار."}, {"b": "التكرار نظراً", "p": "عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء."}, {"b": "التكرار غيباً", "p": "ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15."}, {"b": "ربط الأمس", "p": "قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل."}, {"b": "الربط العام", "p": "ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك."}, {"b": "المراجعة العامة", "p": "مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء."}, {"b": "تكرار الست", "p": "تكرار الأوجه التي حفظتها في الأسبوع ٦ مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت."}], "rules": [{"b": "تصحيح الخطأ:", "p": "إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة."}, {"b": "الوجه المحفوظ سابقاً غير المتقن", "p": "يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر."}, {"b": "التعويض", "p": "لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف."}, {"b": "الرد", "p": "يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ."}, {"b": "علاج التفريط:", "p": "زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل."}]};
+S.ABOUT_VER = 'الإصدار 1.9.3';
+S.ABOUT_CFG = (() => { try { return JSON.parse(localStorage.getItem('about.cfg') || 'null'); } catch (e) { return null; } })();
+S.aboutNorm = (v) => {
+  if (!v || typeof v !== 'object') return null;
+  const arr = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []);
+  const D = S.ABOUT_DEFAULT;
+  return { hero: { t: (v.hero && v.hero.t) || D.hero.t, p: (v.hero && v.hero.p) || '' }, quote: arr(v.quote).filter(Boolean), items: arr(v.items).filter((x) => x && (x.b || x.p)), rules: arr(v.rules).filter((x) => x && (x.b || x.p)) };
+};
+S.aboutCfg = () => S.aboutNorm(S.ABOUT_CFG) || S.ABOUT_DEFAULT;
+S.aboutHTML = () => {
+  const c = S.aboutCfg(), e = S.esc || ((x) => x), dg = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  return `<div class="about-hero"><div class="about-t">${e(c.hero.t)}</div><p>${e(c.hero.p)}</p></div>
+  ${c.quote.length ? `<div class="about-quote"><b>${e(c.quote[0])}</b>${c.quote.slice(1).map((q) => `<span>${e(q)}</span>`).join('')}</div>` : ''}
+  <div class="about-list">${c.items.map((x, i) => `<div class="ab"><i>${dg(i + 1)}</i><div><b>${e(x.b)}</b><p>${e(x.p)}</p></div></div>`).join('')}</div>
+  <div class="about-rules">${c.rules.map((x) => `<p><b>${e(x.b)}</b> ${e(x.p)}</p>`).join('')}</div>
+  <div class="about-ver" style="text-align:center;margin:14px 0 4px;font-size:13px;color:var(--ink-2,#5b6b66);font-weight:700">${S.ABOUT_VER}</div>`;
+};
+S.aboutWatch = () => { try { S.ready.then(() => S.ref('settings/tikrar').on('value', (x) => { const v = x.val(); S.ABOUT_CFG = v; try { v ? localStorage.setItem('about.cfg', JSON.stringify(v)) : localStorage.removeItem('about.cfg'); } catch (e) {} }, () => {})); } catch (e) {} };
+setTimeout(() => S.aboutWatch(), 0);
+S.aboutEditor = () => {
+  const base = S.aboutNorm(S.ABOUT_CFG) || JSON.parse(JSON.stringify(S.ABOUT_DEFAULT));
+  const c = JSON.parse(JSON.stringify(base)), e = S.esc;
+  const sh = S.sheet({ title: 'تعديل ورقة التكرار', full: true, html: '<div id="abE"></div>' });
+  const ta = (k, v, rows = 2) => `<textarea class="input" rows="${rows}" data-k="${k}" style="width:100%;margin:4px 0 8px">${e(v || '')}</textarea>`;
+  const draw = () => {
+    sh.body.querySelector('#abE').innerHTML = `
+      <p class="small muted" style="margin:0 0 10px">ما تكتبه هنا يظهر لجميع الطلاب في «معلومات برنامج التكرار».</p>
+      <b>العنوان</b>${ta('ht', c.hero.t, 1)}<b>المقدمة</b>${ta('hp', c.hero.p, 3)}
+      <b>العبارات البارزة (السطر الأول كبير)</b>${c.quote.map((q, i) => `<div style="display:flex;gap:6px;align-items:flex-start">${ta('q' + i, q, 1)}<button class="btn ghost sm tap" data-qd="${i}">حذف</button></div>`).join('')}<button class="btn ghost sm tap" data-qa>+ عبارة</button>
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>الخطوات</b>
+      ${c.items.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b>${i + 1}</b><span><button class="btn ghost sm tap" data-iu="${i}">↑</button> <button class="btn ghost sm tap" data-id="${i}">↓</button> <button class="btn ghost sm tap" data-ix="${i}">حذف</button></span></div>${ta('ib' + i, x.b, 1)}${ta('ip' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ia>+ خطوة</button>
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>القواعد والتنبيهات</b>
+      ${c.rules.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="text-align:left"><button class="btn ghost sm tap" data-rx="${i}">حذف</button></div>${ta('rb' + i, x.b, 1)}${ta('rp' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ra>+ قاعدة</button>
+      <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0"><button class="btn primary tap grow" data-save>حفظ ونشر</button><button class="btn ghost tap" data-reset>استعادة الأصل</button></div>`;
+  };
+  const sync = () => { sh.body.querySelectorAll('[data-k]').forEach((t) => { const k = t.dataset.k, v = t.value, i = +k.slice(2) ; if (k === 'ht') c.hero.t = v; else if (k === 'hp') c.hero.p = v; else if (k[0] === 'q') c.quote[+k.slice(1)] = v; else if (k.startsWith('ib')) c.items[i].b = v; else if (k.startsWith('ip')) c.items[i].p = v; else if (k.startsWith('rb')) c.rules[i].b = v; else if (k.startsWith('rp')) c.rules[i].p = v; }); };
+  draw();
+  sh.body.onclick = async (ev) => {
+    const g = (a) => { const b = ev.target.closest('[' + a + ']'); return b ? +b.getAttribute(a) : null; };
+    if (ev.target.closest('[data-save]')) {
+      sync(); const out = { hero: c.hero, quote: c.quote.filter((x) => x.trim()), items: c.items.filter((x) => x.b.trim() || x.p.trim()), rules: c.rules.filter((x) => x.b.trim() || x.p.trim()), at: Date.now() };
+      try { await S.commit(S.ref('settings/tikrar').set(out)); S.ABOUT_CFG = out; try { localStorage.setItem('about.cfg', JSON.stringify(out)); } catch (x) {} S.toast('تم النشر للطلاب', 'ok'); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
+      return;
+    }
+    if (ev.target.closest('[data-reset]')) { if (!(await S.confirm({ title: 'استعادة الأصل', msg: 'سيعود النص الافتراضي لجميع الطلاب.', ok: 'استعادة' }))) return; try { await S.commit(S.ref('settings/tikrar').remove()); S.ABOUT_CFG = null; try { localStorage.removeItem('about.cfg'); } catch (x) {} c.hero = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.hero)); c.quote = S.ABOUT_DEFAULT.quote.slice(); c.items = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.items)); c.rules = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.rules)); draw(); S.toast('أُعيد النص الأصلي'); } catch (x) { S.toast(S.errMsg(x), 'bad'); } return; }
+    let n;
+    sync();
+    if ((n = g('data-qd')) != null) c.quote.splice(n, 1); else if (ev.target.closest('[data-qa]')) c.quote.push('');
+    else if ((n = g('data-ix')) != null) c.items.splice(n, 1); else if (ev.target.closest('[data-ia]')) c.items.push({ b: '', p: '' });
+    else if ((n = g('data-iu')) != null) { if (n > 0) [c.items[n - 1], c.items[n]] = [c.items[n], c.items[n - 1]]; }
+    else if ((n = g('data-id')) != null) { if (n < c.items.length - 1) [c.items[n + 1], c.items[n]] = [c.items[n], c.items[n + 1]]; }
+    else if ((n = g('data-rx')) != null) c.rules.splice(n, 1); else if (ev.target.closest('[data-ra]')) c.rules.push({ b: '', p: '' });
+    else return;
+    draw();
+  };
+};
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && /logo\.png/.test(e.target.src)) e.target.style.visibility = 'hidden'; }, true);
@@ -3977,7 +4018,7 @@ S.sheetZoom = (html) => {
   const ov = document.createElement('div'); ov.className = 'svf2';
   ov.innerHTML = `<div class="svf2-stage"><div class="svf2-sheet">${html}</div></div>
     <button class="svf2-x tap" data-close aria-label="إغلاق">✕</button>
-    <div class="svf2-bar"><button class="tap" data-z="-1" aria-label="تصغير">−</button><span class="svf2-pc" data-pc>100%</span><button class="tap" data-z="1" aria-label="تكبير">+</button><i></i><button class="tap" data-rot>⟳ تدوير</button><button class="tap" data-fit>ملاءمة</button><button class="tap" data-close style="background:#b3382c;color:#fff">إغلاق</button></div>
+    <div class="svf2-bar"><button class="tap zb" data-z="-1" aria-label="تصغير"><b>−</b><small>تصغير</small></button><span class="svf2-pc" data-pc>100%</span><button class="tap zb" data-z="1" aria-label="تكبير"><b>+</b><small>تكبير</small></button><i></i><button class="tap zb" data-rot><b>⟳</b><small>تدوير الورقة</small></button><button class="tap zb" data-fit><b>⤢</b><small>ملاءمة الشاشة</small></button><button class="tap zb" data-close style="background:#b3382c;color:#fff"><b>✕</b><small>إغلاق</small></button></div>
     <div class="svf2-tip">اقرص بإصبعين أو اضغط مرتين للتكبير · اسحب للتحريك</div>`;
   document.body.appendChild(ov);
   const stage = ov.querySelector('.svf2-stage'), sheet = ov.querySelector('.svf2-sheet'), pc = ov.querySelector('[data-pc]');
@@ -4509,6 +4550,7 @@ function renderSettings() {
       <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">${BR ? 'تغيير رمز الدخول' : 'تغيير كلمة المرور'}</span></button>
       <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>
       <button class="li tap" data-a="about"><span class="lic">${ic.info}</span><span class="grow t">تعريف بالبرنامج</span></button>
+      <button class="li tap" data-a="abedit"><span class="lic">${ic.info}</span><span class="grow t">تعديل ورقة التكرار</span></button>
       <button class="li tap" data-wa type="button"><span class="lic">${`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.28.55-.35.73-.35h.52c.17 0 .39-.06.61.47.22.55.76 1.9.83 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.17-.29.37-.41.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.18 1.37z"/></svg>`}</span><span class="grow t">التواصل مع دعم التطبيق</span></button><button class="li tap" data-a="out" style="color:var(--bad)"><span class="lic" style="background:var(--bad-soft);color:var(--bad)">${ic.logout}</span><span class="grow t">تسجيل الخروج</span></button>
     </div>`;
   v.onclick = async (e) => {
@@ -4517,6 +4559,7 @@ function renderSettings() {
     if (a === 'staff') S.staffAccountSheet();
     else if (a === 'prog') S.programSheet();
     else if (a === 'about') S.staffAbout();
+    else if (a === 'abedit') S.aboutEditor();
     else if (a === 'sortcfg') sortConfigSheet();
     else if (a === 'groups') groupsSheet();
     else if (a === 'att') S.attendanceSheet({ students: st.students });
