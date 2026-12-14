@@ -3587,6 +3587,7 @@ const getPref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (
 const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const surahEnd = (i) => (i >= 113 ? 604 : S.SURAH_START[i + 1] - 1);
 const FAMI = [[0, 3], [4, 8], [9, 15], [16, 24], [25, 35], [36, 48], [49, 113]];
+const famiN = (idx) => ((idx - 3 + 7) % 7) + 1; /* اليوم 1 = الأحد */
 const famiDay = (n) => { const [a, b] = FAMI[Math.max(1, Math.min(7, n)) - 1]; return { n, a: S.SURAHS[a], b: S.SURAHS[b], from: S.SURAH_START[a], to: surahEnd(b) }; };
 const juzChips = (set, attr) => Array.from({ length: 30 }, (_, i) => `<button class="chip tap num ${set.has(i + 1) ? 'on' : ''}" ${attr}="${i + 1}">${i + 1}</button>`).join('');
 const markIn = (root, key, v) => root.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
@@ -4187,7 +4188,7 @@ function renderHome() {
   const memoN = allMemorized().size, ex = st.exams[wk], sixDone = st.six[wk], sixOpen = (dIdx === 1 || dIdx === 2) && (!me.khatim || me.track === 'redo');
   const weekRev = weekRevJuz(wk);
   const revW = S.revSummary(st.me, st.logs, wk);
-  const isK = !!(me.khatim && me.track === 'review'), fd = famiDay(dIdx + 1);
+  const isK = !!(me.khatim && me.track === 'review'), fd = famiDay(famiN(dIdx));
   const sixCard = (sixOpen || sixDone) && (!me.khatim || me.track === 'redo') ? `<div class="card rise" style="--i:6;margin-top:14px">
       <div class="row between"><b>تكرار الست</b>${sixDone ? `<span class="badge ${sixDone.ans === 'yes' ? 'ok' : ''}">${sixDone.ans === 'yes' ? 'تم هذا الأسبوع' : 'لم يُكرَّر هذا الأسبوع'}</span>` : `<span class="badge info">الجمعة أو السبت</span>`}</div>
       ${sixDone ? `<p class="small muted" style="margin:6px 0 0">تم تسجيل الإجابة ليوم ${S.DAYS[S.dayIdx(S.fromKey(sixDone.date))]}.</p>` : `
@@ -4641,7 +4642,7 @@ function startWizard(k, request) {
 
 /* ---------- ورقة اليوم لمن مساره «مراجعة فقط» ---------- */
 const boldNums = (t) => esc(String(t)).replace(/[\d٠-٩]+/g, (m) => '<b style="font-weight:900;font-size:1.12em">' + m + '</b>');
-const famiNote = (k) => { const d = famiDay(S.dayIdx(S.fromKey(k)) + 1); return `<div class="fami-note"><b>مقرر اليوم ${d.n} · فمي بشوق</b><span>من سورة ${d.a} إلى سورة ${d.b}</span></div>`; };
+const famiNote = (k) => { const d = famiDay(famiN(S.dayIdx(S.fromKey(k)))); return `<div class="fami-note"><b>مقرر اليوم ${d.n} · فمي بشوق</b><span>من سورة ${d.a} إلى سورة ${d.b}</span></div>`; };
 function startReviewWizard(k, request) {
   const e = st.logs[k];
   const prev = e && (isCounted(e) || e.status === 'pending' || e.status === 'rejected') ? e : null;
