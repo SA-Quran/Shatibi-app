@@ -2428,7 +2428,19 @@ S.renderReport = async (opts) => {
   } finally { stage.remove(); }
 };
 // التنزيل مباشرة دون نافذة المشاركة
-S.deliver = async (blob, filename) => {
+S.deliver = async (blob, filename, title) => {
+  /* داخل تطبيق الأندرويد (APK): حفظ الملف ثم فتح نافذة المشاركة/الحفظ، لأن التحميل المباشر لا يعمل في WebView */
+  const C = window.Capacitor;
+  if (C && C.isNativePlatform && C.isNativePlatform()) {
+    try {
+      const P = C.Plugins || {}, FS = P.Filesystem || C.registerPlugin('Filesystem'), SH = P.Share || C.registerPlugin('Share');
+      const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+      const safe = String(filename).replace(/[\\/:*?"<>|]/g, '-');
+      const w = await FS.writeFile({ path: safe, data: b64, directory: 'CACHE' });
+      await SH.share({ title: title || safe, url: w.uri, dialogTitle: title || 'حفظ أو مشاركة الملف' });
+      return 'shared';
+    } catch (e) { if (e && /cancel/i.test(String(e.message || e))) return 'cancelled'; console.error(e); throw new Error('تعذّر حفظ الملف'); }
+  }
   const url = URL.createObjectURL(blob); const a = document.createElement('a');
   a.href = url; a.download = filename; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000); return 'downloaded';
@@ -3812,7 +3824,7 @@ S.waCompose = (stu) => {
     <button class="btn wa block tap" id="waGo" style="margin-top:12px">فتح واتساب</button>` });
   sh.body.querySelector('#waGo').onclick = () => {
     const t = sh.body.querySelector('#waM').value.trim(); try { localStorage.setItem(key, t || def); } catch (e) {}
-    const u = S.waLink(stu.phone, t); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    const u = S.waLink(stu.phone, t); if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { location.href = u; return; } const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   };
 };
 S.attendanceSheet = ({ students }) => {
