@@ -13,3 +13,11 @@ for k, m in D.items():
     fg.save(os.path.join(d, 'ic_launcher_foreground.png'))
 v = os.path.join(res, 'values'); os.makedirs(v, exist_ok=True)
 open(os.path.join(v, 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#%02x%02x%02x</color></resources>' % bg)
+import glob
+for pat in ('drawable*/ic_launcher_foreground.xml', 'drawable*/ic_launcher_background.xml', 'drawable*/*ic_launcher_foreground*'):
+    for p in glob.glob(os.path.join(res, pat)):
+        os.remove(p)
+a = os.path.join(res, 'mipmap-anydpi-v26'); os.makedirs(a, exist_ok=True)
+xml = '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>'
+for n in ('ic_launcher.xml', 'ic_launcher_round.xml'):
+    open(os.path.join(a, n), 'w').write(xml)
