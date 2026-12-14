@@ -1647,6 +1647,16 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 <script>window.__boot=Date.now();try{var t=JSON.parse(localStorage.getItem('shatibi.theme'));if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=JSON.parse(localStorage.getItem('shatibi.theme'))||'auto'}catch(e){}</script>
 <script>(function(){var w=window.scrollTo.bind(window);window.scrollTo=function(a,b){var sh=document.querySelector('.shell');if(!sh)return w(a,b);var t=(a&&typeof a==='object')?(a.top||0):(b||0);try{sh.scrollTo({top:t,behavior:(a&&a.behavior)||'auto'})}catch(e){sh.scrollTop=t}}})();</script>
 <style id="u23z">.svf2-bar .zb,[class*="svf2"] .zb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:6px 8px;border-radius:12px;line-height:1.1}.zb b{font-size:18px}.zb small{font-size:10.5px;font-weight:700;opacity:.95;white-space:nowrap}</style>
+<style id="u24a">
+.att-b{transition:background .25s,color .25s,transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.att-b.on{animation:selPop .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+.att-b:active{transform:scale(.93)}
+.cfbar{position:fixed;inset-inline:12px;bottom:14px;z-index:30;display:flex;gap:8px;padding:10px;border-radius:18px;background:var(--surface,#fff);box-shadow:0 14px 34px -10px rgba(0,0,0,.45);border:1px solid var(--line,#dfe6e2);transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s}
+.cfbar.show{transform:none;opacity:1;pointer-events:auto}
+#app .shell{padding-bottom:96px}
+@keyframes selPop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+</style>
+<style id="u24f">details.palfold{margin:14px 0 0;border:1px solid var(--line,#dfe6e2);border-radius:16px;background:var(--surface,#fff);overflow:hidden}details.palfold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}details.palfold>summary::-webkit-details-marker{display:none}details.palfold>summary::after{content:"‹";font-size:22px;transition:transform .25s;transform:rotate(-90deg)}details.palfold[open]>summary::after{transform:rotate(90deg)}details.palfold>.pbody{padding:0 14px 14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.stg>div{background:var(--surface,#fff);border:1px solid var(--line,#dfe6e2);border-radius:16px;padding:14px 6px;text-align:center}.stg b{display:block;font-size:26px;color:var(--brand,#0f5b4d);line-height:1.1}.stg span{font-size:11.5px;color:var(--ink-2,#5b6b66)}.stg .w b{color:#a8741a}.stg .r b{color:#b3382c}</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -2608,42 +2618,46 @@ S.aboutHTML = () => {
 };
 S.aboutWatch = () => { try { S.ready.then(() => S.ref('settings/tikrar').on('value', (x) => { const v = x.val(); S.ABOUT_CFG = v; try { v ? localStorage.setItem('about.cfg', JSON.stringify(v)) : localStorage.removeItem('about.cfg'); } catch (e) {} }, () => {})); } catch (e) {} };
 setTimeout(() => S.aboutWatch(), 0);
-S.aboutEditor = () => {
-  const base = S.aboutNorm(S.ABOUT_CFG) || JSON.parse(JSON.stringify(S.ABOUT_DEFAULT));
-  const c = JSON.parse(JSON.stringify(base)), e = S.esc;
-  const sh = S.sheet({ title: 'تعديل ورقة التكرار', full: true, html: '<div id="abE"></div>' });
-  const ta = (k, v, rows = 2) => `<textarea class="input" rows="${rows}" data-k="${k}" style="width:100%;margin:4px 0 8px">${e(v || '')}</textarea>`;
+S.PROG = (() => { try { return JSON.parse(localStorage.getItem('prog.meta') || 'null'); } catch (e) { return null; } })();
+S._progBlob = null;
+S.progPdfBlob = () => {
+  if (!S.PROG || !S.PROG.data) return null;
+  if (S._progBlob && S._progBlob.k === S.PROG.at) return S._progBlob.b;
+  try { const bin = atob(S.PROG.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const b = new Blob([u], { type: 'application/pdf' }); S._progBlob = { k: S.PROG.at, b }; return b; } catch (e) { return null; }
+};
+S.progWatch = () => { try { S.ready.then(() => S.ref('settings/programPdf').on('value', (x) => { const v = x.val(); S.PROG = v; try { if (v && v.data && v.data.length < 2500000) localStorage.setItem('prog.meta', JSON.stringify(v)); else localStorage.removeItem('prog.meta'); } catch (e) { try { localStorage.removeItem('prog.meta'); } catch (e2) {} } }, () => {})); } catch (e) {} };
+setTimeout(() => S.progWatch(), 0);
+S.progPdfAdmin = () => {
+  const sh = S.sheet({ title: 'ورقة برنامج التكرار (PDF)', html: '<div id="ppB"></div>' });
+  let prev = null;
   const draw = () => {
-    sh.body.querySelector('#abE').innerHTML = `
-      <p class="small muted" style="margin:0 0 10px">ما تكتبه هنا يظهر لجميع الطلاب في «معلومات برنامج التكرار».</p>
-      <b>العنوان</b>${ta('ht', c.hero.t, 1)}<b>المقدمة</b>${ta('hp', c.hero.p, 3)}
-      <b>العبارات البارزة (السطر الأول كبير)</b>${c.quote.map((q, i) => `<div style="display:flex;gap:6px;align-items:flex-start">${ta('q' + i, q, 1)}<button class="btn ghost sm tap" data-qd="${i}">حذف</button></div>`).join('')}<button class="btn ghost sm tap" data-qa>+ عبارة</button>
-      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>الخطوات</b>
-      ${c.items.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b>${i + 1}</b><span><button class="btn ghost sm tap" data-iu="${i}">↑</button> <button class="btn ghost sm tap" data-id="${i}">↓</button> <button class="btn ghost sm tap" data-ix="${i}">حذف</button></span></div>${ta('ib' + i, x.b, 1)}${ta('ip' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ia>+ خطوة</button>
-      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>القواعد والتنبيهات</b>
-      ${c.rules.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="text-align:left"><button class="btn ghost sm tap" data-rx="${i}">حذف</button></div>${ta('rb' + i, x.b, 1)}${ta('rp' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ra>+ قاعدة</button>
-      <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0"><button class="btn primary tap grow" data-save>حفظ ونشر</button><button class="btn ghost tap" data-reset>استعادة الأصل</button></div>`;
+    const cur = S.PROG && S.PROG.data;
+    sh.body.querySelector('#ppB').innerHTML = `<p class="small muted" style="margin:0 0 12px">${cur ? 'الورقة المرفوعة حالياً تظهر للطلاب: <b>' + S.esc(S.PROG.name || 'ورقة.pdf') + '</b>' : 'تظهر للطلاب الورقة الأصلية المضمَّنة في التطبيق.'}</p>
+      <button class="btn primary block tap" data-up>رفع ملف جديد</button>
+      ${cur ? `<button class="btn ghost block tap" data-view style="margin-top:8px">عرض الورقة الحالية</button><button class="btn ghost block tap" data-back style="margin-top:8px">${prev ? 'استرداد الورقة السابقة' : 'العودة إلى الورقة الأصلية'}</button>` : ''}
+      <input type="file" accept="application/pdf,.pdf" hidden data-file>`;
   };
-  const sync = () => { sh.body.querySelectorAll('[data-k]').forEach((t) => { const k = t.dataset.k, v = t.value, i = +k.slice(2) ; if (k === 'ht') c.hero.t = v; else if (k === 'hp') c.hero.p = v; else if (k[0] === 'q') c.quote[+k.slice(1)] = v; else if (k.startsWith('ib')) c.items[i].b = v; else if (k.startsWith('ip')) c.items[i].p = v; else if (k.startsWith('rb')) c.rules[i].b = v; else if (k.startsWith('rp')) c.rules[i].p = v; }); };
+  S.ref('settings/programPdfPrev').once('value').then((x) => { prev = x.val(); draw(); }).catch(draw);
   draw();
-  sh.body.onclick = async (ev) => {
-    const g = (a) => { const b = ev.target.closest('[' + a + ']'); return b ? +b.getAttribute(a) : null; };
-    if (ev.target.closest('[data-save]')) {
-      sync(); const out = { hero: c.hero, quote: c.quote.filter((x) => x.trim()), items: c.items.filter((x) => x.b.trim() || x.p.trim()), rules: c.rules.filter((x) => x.b.trim() || x.p.trim()), at: Date.now() };
-      try { await S.commit(S.ref('settings/tikrar').set(out)); S.ABOUT_CFG = out; try { localStorage.setItem('about.cfg', JSON.stringify(out)); } catch (x) {} S.toast('تم النشر للطلاب', 'ok'); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
-      return;
+  sh.body.onclick = async (e) => {
+    if (e.target.closest('[data-up]')) { sh.body.querySelector('[data-file]').click(); return; }
+    if (e.target.closest('[data-view]')) { const b = S.progPdfBlob(); if (b) S.deliver(b, 'برنامج-التكرار.pdf', 'برنامج التكرار'); return; }
+    if (e.target.closest('[data-back]')) {
+      if (!(await S.confirm({ title: 'استرداد', msg: prev ? 'ستُحذف الورقة الحالية وتعود السابقة للطلاب.' : 'ستُحذف الورقة المرفوعة وتعود الورقة الأصلية.', ok: 'تأكيد' }))) return;
+      try { if (prev) { await S.commit(S.ref('settings/programPdf').set(prev)); await S.commit(S.ref('settings/programPdfPrev').remove()); S.PROG = prev; prev = null; } else { await S.commit(S.ref('settings/programPdf').remove()); S.PROG = null; } S.toast('تم الاسترداد', 'ok'); draw(); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
     }
-    if (ev.target.closest('[data-reset]')) { if (!(await S.confirm({ title: 'استعادة الأصل', msg: 'سيعود النص الافتراضي لجميع الطلاب.', ok: 'استعادة' }))) return; try { await S.commit(S.ref('settings/tikrar').remove()); S.ABOUT_CFG = null; try { localStorage.removeItem('about.cfg'); } catch (x) {} c.hero = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.hero)); c.quote = S.ABOUT_DEFAULT.quote.slice(); c.items = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.items)); c.rules = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.rules)); draw(); S.toast('أُعيد النص الأصلي'); } catch (x) { S.toast(S.errMsg(x), 'bad'); } return; }
-    let n;
-    sync();
-    if ((n = g('data-qd')) != null) c.quote.splice(n, 1); else if (ev.target.closest('[data-qa]')) c.quote.push('');
-    else if ((n = g('data-ix')) != null) c.items.splice(n, 1); else if (ev.target.closest('[data-ia]')) c.items.push({ b: '', p: '' });
-    else if ((n = g('data-iu')) != null) { if (n > 0) [c.items[n - 1], c.items[n]] = [c.items[n], c.items[n - 1]]; }
-    else if ((n = g('data-id')) != null) { if (n < c.items.length - 1) [c.items[n + 1], c.items[n]] = [c.items[n], c.items[n + 1]]; }
-    else if ((n = g('data-rx')) != null) c.rules.splice(n, 1); else if (ev.target.closest('[data-ra]')) c.rules.push({ b: '', p: '' });
-    else return;
-    draw();
   };
+  sh.body.addEventListener('change', async (e) => {
+    const f = e.target.closest('[data-file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = '';
+    if (file.size > 6 * 1024 * 1024) return S.toast('الملف أكبر من 6 ميغا', 'bad');
+    if (!/pdf$/i.test(file.name) && file.type !== 'application/pdf') return S.toast('اختر ملف PDF', 'bad');
+    try {
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+      const obj = { data, name: file.name, size: file.size, at: Date.now() };
+      if (S.PROG && S.PROG.data) { await S.commit(S.ref('settings/programPdfPrev').set(S.PROG)); prev = S.PROG; } 
+      await S.commit(S.ref('settings/programPdf').set(obj)); S.PROG = obj; S.toast('رُفعت الورقة وتظهر للطلاب', 'ok'); draw();
+    } catch (x) { S.toast(S.errMsg(x), 'bad'); }
+  });
 };
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -3733,6 +3747,7 @@ S.logoImg = () => new Promise((res) => { if (S._logoImg) return res(S._logoImg);
 S.weeklyAttSheet = ({ students }) => {
   let wk = S.weekKey(new Date()), urls = [], token = 0;
   const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
+    <button class="btn ghost block tap" data-det style="margin-top:10px">المتأخرون والغائبون اليوم (واتساب والأعذار)</button>
     <div class="card flat" style="padding:12px 14px;margin:12px 0 0;line-height:1.9"><div style="font-weight:800;margin-bottom:4px">طريقة قراءة الكشف</div><div class="small">✔ دائرة خضراء بعلامة صح: <b>حاضر</b></div><div class="small">كلمة <b>غائب</b>: لم يحضر</div><div class="small">نقطة صغيرة: لم يُسجَّل بعد</div><div class="small muted">الأسماء مرتبة أبجدياً، 15 طالباً في كل صفحة</div></div><button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
   const prev = sh.body.querySelector('#wkPrev'), btn = sh.body.querySelector('#wkPdf');
   const load = async () => {
@@ -3749,6 +3764,7 @@ S.weeklyAttSheet = ({ students }) => {
   load();
   sh.body.addEventListener('click', (e) => {
     const w = e.target.closest('[data-w]'); if (w) { const n = S.addDays(S.fromKey(wk), 7 * Number(w.dataset.w)); if (n > new Date() && Number(w.dataset.w) > 0) return; wk = S.dkey(n); load(); return; }
+    if (e.target.closest('[data-det]')) { S.attendanceSheet({ students }); return; }
     const im = e.target.closest('[data-z]'); if (im && S.sheetZoom) S.sheetZoom(`<img src="${urls[Number(im.dataset.z)]}" alt="" style="display:block;width:1123px;height:794px">`);
   });
   btn.onclick = async () => {
@@ -3780,8 +3796,8 @@ S.attendanceSheet = ({ students }) => {
     const FL = [['all', `الكل (${ids.length})`], ['p', `حاضر (${pres})`], ['l', `متأخر (${late})`], ['a', `غائب (${abs})`], ['m', `لم يُسجَّل (${miss})`]];
     const keep = (id) => (flt === 'all' ? true : flt === 'p' ? rec[id] && rec[id].s === 'p' : flt === 'l' ? rec[id] && rec[id].s === 'l' : flt === 'a' ? rec[id] && !['p', 'l'].includes(rec[id].s) : !rec[id]);
     const rowsH = ids.filter(keep).map((id) => { const r = rec[id], s = students[id], cls = !r ? '' : r.s === 'p' ? 'ok' : r.s === 'l' ? 'warn' : 'bad';
-      const wa = flt === 'a' && s.phone ? `<button type="button" class="att-wa tap" data-wa="${id}" aria-label="رسالة واتساب"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.46.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.27.46l-.41.48c-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.22 1.36.28.14.44.11.6-.07.16-.19.69-.8.87-1.08.18-.27.37-.23.62-.14.25.09 1.6.75 1.88.89.27.14.46.21.52.32.07.11.07.66-.18 1.35z"/></svg></button>` : '';
-      return `<div class="li tap att-row" style="--i:${Math.min(ids.indexOf(id), 10)}" data-aid="${id}"><span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${nm(id)}</span><span class="s">${r ? S.esc(S.attText(r)) : 'لم يُسجَّل'}</span></span>${r ? `<span class="badge ${cls}">${S.ATT_LABEL[r.s]}</span>` : ''}${wa}</div>`; }).join('');
+      const wa = (flt === 'a' || flt === 'l' || flt === 'all') && r && r.s !== 'p' && s.phone ? `<button type="button" class="att-wa tap" data-wa="${id}" aria-label="رسالة واتساب"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.1c-.25.69-1.44 1.32-1.98 1.37-.51.05-.99.24-3.33-.69-2.82-1.11-4.6-4-4.74-4.19-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.46.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.27.46l-.41.48c-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.22 1.36.28.14.44.11.6-.07.16-.19.69-.8.87-1.08.18-.27.37-.23.62-.14.25.09 1.6.75 1.88.89.27.14.46.21.52.32.07.11.07.66-.18 1.35z"/></svg></button>` : '';
+      return `<div class="li tap att-row" style="--i:${Math.min(ids.indexOf(id), 10)}" data-aid="${id}"><span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${nm(id)}</span><span class="s">${r ? S.esc(S.attFull(r)) : 'لم يُسجَّل'}</span></span>${r ? `<span class="badge ${cls}">${S.ATT_LABEL[r.s]}</span>` : ''}${wa}</div>`; }).join('');
     S.$('#atB', sh.el).innerHTML = `
       <div class="rs-weeknav"><button class="icon-btn tap" data-d="-1">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${dk === S.todayKey() ? 'اليوم' : dk}</div></div><button class="icon-btn tap" data-d="1" ${dk >= S.todayKey() ? 'disabled' : ''}>${ic.chevL}</button></div>
       <div class="seg" style="margin:12px 0">${S.ATT_PERIODS.map(([k, l]) => `<button data-p="${k}" class="${per === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -4050,6 +4066,7 @@ S.programCanvas = async (i, name) => {
   return cv;
 };
 S.programSheet = async (name0) => {
+  { const ov = S.progPdfBlob && S.progPdfBlob(); if (ov) return S.deliver(ov, 'برنامج-التكرار.pdf', 'برنامج التكرار'); }
   try { const r = await fetch('program.pdf', { cache: 'no-store' }); if (r.ok) { const b = await r.blob(); if (b.size > 1000) return S.deliver(b, 'برنامج-التكرار.pdf', 'برنامج التكرار'); } } catch (e) {}
   return S.programSheetGen(name0);
 };
@@ -4095,7 +4112,7 @@ S.programSheetGen = (name0) => {
 const S = window.S;
 const $ = S.$, $$ = S.$$, esc = S.esc, ic = S.ic;
 const hr = new Date().getHours();
-const st = { students: {}, data: {}, dk: S.todayKey(), per: hr >= 17 ? 'maghrib' : 'asr', q: '', sort: 'abc', flt: 'all', staff: '' };
+const st = { students: {}, data: {}, dk: S.todayKey(), per: hr >= 17 ? 'maghrib' : 'asr', q: '', sort: 'abc', flt: 'all', staff: '', draft: {} };
 let refs = [], attRef = null, attFn = null;
 const HIDE = ['most', 'least', 'sent', 'not', 'exam', 'noexam'];
 
@@ -4115,7 +4132,35 @@ function subAtt() {
   attRef = S.ref('attendance/' + st.dk);
   attFn = attRef.on('value', (s) => { st.data = s.val() || {}; render(); }, (e) => S.toast(S.errMsg(e), 'bad', 5000));
 }
-const rec = () => (st.data && st.data[st.per]) || {};
+const base = () => (st.data && st.data[st.per]) || {};
+const pfx = () => `attendance/${st.dk}/${st.per}/`;
+/* التحضير مسودة محلية: لا يُرسل ولا تُعاد الصفحة حتى يضغط المشرف «اعتماد» */
+const rec = () => { const o = Object.assign({}, base()), px = pfx(); Object.keys(st.draft).forEach((k) => { if (k.startsWith(px)) { const id = k.slice(px.length); if (st.draft[k]) o[id] = st.draft[k]; else delete o[id]; } }); return o; };
+const dcount = () => Object.keys(st.draft).length;
+function setDraft(id, val) {
+  const k = path(id), b = base()[id];
+  if ((!val && !b) || (val && b && b.s === val.s && !val.note && !val.t && !b.note && !b.t)) delete st.draft[k]; else st.draft[k] = val || null;
+}
+function liveUpdate(id) {
+  const r = rec(), x = r[id], rw = document.querySelector(`[data-row="${id}"]`);
+  if (rw) {
+    rw.querySelector('.att-b.p').classList.toggle('on', !!x && x.s === 'p');
+    rw.querySelector('.att-b.a').classList.toggle('on', !!x && x.s !== 'p');
+    const sub = rw.querySelector('.s'), t = x && x.s !== 'p' && x.s !== 'a' ? S.attText(x) : '';
+    sub.textContent = t; sub.className = 's ellipsis ' + (!x ? '' : x.s === 'p' ? '' : x.s === 'l' ? 'att-s-warn' : x.s === 'a' || true ? (x.s === 'p' ? '' : 'att-s-bad') : '');
+  }
+  const all = Object.keys(st.students), pres = all.filter((i) => r[i] && r[i].s === 'p').length, late = all.filter((i) => r[i] && r[i].s === 'l').length, mark = all.filter((i) => r[i]).length;
+  const set = (i, v) => { const e = document.getElementById(i); if (e) e.textContent = v; };
+  set('kP', pres); set('kL', late); set('kA', mark - pres - late); set('kM', all.length - mark);
+  const n = dcount(), bar = document.getElementById('cfBar'); if (bar) { bar.classList.toggle('show', n > 0); const c = bar.querySelector('[data-cfn]'); if (c) c.textContent = n; }
+  const m = all.length - mark, ab = document.getElementById('allAbs'), pb = document.getElementById('allBtn');
+  if (ab) { ab.disabled = !m; ab.textContent = `الباقون غائبون (${m})`; } if (pb) { pb.disabled = !m; pb.textContent = `الباقون حاضرون (${m})`; }
+}
+async function commitDraft() {
+  const up = {}; Object.keys(st.draft).forEach((k) => (up[k] = st.draft[k] || null));
+  if (!Object.keys(up).length) return;
+  try { await S.commit(S.ref().update(up)); st.draft = {}; S.toast('تم اعتماد التحضير', 'ok'); render(); } catch (e) { S.toast(S.errMsg(e), 'bad'); }
+}
 const nowHM = () => { const d = new Date(); return S.pad(d.getHours()) + ':' + S.pad(d.getMinutes()); };
 const path = (id) => `attendance/${st.dk}/${st.per}/${id}`;
 const sortKeys = () => { const k = S.sortKeys().filter((x) => !HIDE.includes(x)); return k.length ? k : ['abc']; };
@@ -4136,10 +4181,10 @@ function row(id, i) {
   const on = r && r.s === 'p', off = r && r.s !== 'p';
   const sub = r && r.s !== 'p' && r.s !== 'a' ? S.attText(r) : '';
   const cls = !r ? '' : r.s === 'p' ? 'ok' : r.s === 'l' ? 'warn' : 'bad';
-  return `<div class="li rise" style="--i:${Math.min(i, 12)};gap:8px"><span class="avatar">${esc(S.initials(s.name))}</span>
+  return `<div class="li rise" data-row="${id}" style="--i:${Math.min(i, 12)};gap:8px"><span class="avatar">${esc(S.initials(s.name))}</span>
     <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${esc(s.name)}</span><span class="s ellipsis ${cls ? 'att-s-' + cls : ''}" style="display:block">${esc(sub)}</span></span>
     <button class="att-b p tap ${on ? 'on' : ''}" data-p="${id}">حاضر</button>
-    <button class="att-b a tap ${r && r.s !== 'p' ? 'on' : ''}" data-a="${id}">غائب</button></div>`;
+    <button class="att-b a tap ${r && r.s !== 'p' ? 'on' : ''}" data-a="${id}">غائب</button><button class="att-b r tap" data-r="${id}" aria-label="تفاصيل الغياب أو التأخر" style="min-width:40px!important;padding:0!important">⋯</button></div>`;
 }
 
 function render() {
@@ -4155,7 +4200,7 @@ function render() {
     <div class="per-stick"><div class="seg">${S.ATT_PERIODS.map(([k, l]) => `<button data-per="${k}" class="${st.per === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="card rise" style="--i:1;padding:14px">
       <div class="rs-weeknav" style="margin:0"><button class="icon-btn tap" data-d="-1" aria-label="اليوم السابق">${ic.chevR}</button><div class="grow center"><div style="font-weight:700">${S.DAYS[S.dayIdx(d)]} · ${S.hijri(d)}</div><div class="tiny faint">${today ? 'اليوم' : st.dk}</div></div><button class="icon-btn tap" data-d="1" aria-label="اليوم التالي" ${today ? 'disabled' : ''}>${ic.chevL}</button></div>
-      <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:12px 0 0"><div class="kpi"><b>${pres}</b><span>حاضر</span></div><div class="kpi"><b>${late}</b><span>متأخر</span></div><div class="kpi"><b>${abs}</b><span>غائب</span></div><div class="kpi"><b>${miss}</b><span>لم يُسجَّل</span></div></div>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:12px 0 0"><div class="kpi"><b id="kP">${pres}</b><span>حاضر</span></div><div class="kpi"><b id="kL">${late}</b><span>متأخر</span></div><div class="kpi"><b id="kA">${abs}</b><span>غائب</span></div><div class="kpi"><b id="kM">${miss}</b><span>لم يُسجَّل</span></div></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost tap grow" id="sumBtn">ملخص اليوم</button><button class="btn primary tap grow" id="wkBtn">${ic.pdf} الكشف الأسبوعي</button></div>
     </div>
     <div class="search rise" style="--i:2;margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="aQ" placeholder="ابحث عن طالب" value="${esc(st.q)}"></div>
@@ -4163,7 +4208,8 @@ function render() {
     <div class="seg rise" style="--i:3;margin:10px 0"><button data-f="all" class="${st.flt === 'all' ? 'on' : ''}">الكل (${all.length})</button><button data-f="miss" class="${st.flt === 'miss' ? 'on' : ''}">لم يُسجَّل (${miss})</button><button data-f="abs" class="${st.flt === 'abs' ? 'on' : ''}">الغائبون (${abs})</button></div>
     <div class="row" style="gap:8px;margin:0 0 10px"><button class="btn danger tap grow" id="allAbs" ${miss ? '' : 'disabled'}>الباقون غائبون (${miss})</button><button class="btn lime tap grow" id="allBtn" ${miss ? '' : 'disabled'}>الباقون حاضرون (${miss})</button></div>
     ${ids.length ? `<div class="list" id="aList">${ids.map(row).join('')}</div>` : `<div class="card"><div class="empty"><div class="ei">${ic.users}</div><h4>${all.length ? 'لا نتائج' : 'لا يوجد طلاب بعد'}</h4></div></div>`}
-  </main>`;
+  </main>
+  <div class="cfbar ${dcount() ? 'show' : ''}" id="cfBar"><button class="btn primary tap grow" data-cf>اعتماد التحضير (<span data-cfn>${dcount()}</span>)</button><button class="btn ghost tap" data-cfx>تراجع</button></div>`;
   app.classList.toggle('still', !!st.drawn); st.drawn = true;
   window.scrollTo({ top: keepY, behavior: 'instant' });
   const inp = $('#aQ'); inp.oninput = () => { st.q = inp.value; render(); };
@@ -4177,25 +4223,23 @@ function render() {
   $('#wkBtn').onclick = () => S.weeklyAttSheet({ students: st.students });
   $('#allBtn').onclick = () => markRest('p');
   $('#allAbs').onclick = () => markRest('a');
-  const l = $('#aList'); if (l) l.onclick = async (e) => {
+  const cf = $('#cfBar'); cf.onclick = async (e) => {
+    if (e.target.closest('[data-cf]')) { S.haptic(8); commitDraft(); }
+    else if (e.target.closest('[data-cfx]')) { if (await S.confirm({ title: 'تراجع', msg: 'سيُلغى ما لم يُعتمد من التحضير.', ok: 'تراجع', danger: true })) { st.draft = {}; render(); } }
+  };
+  const l = $('#aList'); if (l) l.onclick = (e) => {
     const p = e.target.closest('[data-p]'), a = e.target.closest('[data-a]'), rb = e.target.closest('[data-r]');
-    if (p) {
-      const id = p.dataset.p, cur = rec()[id];
-      S.haptic(8); { const rw = p.closest('.li'), was = p.classList.contains('on'); p.classList.toggle('on', !was); const ab = rw.querySelector('.att-b.a'); ab && ab.classList.remove('on'); }
-      try { await S.commit(cur && cur.s === 'p' ? S.ref(path(id)).remove() : S.ref(path(id)).set({ s: 'p', by: st.staff, at: Date.now() })); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
-    }
-    if (a) { const id = a.dataset.a, cur = rec()[id]; S.haptic(8); { const rw = a.closest('.li'), was = a.classList.contains('on'); a.classList.toggle('on', !was); const pb = rw.querySelector('.att-b.p'); pb && pb.classList.remove('on'); } try { await S.commit(cur && cur.s === 'a' ? S.ref(path(id)).remove() : S.ref(path(id)).set({ s: 'a', by: st.staff, at: Date.now() })); } catch (er) { S.toast(S.errMsg(er), 'bad'); } }
-    if (rb) reasonSheet(rb.dataset.r);
+    const tog = (id, kind) => { const cur = rec()[id]; S.haptic(8); setDraft(id, cur && (kind === 'p' ? cur.s === 'p' : cur.s !== 'p') ? null : { s: kind, by: st.staff, at: Date.now() }); liveUpdate(id); };
+    if (p) tog(p.dataset.p, 'p'); else if (a) tog(a.dataset.a, 'a'); else if (rb) reasonSheet(rb.dataset.r);
   };
 }
 
 async function markRest(kind) {
   const r = rec(), ids = Object.keys(st.students).filter((id) => !r[id]);
   if (!ids.length) return;
+  ids.forEach((id) => setDraft(id, { s: kind, by: st.staff, at: Date.now() })); S.haptic(8); render();
   const per = S.ATT_PERIODS.find((x) => x[0] === st.per)[1];
-  if (!(await S.confirm({ title: kind === 'p' ? 'تسجيل الباقين حاضرين' : 'تسجيل الباقين غائبين', msg: `سيُسجَّل ${ids.length} طالباً ${kind === 'p' ? 'حاضرين' : 'غائبين'} في فترة ${per}. يمكنك تعديل أي طالب بعدها.`, ok: 'تسجيل', danger: kind !== 'p' }))) return;
-  const up = {}; ids.forEach((id) => (up[path(id)] = { s: kind, by: st.staff, at: Date.now() }));
-  try { await S.commit(S.ref().update(up)); S.toast('تم التسجيل'); } catch (e) { S.toast(S.errMsg(e), 'bad'); }
+  if (await S.confirm({ title: 'اعتماد التحضير', msg: `سُجِّل ${ids.length} طالباً ${kind === 'p' ? 'حاضرين' : 'غائبين'} في فترة ${per}. هل تريد اعتماد هذا التحضير الآن؟ (يمكنك تعديل أي طالب قبل الاعتماد)`, ok: 'نعم، اعتمد', cancel: 'لا، سأعدّل', danger: false })) commitDraft();
 }
 
 /* سبب الغياب: غائب، بعذر، مستأذن، مريض، متأخر، آخر — الوقت للمتأخر والمستأذن فقط */
@@ -4203,7 +4247,7 @@ function reasonSheet(id) {
   const s = st.students[id], cur = rec()[id];
   const f = { s: cur && cur.s !== 'p' ? cur.s : 'a', t: cur && cur.t ? cur.t : nowHM(), pre: !!(cur && cur.s === 'e' && !cur.t), note: cur && cur.note ? cur.note : '' };
   const OPTS = [['a', 'غائب'], ['x', 'غائب بعذر'], ['s', 'مريض'], ['e', 'مستأذن'], ['l', 'متأخر'], ['o', 'آخر']];
-  const sh = S.sheet({ title: esc(s.name), html: '<div id="rsB"></div>', onClose: () => setTimeout(render, 450) });
+  const sh = S.sheet({ title: esc(s.name), html: '<div id="rsB"></div>', onClose: () => setTimeout(() => { liveUpdate(id); }, 350) });
   const draw = () => {
     const timed = f.s === 'e' || f.s === 'l';
     sh.body.querySelector('#rsB').innerHTML = `
@@ -4231,12 +4275,12 @@ function reasonSheet(id) {
     if (note) r.note = note;
     if (f.s === 'l') { if (!tin || !tin.value) { err.textContent = 'حدّد وقت الوصول'; return; } r.t = tin.value; }
     if (f.s === 'e' && !f.pre) { if (!tin || !tin.value) { err.textContent = 'حدّد وقت الاستئذان'; return; } r.t = tin.value; }
-    try { await S.commit(S.ref(path(id)).set(r)); sh.close(); S.toast('تم الحفظ'); } catch (er) { err.textContent = S.errMsg(er); }
+    setDraft(id, r); sh.close(); S.toast('سُجِّل · اضغط اعتماد التحضير لإرساله');
   };
 }
 
 function menu() {
-  const sh = S.sheet({ title: 'الإعدادات', html: `${S.themePickerHTML()}<h4 style="margin:16px 0 8px">لون التطبيق</h4>${S.palPickerHTML()}<div class="list" style="margin-top:16px">
+  const sh = S.sheet({ title: 'الإعدادات', html: `${S.themePickerHTML()}<details class="palfold"><summary>لون التطبيق</summary><div class="pbody">${S.palPickerHTML()}</div></details><div class="list" style="margin-top:16px">
     <button class="li tap" data-a="sum"><span class="lic">${ic.chart}</span><span class="grow t">ملخص الحضور</span></button>
     <button class="li tap" data-a="wkatt"><span class="lic">${ic.pdf}</span><span class="grow t">الكشف الأسبوعي للحضور (PDF)</span></button>
     <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>

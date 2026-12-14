@@ -1833,6 +1833,15 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .amc.on{border-color:var(--brand)}
 </style>
 <style id="u23z">.svf2-bar .zb,[class*="svf2"] .zb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:6px 8px;border-radius:12px;line-height:1.1}.zb b{font-size:18px}.zb small{font-size:10.5px;font-weight:700;opacity:.95;white-space:nowrap}</style>
+<style id="u24">
+.pbcell{position:relative;background:linear-gradient(transparent calc(50% - 1.5px),#8a6a24 calc(50% - 1.5px),#8a6a24 calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.pbx{background:#fff;padding:0 10px;font-weight:800;color:#8a6a24;font-size:15px}
+.pb-in{animation:itemUp .4s cubic-bezier(.22,1,.36,1) both}.pb-in .hzq{width:100%}
+.fold{cursor:pointer}.fold .foldb{display:none;width:100%;margin-top:10px}.fold.open .foldb{display:block}
+.fold .fch{transition:transform .25s}.fold.open .fch{transform:rotate(-90deg)}
+.li.fold{flex-wrap:wrap}
+</style>
+<style id="u24f">details.palfold{margin:14px 0 0;border:1px solid var(--line,#dfe6e2);border-radius:16px;background:var(--surface,#fff);overflow:hidden}details.palfold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}details.palfold>summary::-webkit-details-marker{display:none}details.palfold>summary::after{content:"‹";font-size:22px;transition:transform .25s;transform:rotate(-90deg)}details.palfold[open]>summary::after{transform:rotate(90deg)}details.palfold>.pbody{padding:0 14px 14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.stg>div{background:var(--surface,#fff);border:1px solid var(--line,#dfe6e2);border-radius:16px;padding:14px 6px;text-align:center}.stg b{display:block;font-size:26px;color:var(--brand,#0f5b4d);line-height:1.1}.stg span{font-size:11.5px;color:var(--ink-2,#5b6b66)}.stg .w b{color:#a8741a}.stg .r b{color:#b3382c}</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -2793,42 +2802,46 @@ S.aboutHTML = () => {
 };
 S.aboutWatch = () => { try { S.ready.then(() => S.ref('settings/tikrar').on('value', (x) => { const v = x.val(); S.ABOUT_CFG = v; try { v ? localStorage.setItem('about.cfg', JSON.stringify(v)) : localStorage.removeItem('about.cfg'); } catch (e) {} }, () => {})); } catch (e) {} };
 setTimeout(() => S.aboutWatch(), 0);
-S.aboutEditor = () => {
-  const base = S.aboutNorm(S.ABOUT_CFG) || JSON.parse(JSON.stringify(S.ABOUT_DEFAULT));
-  const c = JSON.parse(JSON.stringify(base)), e = S.esc;
-  const sh = S.sheet({ title: 'تعديل ورقة التكرار', full: true, html: '<div id="abE"></div>' });
-  const ta = (k, v, rows = 2) => `<textarea class="input" rows="${rows}" data-k="${k}" style="width:100%;margin:4px 0 8px">${e(v || '')}</textarea>`;
+S.PROG = (() => { try { return JSON.parse(localStorage.getItem('prog.meta') || 'null'); } catch (e) { return null; } })();
+S._progBlob = null;
+S.progPdfBlob = () => {
+  if (!S.PROG || !S.PROG.data) return null;
+  if (S._progBlob && S._progBlob.k === S.PROG.at) return S._progBlob.b;
+  try { const bin = atob(S.PROG.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const b = new Blob([u], { type: 'application/pdf' }); S._progBlob = { k: S.PROG.at, b }; return b; } catch (e) { return null; }
+};
+S.progWatch = () => { try { S.ready.then(() => S.ref('settings/programPdf').on('value', (x) => { const v = x.val(); S.PROG = v; try { if (v && v.data && v.data.length < 2500000) localStorage.setItem('prog.meta', JSON.stringify(v)); else localStorage.removeItem('prog.meta'); } catch (e) { try { localStorage.removeItem('prog.meta'); } catch (e2) {} } }, () => {})); } catch (e) {} };
+setTimeout(() => S.progWatch(), 0);
+S.progPdfAdmin = () => {
+  const sh = S.sheet({ title: 'ورقة برنامج التكرار (PDF)', html: '<div id="ppB"></div>' });
+  let prev = null;
   const draw = () => {
-    sh.body.querySelector('#abE').innerHTML = `
-      <p class="small muted" style="margin:0 0 10px">ما تكتبه هنا يظهر لجميع الطلاب في «معلومات برنامج التكرار».</p>
-      <b>العنوان</b>${ta('ht', c.hero.t, 1)}<b>المقدمة</b>${ta('hp', c.hero.p, 3)}
-      <b>العبارات البارزة (السطر الأول كبير)</b>${c.quote.map((q, i) => `<div style="display:flex;gap:6px;align-items:flex-start">${ta('q' + i, q, 1)}<button class="btn ghost sm tap" data-qd="${i}">حذف</button></div>`).join('')}<button class="btn ghost sm tap" data-qa>+ عبارة</button>
-      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>الخطوات</b>
-      ${c.items.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b>${i + 1}</b><span><button class="btn ghost sm tap" data-iu="${i}">↑</button> <button class="btn ghost sm tap" data-id="${i}">↓</button> <button class="btn ghost sm tap" data-ix="${i}">حذف</button></span></div>${ta('ib' + i, x.b, 1)}${ta('ip' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ia>+ خطوة</button>
-      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line)"><b>القواعد والتنبيهات</b>
-      ${c.rules.map((x, i) => `<div class="card" style="padding:10px;margin:8px 0"><div style="text-align:left"><button class="btn ghost sm tap" data-rx="${i}">حذف</button></div>${ta('rb' + i, x.b, 1)}${ta('rp' + i, x.p, 2)}</div>`).join('')}<button class="btn ghost sm tap" data-ra>+ قاعدة</button>
-      <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0"><button class="btn primary tap grow" data-save>حفظ ونشر</button><button class="btn ghost tap" data-reset>استعادة الأصل</button></div>`;
+    const cur = S.PROG && S.PROG.data;
+    sh.body.querySelector('#ppB').innerHTML = `<p class="small muted" style="margin:0 0 12px">${cur ? 'الورقة المرفوعة حالياً تظهر للطلاب: <b>' + S.esc(S.PROG.name || 'ورقة.pdf') + '</b>' : 'تظهر للطلاب الورقة الأصلية المضمَّنة في التطبيق.'}</p>
+      <button class="btn primary block tap" data-up>رفع ملف جديد</button>
+      ${cur ? `<button class="btn ghost block tap" data-view style="margin-top:8px">عرض الورقة الحالية</button><button class="btn ghost block tap" data-back style="margin-top:8px">${prev ? 'استرداد الورقة السابقة' : 'العودة إلى الورقة الأصلية'}</button>` : ''}
+      <input type="file" accept="application/pdf,.pdf" hidden data-file>`;
   };
-  const sync = () => { sh.body.querySelectorAll('[data-k]').forEach((t) => { const k = t.dataset.k, v = t.value, i = +k.slice(2) ; if (k === 'ht') c.hero.t = v; else if (k === 'hp') c.hero.p = v; else if (k[0] === 'q') c.quote[+k.slice(1)] = v; else if (k.startsWith('ib')) c.items[i].b = v; else if (k.startsWith('ip')) c.items[i].p = v; else if (k.startsWith('rb')) c.rules[i].b = v; else if (k.startsWith('rp')) c.rules[i].p = v; }); };
+  S.ref('settings/programPdfPrev').once('value').then((x) => { prev = x.val(); draw(); }).catch(draw);
   draw();
-  sh.body.onclick = async (ev) => {
-    const g = (a) => { const b = ev.target.closest('[' + a + ']'); return b ? +b.getAttribute(a) : null; };
-    if (ev.target.closest('[data-save]')) {
-      sync(); const out = { hero: c.hero, quote: c.quote.filter((x) => x.trim()), items: c.items.filter((x) => x.b.trim() || x.p.trim()), rules: c.rules.filter((x) => x.b.trim() || x.p.trim()), at: Date.now() };
-      try { await S.commit(S.ref('settings/tikrar').set(out)); S.ABOUT_CFG = out; try { localStorage.setItem('about.cfg', JSON.stringify(out)); } catch (x) {} S.toast('تم النشر للطلاب', 'ok'); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
-      return;
+  sh.body.onclick = async (e) => {
+    if (e.target.closest('[data-up]')) { sh.body.querySelector('[data-file]').click(); return; }
+    if (e.target.closest('[data-view]')) { const b = S.progPdfBlob(); if (b) S.deliver(b, 'برنامج-التكرار.pdf', 'برنامج التكرار'); return; }
+    if (e.target.closest('[data-back]')) {
+      if (!(await S.confirm({ title: 'استرداد', msg: prev ? 'ستُحذف الورقة الحالية وتعود السابقة للطلاب.' : 'ستُحذف الورقة المرفوعة وتعود الورقة الأصلية.', ok: 'تأكيد' }))) return;
+      try { if (prev) { await S.commit(S.ref('settings/programPdf').set(prev)); await S.commit(S.ref('settings/programPdfPrev').remove()); S.PROG = prev; prev = null; } else { await S.commit(S.ref('settings/programPdf').remove()); S.PROG = null; } S.toast('تم الاسترداد', 'ok'); draw(); } catch (x) { S.toast(S.errMsg(x), 'bad'); }
     }
-    if (ev.target.closest('[data-reset]')) { if (!(await S.confirm({ title: 'استعادة الأصل', msg: 'سيعود النص الافتراضي لجميع الطلاب.', ok: 'استعادة' }))) return; try { await S.commit(S.ref('settings/tikrar').remove()); S.ABOUT_CFG = null; try { localStorage.removeItem('about.cfg'); } catch (x) {} c.hero = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.hero)); c.quote = S.ABOUT_DEFAULT.quote.slice(); c.items = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.items)); c.rules = JSON.parse(JSON.stringify(S.ABOUT_DEFAULT.rules)); draw(); S.toast('أُعيد النص الأصلي'); } catch (x) { S.toast(S.errMsg(x), 'bad'); } return; }
-    let n;
-    sync();
-    if ((n = g('data-qd')) != null) c.quote.splice(n, 1); else if (ev.target.closest('[data-qa]')) c.quote.push('');
-    else if ((n = g('data-ix')) != null) c.items.splice(n, 1); else if (ev.target.closest('[data-ia]')) c.items.push({ b: '', p: '' });
-    else if ((n = g('data-iu')) != null) { if (n > 0) [c.items[n - 1], c.items[n]] = [c.items[n], c.items[n - 1]]; }
-    else if ((n = g('data-id')) != null) { if (n < c.items.length - 1) [c.items[n + 1], c.items[n]] = [c.items[n], c.items[n + 1]]; }
-    else if ((n = g('data-rx')) != null) c.rules.splice(n, 1); else if (ev.target.closest('[data-ra]')) c.rules.push({ b: '', p: '' });
-    else return;
-    draw();
   };
+  sh.body.addEventListener('change', async (e) => {
+    const f = e.target.closest('[data-file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = '';
+    if (file.size > 6 * 1024 * 1024) return S.toast('الملف أكبر من 6 ميغا', 'bad');
+    if (!/pdf$/i.test(file.name) && file.type !== 'application/pdf') return S.toast('اختر ملف PDF', 'bad');
+    try {
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+      const obj = { data, name: file.name, size: file.size, at: Date.now() };
+      if (S.PROG && S.PROG.data) { await S.commit(S.ref('settings/programPdfPrev').set(S.PROG)); prev = S.PROG; } 
+      await S.commit(S.ref('settings/programPdf').set(obj)); S.PROG = obj; S.toast('رُفعت الورقة وتظهر للطلاب', 'ok'); draw();
+    } catch (x) { S.toast(S.errMsg(x), 'bad'); }
+  });
 };
 
 // إظهار الشعار كأيقونة احتياطية إن فشل تحميله
@@ -3234,12 +3247,12 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
     const rev = ok && Array.isArray(e.rev) ? cl(S.juzNums(e.rev), 13.5) : '';
     return `<tr>
       <td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
-      <td class="pg">${pgs}</td>
+      ${ok && e.planB ? '<td class="pg pbcell" colspan="6"><span class="pbx">خطة ب</span></td>' : `<td class="pg">${pgs}</td>
       <td>${hz ? yn(e.listen === 'tasmee' ? 'yes' : 'no') : ''}</td>
       <td>${hz ? yn(e.itqan) : ''}</td>
       <td>${hz ? yn(e.tilawa) : ''}</td>
       <td>${rep}</td>
-      <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>
+      <td>${hz ? yn(e.sheikh || e.correct) : ''}</td>`}
       <td>${rabt}</td>
       <td class="lk">${ok ? yn(e.link) : ''}</td>
       <td class="rv">${rev}</td></tr>`;
@@ -3549,6 +3562,7 @@ S.sheetCanvas = async (o) => {
     const cx = (i) => (xs[i][0] + xs[i][1]) / 2;
     txt(S.DAYS[S.dayIdx(d)], xs[0][0] - 10, cy - 8, F(800, 15), GREEN, 'right');
     txt(S.hijri(d, false), xs[0][0] - 10, cy + 10, F(400, 11.5), MUTE, 'right');
+    if (ok && e.planB) { const xa = Math.min(xs[1][0], xs[1][1], xs[6][0], xs[6][1]) + 6, xb = Math.max(xs[1][0], xs[1][1], xs[6][0], xs[6][1]) - 6; c.save(); c.strokeStyle = '#8a6a24'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(xa, cy); c.lineTo(xb, cy); c.stroke(); const tw = 74; c.fillStyle = r % 2 ? '#f4f7f3' : '#fff'; c.fillRect((xa + xb) / 2 - tw / 2, cy - 13, tw, 26); c.restore(); txt('خطة ب', (xa + xb) / 2, cy, F(800, 15), '#8a6a24'); }
     if (hz && hz.length) cell2(hz.length > 4 ? S.pageRanges(hz) : hz.join('، '), cx(1), cy, cols[1] - 10, 800, 15, '#1f6b58');
     if (hz) { yn(e.listen === 'tasmee' ? 'yes' : 'no', cx(2), cy); yn(e.itqan, cx(3), cy); yn(e.tilawa, cx(4), cy); if (e.repeat && e.repeat !== 'none') yn('yes', cx(5), cy, e.repeat === 'two15' ? 'جلستان' : 'جلسة واحدة'); else yn('no', cx(5), cy); yn(e.sheikh || e.correct, cx(6), cy); }
     if (ok) { if (e.rabt !== 'none') yn(e.rabt, cx(7), cy); yn(e.link, cx(8), cy); }
@@ -3618,8 +3632,11 @@ const PROGRAM_PDF = 'program.pdf';
 const PALS = [['emerald', 'أخضر وذهبي', '#0f5b4d', '#d6b26a'], ['navy', 'أزرق وذهبي', '#1b3a63', '#d6b26a'], ['graphite', 'أسود ورصاصي', '#23272d', '#aeb7c1'], ['slate', 'رمادي وسماوي', '#34424d', '#5cc0e6']];
 const palHTML = () => `<div class="pals">${PALS.map(([k, l, a, c]) => `<button class="pal tap ${getPref('pal', 'emerald') === k ? 'on' : ''}" data-pal="${k}"><i style="background:linear-gradient(135deg,${a},${c})"></i><span>${l}</span></button>`).join('')}</div>`;
 const downloadProgram = async (btn) => {
+  /* إن رفع المشرف ورقة جديدة تُحمَّل كما هي، وإلا تُفتح الورقة الجاهزة مع حقل الاسم (مكتوب تلقائياً ويمكن حذفه) */
+  const ov = S.progPdfBlob && S.progPdfBlob();
+  if (!ov) { S.programSheet(st.me ? st.me.name : ''); return; }
   btn && btn.classList.add('loading');
-  try { const blob = await (await fetch(PROGRAM_PDF)).blob(); await S.deliver(blob, 'برنامج-التكرار-30.pdf', 'برنامج التكرار'); }
+  try { await S.deliver(ov, 'برنامج-التكرار.pdf', 'برنامج التكرار'); }
   catch (e) { S.toast('تعذّر تحميل البرنامج', 'bad'); }
   finally { btn && btn.classList.remove('loading'); }
 };
@@ -3767,7 +3784,7 @@ function juzCover(pages) {
 /* موضع الوقوف حسب تفضيل المستخدم: الجزء أو الصفحة أو السورة (الجزء هو الافتراضي) */
 function posText(pos) {
   if (!pos) return { big: '—', small: 'لم يُحدَّد بعد' };
-  const v = getPref('posView', 'juz'), j = S.juzOfPage(pos.page), sn = S.surahOfPage(pos.page);
+  const v = getPref('posView', 'surah'), j = S.juzOfPage(pos.page), sn = S.surahOfPage(pos.page);
   if (v === 'page') return { big: 'ص ' + pos.page, small: `سورة ${sn} · الجزء ${j}` };
   if (v === 'surah') return { big: sn, small: `الصفحة ${pos.page} · الجزء ${j}` };
   return { big: 'الجزء ' + j, small: `سورة ${sn} · ص ${pos.page}` };
@@ -4527,7 +4544,7 @@ function revPicker(host, D, onChange, doneSet) {
     items.forEach((x) => { if (!x.classList.contains('pop') && !x.classList.contains('anc')) mark(x, state(pg(+x.dataset.rk))); });
     hint(); upd();
   };
-  return { reset: () => { anc = null; D.revPg.clear(); draw(); }, set: (pgs) => { D.revPg = new Set(pgs); anc = null; draw(); upd(); } };
+  return { reset: () => { anc = null; D.revPg.clear(); draw(); }, set: (pgs) => { D.revPg = new Set(pgs); anc = null; draw(); upd(); const root = document.querySelector('#revP'); if (root) [...root.querySelectorAll('.on')].forEach((el, i) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = `selPop .45s cubic-bezier(.34,1.56,.64,1) ${Math.min(i, 18) * 28}ms both`; }); } };
 }
 
 function startWizard(k, request) {
@@ -4540,7 +4557,7 @@ function startWizard(k, request) {
   const D = {
     k, request: !!request,
     listen: prev ? prev.listen || null : null,
-    amount: carry ? (carry.amount != null ? carry.amount : (carry.hifz ? carry.hifz.n : 0)) : 1,
+    amount: prev ? (prev.amount != null ? prev.amount : (prev.hifz ? prev.hifz.n : 0)) : null, pbhas: prev && prev.planB ? (prev.rabt === 'none' ? 'no' : 'yes') : null,
     start: prev && prev.hifz ? prev.hifz.from : (pos ? nextStartPage(pos) : 1),
     correct: prev ? prev.correct || null : null,
     itqan: prev ? prev.itqan || null : null, tilawa: prev ? prev.tilawa || null : null,
@@ -4548,7 +4565,7 @@ function startWizard(k, request) {
     rev: prev ? (Array.isArray(prev.rev) ? prev.rev.slice() : prev.rev === 'none' ? 'none' : null) : null,
     revMode: 'juz', revPg: revPgFrom(prev), sheikh: prev ? prev.sheikh || null : null,
     link: prev ? prev.link || null : null,
-    showMore: false, showPick: false,
+    showMore: false, showPick: false, planB: !!(prev && prev.planB),
     pagesSel: new Set(prev && prev.hifz ? arr(prev.hifz.pages) : []), pagesNone: !!(prev && !prev.hifz),
     linkNone: !!(prev && prev.link === 'none'),
     linkR: rangeFromSet(prev && prev.linkPages && prev.linkPages.length ? new Set(prev.linkPages.map(Number)) : prev && prev.linkRange && prev.linkRange.from ? new Set(pageSpan(prev.linkRange.from, prev.linkRange.to)) : new Set())
@@ -4566,7 +4583,6 @@ function startWizard(k, request) {
   const hasLk = !REDO && linkInfo().count > 0;
   const ids = () => {
     if (REDO) return RNONE ? ['pages', 'hz', 'rev', 'review'] : ['link', 'pages', 'hz', 'rev', 'review'];
-    if (D.planB) return hasLk ? ['amount', 'link', 'rev', 'review'] : ['amount', 'rev', 'review'];
     return hasLk ? ['amount', 'hz', 'link', 'rev', 'review'] : ['amount', 'hz', 'rev', 'review'];
   };
   const stepOf = (id) => (['listen', 'itqan', 'tilawa', 'repeat', 'sheikh', 'rabt'].includes(id) ? 'hz' : id);
@@ -4589,13 +4605,13 @@ function startWizard(k, request) {
     hz: () => {
       const YN = (key, cur) => hzg(key, cur, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]]);
       const q = (t, inner) => `<div class="hzq"><div class="hzh"><h3>${t}</h3></div>${inner}</div>`;
-      return `<div class="hz-top"><span class="step-k">${ic.sparkles} ورقة اليوم</span><h1 class="hz-title">${D.amount > 0 ? 'الحفظ والتكرار' : 'ربط الأمس'}</h1></div>
+      return `<div class="hz-top"><span class="step-k">${ic.sparkles} ورقة اليوم</span><h1 class="hz-title">${D.amount > 0 ? 'الحفظ والتكرار' : D.planB ? 'خطة ب · ربط الأمس' : 'ربط الأمس'}</h1></div>
       ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', hzg('listen', D.listen, [['tasmee', 'التصحيح على الشيخ', ic.mic], ['listen', 'الاستماع من قارئ متقن مجوِّد', ic.headphones]]))
         + q('هل أتقنت الوجه غيباً بلا تردد؟', YN('itqan', D.itqan))
         + q('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', YN('tilawa', D.tilawa))
         + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', '<b class="hzn">30</b>'], ['two15', 'جلستان', '<b class="hzn">15+15</b>']]))
         + q('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', YN('sheikh', D.sheikh)) : ''}
-      ${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', hzg('rabt', D.rabt, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x], ['none', 'لا يوجد', ic.minus || ic.x]]))}`;
+      ${D.planB ? q('هل يوجد ربط أمس؟', hzg('pbhas', D.pbhas, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]])) + (D.pbhas === 'yes' ? `<div class="pb-in">${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', YN('rabt', D.rabt === 'none' ? null : D.rabt))}</div>` : '') : q('هل قمت بتكرار حفظ الأمس 30 مرة؟', hzg('rabt', D.rabt, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x], ['none', 'لا يوجد', ic.minus || ic.x]]))}`;
     },
     lr: () => { const li = linkInfo(); return `<span class="step-k">${ic.sparkles} الربط والمراجعة</span><h2>الربط العام والمراجعة</h2>
       ${sec('هل قمت بمراجعة الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>${linkTxt(li)}</b></p>` : ''}${yn('link', D.link)}`)}
@@ -4606,7 +4622,7 @@ function startWizard(k, request) {
     listen: () => `<span class="step-k">${ic.sparkles} السماع</span><h2>كيف كان سماعك لمقطع اليوم؟</h2>
       <div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`,
     amount: () => {
-      const cur = D.amount;
+      const cur = D.planB ? -1 : D.amount;
       const ico = { 1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>', 0: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 15.5l7-7"/></svg>', m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' };
       const choice = (v, t, sub, i) => `<button class="amc tap ${cur === v ? 'on' : ''}" style="--i:${i}" data-set="amount" data-v="${v}"><span class="amc-i">${v === 0 ? ico[0] : ico[1]}</span><span class="grow"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="amc-ck">${ic.check}</span></button>`;
       const list = D.showMore
@@ -4671,7 +4687,7 @@ function startWizard(k, request) {
       if (D.showPick) gridPick($('#dPick', body), { cur: D.start, onPick: (p) => { D.start = p; const rs = $('#amRes', body); if (rs) rs.innerHTML = amRes(); c.refresh(); } });
       body.onclick = (e) => {
         const a = e.target.closest('[data-set="amount"]'), m = e.target.closest('[data-more]'), l = e.target.closest('[data-less]'), pk = e.target.closest('[data-pick]'), pb = e.target.closest('[data-planb]');
-        if (pb) { D.planB = !D.planB; if (D.planB) { D.amount = 0; D.rabt = null; } S.haptic(8); c.redraw(false); c.refresh(); return; }
+        if (pb) { D.planB = !D.planB; if (D.planB) { D.amount = 0; D.rabt = null; D.pbhas = null; } S.haptic(8); c.redraw(false); c.refresh(); return; }
         if (a) { D.planB = false; D.amount = Number(a.dataset.v); S.haptic(6); markIn(body, 'amount', D.amount); const rs = $('#amRes', body); if (rs) rs.innerHTML = amRes(); c.refresh(); return; }
         if (m) { D.showMore = true; S.haptic(6); c.redraw(false); return; }
         if (l) { D.showMore = false; D.amount = 1; c.redraw(false); return; }
@@ -4695,6 +4711,7 @@ function startWizard(k, request) {
     body.onclick = (e) => {
       const t = e.target.closest('[data-set]'); if (!t) return;
       const key = t.dataset.set, v = t.dataset.v; S.haptic(6);
+      if (key === 'pbhas') { D.pbhas = v; D.rabt = v === 'no' ? 'none' : (D.rabt === 'none' ? null : D.rabt); c.redraw(false); c.refresh(); return; }
       D[key] = v; markIn(body, key, v); c.refresh();
     };
   };
@@ -4702,7 +4719,7 @@ function startWizard(k, request) {
     const pages = pagesOfDay(), dIdx = S.dayIdx(S.fromKey(D.k));
     const entry = {
       date: D.k, hijri: S.hijri(S.fromKey(D.k)), day: S.DAYS[dIdx],
-      listen: D.listen, amount: D.amount || 0, rabt: D.planB ? 'none' : D.rabt, planB: D.planB ? true : undefined, link: REDO && !hasStored ? (D.linkNone ? 'none' : 'yes') : D.link,
+      listen: D.listen, amount: D.amount || 0, rabt: D.rabt, planB: D.planB ? true : undefined, link: REDO && !hasStored ? (D.linkNone ? 'none' : 'yes') : D.link,
       rev: D.rev === 'none' || !D.rev ? 'none' : D.rev,
       status: D.request ? 'pending' : 'ok', late: D.request, at: Date.now(), requestedAt: D.request ? Date.now() : null
     };
@@ -4914,9 +4931,10 @@ S.sheetZoom = (html) => {
   setTimeout(() => { const t = ov.querySelector('.svf2-tip'); if (t) t.classList.add('gone'); }, 3500);
 };
 const ABOUT_HTML = S.aboutHTML();
+document.addEventListener('click', (e) => { const f = e.target.closest('[data-fold]'); if (f && !e.target.closest('.foldb')) { S.haptic(4); f.classList.toggle('open'); } });
 function renderSettings() {
   const v = $('#v-settings'); if (!v || !st.me) return; const me = st.me;
-  const pt = posText(lastPosition()), pv = getPref('posView', 'juz'), li = linkInfo();
+  const pt = posText(lastPosition()), pv = getPref('posView', 'surah'), li = linkInfo();
   const chevron = ic.chevL.replace('<svg', '<svg class="chev"');
   v.innerHTML = `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>الإعدادات</h1><p>حسابك وتفضيلاتك</p></div></div>
     <div class="hero rise" style="--i:1;padding:18px"><div class="pattern pattern-l"></div>
@@ -4924,15 +4942,14 @@ function renderSettings() {
       <div class="grow"><div style="font-weight:700;font-size:18px">${esc(me.name)}</div></div></div></div>
     <div class="sec rise" style="--i:2"><h3>المظهر</h3></div>
     <div class="rise" style="--i:3">${S.themePickerHTML()}</div>
-    <div class="sec rise" style="--i:3"><h3>لون التطبيق</h3><span class="tiny faint">${(PALS.find(([k]) => k === getPref('pal', 'emerald')) || PALS[0])[1]}</span></div>
-    <div class="rise" style="--i:3">${palHTML()}</div>
+    <div class="list rise" style="--i:3"><div class="li fold" data-fold><span class="lic">${ic.eye}</span><span class="grow"><span class="t">لون التطبيق</span><br><span class="s">${(PALS.find(([k]) => k === getPref('pal', 'emerald')) || PALS[0])[1]}</span></span><span class="fch">${chevron}</span><div class="foldb">${palHTML()}</div></div></div>
     <div class="sec rise" style="--i:4"><h3>الحفظ</h3></div>
     <div class="list rise" style="--i:5">
       ${me.khatim ? '' : `<div class="li"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ الكلي</span><br><span class="s">${allMemorized().size} صفحة</span></span></div>
-      <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.arrowL || ic.book}</span><span class="grow"><span class="t">مسار الحفظ</span><br><span class="s">${hifzDir() === 'up' ? 'تصاعدي: تُكمل السورة ثم تنتقل إلى ما قبلها' : 'تنازلي: من الفاتحة إلى الناس'}</span>
-        ${me.hifzDirReq ? `<div class="attn-note" style="margin-top:8px">طلب التغيير إلى المسار ${me.hifzDirReq.to === 'up' ? 'التصاعدي' : 'التنازلي'} بانتظار موافقة المشرف</div>` : ''}<div class="seg mini" style="margin-top:8px"><button data-hdir="down" class="${hifzDir() === 'down' ? 'on' : ''}">تنازلي</button><button data-hdir="up" class="${hifzDir() === 'up' ? 'on' : ''}">تصاعدي</button></div></span></div>`}
-      <div class="li" style="flex-wrap:wrap"><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span>
-        <div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></span></div>
+      <div class="li fold" data-fold><span class="lic">${ic.arrowL || ic.book}</span><span class="grow"><span class="t">مسار الحفظ</span><br><span class="s">${hifzDir() === 'up' ? 'تصاعدي: تُكمل السورة ثم تنتقل إلى ما قبلها' : 'تنازلي: من الفاتحة إلى الناس'}</span>
+        <div class="foldb">${me.hifzDirReq ? `<div class="attn-note" style="margin-top:8px">طلب التغيير إلى المسار ${me.hifzDirReq.to === 'up' ? 'التصاعدي' : 'التنازلي'} بانتظار موافقة المشرف</div>` : ''}<div class="seg mini" style="margin-top:8px"><button data-hdir="down" class="${hifzDir() === 'down' ? 'on' : ''}">تنازلي</button><button data-hdir="up" class="${hifzDir() === 'up' ? 'on' : ''}">تصاعدي</button></div></div></span><span class="fch">${chevron}</span></div>`}
+      <div class="li fold" data-fold><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span><br><span class="s">${{ juz: 'الجزء', page: 'الصفحة', surah: 'السورة' }[pv] || ''}</span>
+        <div class="foldb"><div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></div></span><span class="fch">${chevron}</span></div>
       <button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
       <button class="li tap" data-act="link"><span class="lic">${ic.link}</span><span class="grow"><span class="t">الربط العام</span><br><span class="s">${(me.khatim && me.track) ? (baseLinkPages().length ? 'صفحات ' + S.pageRanges(baseLinkPages()) : 'لا يوجد') : linkTxt(li)}</span></span>${chevron}</button>
     </div>
