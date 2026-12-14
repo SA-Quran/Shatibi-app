@@ -4103,7 +4103,8 @@ function subscribe() {
 const sorted = () => Object.keys(st.students).sort((a, b) => String(st.students[a].name).localeCompare(st.students[b].name, 'ar'));
 
 const atTxt = (id) => { let a = 0, l = 0; S.weekDates(st.wk).forEach((d) => { const day = (st.att || {})[S.dkey(d)] || {}; ['asr', 'maghrib'].forEach((p) => { const r = day[p] && day[p][id]; if (!r) return; if (r.s === 'l') l++; else if (r.s !== 'p') a++; }); }); return a || l ? ` · غياب ${a}${l ? ' · تأخر ' + l : ''}` : ''; };
-const weekTotal = (id) => S.rangeStats(S.weekDates(st.wk), st.logs[id] || {}, false);
+const sunThuDates = () => { const wd = S.weekDates(st.wk); return [wd[3], wd[4], wd[5], wd[6], S.addDays(wd[0], 7)]; };
+const weekTotal = (id) => S.rangeStats(sunThuDates(), st.logs[id] || {}, false);
 function xrow(id, i, noTest) {
   const s = st.students[id], ex = st.exams[id], sm = weekTotal(id);
   const sub = s.khatim && s.track === 'review' ? S.memoSub(s, st.logs[id]) : sm.total ? `حفظ ${S.fmtN(sm.total)} ${sm.total === 1 ? 'وجهاً' : sm.total === 2 ? 'وجهين' : sm.total <= 10 ? 'أوجه' : 'وجهاً'} هذا الأسبوع` : 'لم يحفظ هذا الأسبوع';
@@ -4202,11 +4203,13 @@ async function openExam(sid) {
   const getMine = () => { try { return JSON.parse(localStorage.getItem('xpre') || '[]'); } catch (e) { return []; } };
   const setMine = (a) => { try { localStorage.setItem('xpre', JSON.stringify(a.slice(0, 12))); } catch (e) {} };
   const draw = () => {
-    const sm = S.rangeStats(S.weekDates(st.wk), logs, six[st.wk] && six[st.wk].ans === 'yes');
+    const wd = S.weekDates(st.wk), sunThu = [wd[3], wd[4], wd[5], wd[6], S.addDays(wd[0], 7)];
+    const sm = S.rangeStats(sunThu, logs, six[st.wk] && six[st.wk].ans === 'yes');
+    sm.scope = `الاختبار من الأحد ${S.hijri(sunThu[0])} إلى الخميس ${S.hijri(sunThu[4])}`;
     const row = (k, title) => `<div class="xg"><div class="xg-t">${title}</div><div class="xg-c">${S.GRADES_BY[k].map((x) => `<button class="xgc tap ${g[k] === x ? 'on' : ''}" data-g="${k}" data-v="${x}">${x}</button>`).join('')}</div></div>`;
     const mine = getMine();
     sh.body.innerHTML = `
-      <div class="xsum xsum-s"><div class="xs-v">${sm.fromP ? `حفظ الأسبوع: من وجه <b>${S.fmtN(sm.fromP)}</b> إلى وجه <b>${S.fmtN(sm.toP)}</b>` : 'لا يوجد حفظ مسجّل'}${sm.total ? ` · ${S.pagesLabel(sm.total)}` : ''}</div></div>
+      <div class="xsum xsum-s"><div class="xs-v"><span class="tiny faint" style="display:block;margin-bottom:4px">${sm.scope}</span>${sm.fromP ? `حفظ الأحد إلى الخميس: من وجه <b>${S.fmtN(sm.fromP)}</b> إلى وجه <b>${S.fmtN(sm.toP)}</b>` : 'لا يوجد حفظ مسجّل من الأحد إلى الخميس'}${sm.total ? ` · ${S.pagesLabel(sm.total)}` : ''}</div></div>
       <div class="card flat" style="padding:6px 14px">${row('hifz', 'الحفظ · ٧٠٪')}${row('tajweed', 'التجويد · ١٥٪')}${row('perf', 'الأداء · ١٥٪')}</div>
       <div class="card flat xpc"><div class="pgauge" id="xGauge" style="width:104px;height:104px">${gauge(g.percent)}</div>
         <div class="grow"><div class="xpc-o" id="xOv">${g.percent != null ? 'التقدير: ' + overallOf(g.percent) : 'اختر التقييمات الثلاثة'}</div>
@@ -4231,7 +4234,7 @@ async function save(sid, s, g, sm, sh) {
     hifz: g.hifz, tajweed: g.tajweed, perf: g.perf, overall: g.overall, percent: g.percent,
     notes: String(g.notes || '').trim(), examiner: String(g.examiner).trim(),
     date: S.todayKey(), hijri: S.hijri(new Date()),
-    wk: st.wk, range: sm.fromP ? `من الوجه ${sm.fromP} إلى الوجه ${sm.toP}` : 'لا يوجد حفظ',
+    wk: st.wk, scope: 'sun-thu', range: (sm.scope ? sm.scope + ' · ' : '') + (sm.fromP ? `من الوجه ${sm.fromP} إلى الوجه ${sm.toP}` : 'لا يوجد حفظ'),
     summary: { total: sm.total, days: sm.counted, fromP: sm.fromP || 0, toP: sm.toP || 0 }
   };
   try {
