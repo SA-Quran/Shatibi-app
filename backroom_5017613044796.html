@@ -1667,6 +1667,16 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 <script>(function(){var w=window.scrollTo.bind(window);window.scrollTo=function(a,b){var sh=document.querySelector('.shell');if(!sh)return w(a,b);var t=(a&&typeof a==='object')?(a.top||0):(b||0);try{sh.scrollTo({top:t,behavior:(a&&a.behavior)||'auto'})}catch(e){sh.scrollTop=t}}})();</script>
 <style id="u23z">.svf2-bar .zb,[class*="svf2"] .zb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:6px 8px;border-radius:12px;line-height:1.1}.zb b{font-size:18px}.zb small{font-size:10.5px;font-weight:700;opacity:.95;white-space:nowrap}</style>
 <style id="u24f">details.palfold{margin:14px 0 0;border:1px solid var(--line,#dfe6e2);border-radius:16px;background:var(--surface,#fff);overflow:hidden}details.palfold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}details.palfold>summary::-webkit-details-marker{display:none}details.palfold>summary::after{content:"‹";font-size:22px;transition:transform .25s;transform:rotate(-90deg)}details.palfold[open]>summary::after{transform:rotate(90deg)}details.palfold>.pbody{padding:0 14px 14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.stg>div{background:var(--surface,#fff);border:1px solid var(--line,#dfe6e2);border-radius:16px;padding:14px 6px;text-align:center}.stg b{display:block;font-size:26px;color:var(--brand,#0f5b4d);line-height:1.1}.stg span{font-size:11.5px;color:var(--ink-2,#5b6b66)}.stg .w b{color:#a8741a}.stg .r b{color:#b3382c}</style>
+<style id="u25">
+.tabbar{left:0!important;right:0!important;transform:none!important;bottom:0!important;width:100%!important;max-width:none!important;height:calc(66px + var(--sab))!important;padding:6px 12px var(--sab)!important;border-radius:0!important;border:0!important;border-top:1px solid var(--line-2,var(--line))!important;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 -8px 20px -16px rgba(0,0,0,.45)!important;gap:4px!important}
+.tabbar .pill{top:6px!important;bottom:calc(var(--sab) + 6px)!important;right:12px!important;width:calc((100% - 24px - (var(--n,4) - 1) * 4px) / var(--n,4))!important}
+.shell{padding-bottom:calc(var(--sab) + 96px)!important}.shell.no-nav{padding-bottom:calc(var(--sab) + 32px)!important}
+html,body{background:var(--bg,var(--surface))}
+.view.on{animation:viewIn2 .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes viewIn2{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.theme-pick{margin-bottom:18px!important}
+details.palfold{margin-top:24px!important}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -1963,7 +1973,7 @@ S.notesSheet = () => {
   const draw = () => {
     const items = Object.entries(S.NOTES.list || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     sh.body.querySelector('#nsB').innerHTML = items.length
-      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${(n.type === 'track' || n.type === 'hdir') && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
+      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${(n.type === 'track' || n.type === 'hdir' || n.type === 'rng') && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
       : '<div class="empty"><h4>لا توجد إشعارات</h4><p>تظهر هنا إضافة الطلاب وطلبات الانضمام.</p></div>';
   };
   S._notesRedraw = draw; draw();
@@ -1973,6 +1983,13 @@ S.notesSheet = () => {
     const ok = e.target.closest('[data-tok]'), no = e.target.closest('[data-tno]');
     if (ok || no) {
       const id = (ok || no).dataset.tok || (ok || no).dataset.tno, nt = S.NOTES.list[id]; if (!nt) return;
+      if (nt.type === 'rng') {
+        try { const rq = await S.get('students/' + nt.sid + '/rangeReq/' + nt.kind, 12000), up = {}; up['students/' + nt.sid + '/rangeReq/' + nt.kind] = null; up['adminNotes/' + id] = null;
+          if (ok && rq) { if (nt.kind === 'memo') up['students/' + nt.sid + '/baseMemo'] = rq.pages || null; else { up['students/' + nt.sid + '/baseLink'] = rq.link || null; if (rq.revLink != null) up['students/' + nt.sid + '/revLink'] = rq.revLink; } }
+          await S.ref().update(up);
+          S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تعديل ' + (nt.kind === 'memo' ? 'المحفوظ السابق' : 'الربط العام') : 'لم تتم الموافقة على تعديل ' + (nt.kind === 'memo' ? 'المحفوظ السابق' : 'الربط العام'), role: 'admin', by: 'المشرف' }).catch(() => {}); S.toast(ok ? 'تمت الموافقة' : 'تم الرفض'); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+        return;
+      }
       if (nt.type === 'hdir') {
         try { const up = {}; up['students/' + nt.sid + '/hifzDirReq'] = null; if (ok) up['students/' + nt.sid + '/hifzDir'] = nt.to; up['adminNotes/' + id] = null; await S.ref().update(up);
           S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تغيير مسار الحفظ' : 'لم تتم الموافقة على تغيير مسار الحفظ', role: 'admin', by: 'المشرف' }).catch(() => {}); S.toast(ok ? 'تمت الموافقة' : 'تم الرفض'); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
@@ -2452,7 +2469,7 @@ S.reportHTML = ({ name, wk, week, exam }) => {
 const loadScript = (src) => new Promise((res, rej) => { if (S.$(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل مكتبة التصدير، تحقق من الإنترنت')); document.head.appendChild(s); });
 S.loadScript = loadScript;
 // رقم الجوال: أرقام فقط، والصفر الأول يُستبدل برمز السعودية 966
-S.normPhone = (raw) => { let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); return d; };
+S.normPhone = (raw) => { let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
 S.validPhone = (raw) => { const d = S.normPhone(raw); return d.length >= 9 && d.length <= 15; };
 S.waLink = (phone, text) => 'https://wa.me/' + S.normPhone(phone) + (text ? '?text=' + encodeURIComponent(text) : '');
 S.LIBS = {
@@ -2821,7 +2838,7 @@ S.phoneProblem = (raw) => {
   return '';
 };
 S.validPhone = (raw) => !S.phoneProblem(raw);
-S.normPhone = (raw) => { let d = S.asciiDigits(raw).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); return d; };
+S.normPhone = (raw) => { let d = S.asciiDigits(raw).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
 S.PASS_HINT = '8 أحرف على الأقل، وفيها حرف كبير وصغير ورقم';
 S.passProblem = (p) => {
   p = String(p || '');
@@ -3833,6 +3850,17 @@ S.weeklyAttSheet = ({ students }) => {
   };
 };
 
+S.waCompose = (stu) => {
+  const key = 'wa.att.msg', def = 'السلام عليكم ورحمة الله وبركاته، أين أنت من الحلقة اليوم؟';
+  let m = def; try { m = localStorage.getItem(key) || def; } catch (e) {}
+  const sh = S.sheet({ title: 'رسالة واتساب إلى ' + S.esc(stu.name), html: `<p class="small muted" style="margin:0 0 8px">تُرسل إلى رقم الطالب نفسه، ويمكنك تعديل الرسالة.</p>
+    <textarea class="input" id="waM" rows="4" style="width:100%">${S.esc(m)}</textarea>
+    <button class="btn wa block tap" id="waGo" style="margin-top:12px">فتح واتساب</button>` });
+  sh.body.querySelector('#waGo').onclick = () => {
+    const t = sh.body.querySelector('#waM').value.trim(); try { localStorage.setItem(key, t || def); } catch (e) {}
+    const u = S.waLink(stu.phone, t); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  };
+};
 S.attendanceSheet = ({ students }) => {
   let dk = S.todayKey(), per = 'asr', data = {}, off = null, flt = 'all';
   const sh = S.sheet({ title: 'الحضور والغياب', full: true, html: '<div id="atB"></div>', onClose: () => off && off() });
@@ -3863,7 +3891,7 @@ S.attendanceSheet = ({ students }) => {
   };
   sh.el.addEventListener('click', (e) => {
     const wb = e.target.closest('[data-wa]');
-    if (wb) { const sid = wb.dataset.wa, ph = students[sid] && students[sid].phone; if (ph) window.open(S.waLink(ph, 'السلام عليكم ورحمة الله وبركاته، أين أنت اليوم من الحلقة؟'), '_blank', 'noopener'); return; }
+    if (wb) { const sid = wb.dataset.wa; if (students[sid] && students[sid].phone) S.waCompose(students[sid]); return; }
     const fb = e.target.closest('[data-f]'); if (fb) { flt = fb.dataset.f; draw(); return; }
     const d = e.target.closest('[data-d]'), p = e.target.closest('[data-p]'), ai = e.target.closest('[data-aid]');
     if (ai && !d && !p) { const id = ai.dataset.aid, g = (k) => (data && data[k] && data[k][id]) || null; S.sheet({ title: nm(id), html: `<p class="muted small" style="margin:0 0 10px">${S.DAYS[S.dayIdx(S.fromKey(dk))]} · ${S.hijri(S.fromKey(dk))}</p><div class="list">${S.ATT_PERIODS.map(([k, l]) => `<div class="li" style="flex-wrap:wrap"><div class="grow"><div class="s">${l}</div><div class="t" style="font-size:15px">${S.esc(S.attFull(g(k)))}</div>${g(k) && g(k).by ? `<div class="tiny faint">سجّله: ${S.esc(g(k).by)}</div>` : ''}</div></div>`).join('')}</div>` }); return; }
@@ -4572,7 +4600,6 @@ function renderSettings() {
     <div class="sec rise" style="--i:3"><h3>معلومات</h3></div>
     <div class="list rise" style="--i:4;margin-top:12px">
       <button class="li tap" data-a="att"><span class="lic">${ic.cal}</span><span class="grow t">الحضور والغياب</span></button>
-    <button class="li tap" data-a="wabulk"><span class="lic">${ic.send || ic.info}</span><span class="grow t">رسالة واتساب للجميع (تذكير)</span></button>
     <button class="li tap" data-a="wkatt"><span class="lic">${ic.pdf}</span><span class="grow t">الكشف الأسبوعي للحضور (PDF)</span></button>
       <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">${BR ? 'تغيير رمز الدخول' : 'تغيير كلمة المرور'}</span></button>
       <button class="li tap" data-a="prog"><span class="lic">${ic.pdf}</span><span class="grow t">برنامج التكرار للطباعة</span></button>

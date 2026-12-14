@@ -1842,6 +1842,8 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .li.fold{flex-wrap:wrap}
 </style>
 <style id="u24f">details.palfold{margin:14px 0 0;border:1px solid var(--line,#dfe6e2);border-radius:16px;background:var(--surface,#fff);overflow:hidden}details.palfold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}details.palfold>summary::-webkit-details-marker{display:none}details.palfold>summary::after{content:"‹";font-size:22px;transition:transform .25s;transform:rotate(-90deg)}details.palfold[open]>summary::after{transform:rotate(90deg)}details.palfold>.pbody{padding:0 14px 14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.stg>div{background:var(--surface,#fff);border:1px solid var(--line,#dfe6e2);border-radius:16px;padding:14px 6px;text-align:center}.stg b{display:block;font-size:26px;color:var(--brand,#0f5b4d);line-height:1.1}.stg span{font-size:11.5px;color:var(--ink-2,#5b6b66)}.stg .w b{color:#a8741a}.stg .r b{color:#b3382c}</style>
+<style id="u25s">.theme-pick{margin-bottom:18px!important}details.palfold{margin-top:24px!important}</style>
+<style id="u25h">.lkbox{display:flex;gap:10px;margin:6px 0}.lkbox>span{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.05);border:1px solid var(--line,#dfe6e2)}.lkbox small{font-size:11px;opacity:.7}.lkbox b{font-size:22px;line-height:1.2}</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -2608,7 +2610,7 @@ S.reportHTML = ({ name, wk, week, exam }) => {
 const loadScript = (src) => new Promise((res, rej) => { if (S.$(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل مكتبة التصدير، تحقق من الإنترنت')); document.head.appendChild(s); });
 S.loadScript = loadScript;
 // رقم الجوال: أرقام فقط، والصفر الأول يُستبدل برمز السعودية 966
-S.normPhone = (raw) => { let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); return d; };
+S.normPhone = (raw) => { let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
 S.validPhone = (raw) => { const d = S.normPhone(raw); return d.length >= 9 && d.length <= 15; };
 S.waLink = (phone, text) => 'https://wa.me/' + S.normPhone(phone) + (text ? '?text=' + encodeURIComponent(text) : '');
 S.LIBS = {
@@ -2979,7 +2981,7 @@ S.phoneProblem = (raw) => {
   return '';
 };
 S.validPhone = (raw) => !S.phoneProblem(raw);
-S.normPhone = (raw) => { let d = S.asciiDigits(raw).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); return d; };
+S.normPhone = (raw) => { let d = S.asciiDigits(raw).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
 S.PASS_HINT = '8 أحرف على الأقل، وفيها حرف كبير وصغير ورقم';
 S.passProblem = (p) => {
   p = String(p || '');
@@ -4317,7 +4319,7 @@ function renderHome() {
     <div class="hero rise">
       <div class="pattern pattern-l"></div>
       <div class="row between" style="align-items:center">
-        <div class="row" style="gap:12px"><img class="hero-logo" src="${S.CONFIG.LOGO}" alt=""><div style="min-width:0"><div class="greet">${now.getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}</div><p class="name" style="margin:0">${esc(me.name)}</p></div></div>
+        <div class="row" style="gap:12px"><img class="hero-logo" src="${S.CONFIG.LOGO}" alt=""><div style="min-width:0"><div class="greet">مجمع حلقات الإمام الشاطبي</div><p class="name" style="margin:0">${esc(me.name)}</p></div></div>
         <div class="row" style="gap:8px"><button class="icon-btn glass tap" id="bellBtn" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unreadInbox() ? `<span class="bdot">${unreadInbox()}</span>` : ''}</button>
         <button class="icon-btn glass tap" id="themeQuick" aria-label="المظهر">${S.theme.get() === 'dark' ? ic.sun : ic.moon}</button>
       </div>
@@ -4328,9 +4330,9 @@ function renderHome() {
     ${isK && me.track === 'review' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="mnhaj"><div class="row between"><b>منهج المراجعة</b><span class="badge info">${fs.n} من 7${fs.cycles ? ' · الدورة ' + (fs.cycles + 1) : ''}</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></button>` : ''}
     <div class="tiles rise" style="--i:1">
       ${isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
-      <button class="tile light tap tbtn" data-open="week"><span class="tk">هذا الأسبوع</span><span class="wk2">${isK ? '' : `<span><b class="tv">${weekPages(wk).size}</b><small>وجهاً حفظ</small></span>`}<span><b class="tv">${revW.done.length}</b><small>جزءاً مراجعة</small></span></span><span class="td">اضغط للتفاصيل</span></button>
-      <button class="tile light tap tbtn" data-open="link"><span class="tk">الربط العام</span><b class="tv sm">${li.count ? linkTxt({ count: li.count, ranges: li.ranges.slice(0, 2) }) + (li.ranges.length > 2 ? ' …' : '') : 'لا يوجد ربط بعد'}</b><span class="td">${li.count} صفحة · اضغط للتفاصيل</span></button>
-      <button class="tile light tap tbtn" data-open="rev"><span class="tk">المراجعة هذا الأسبوع</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
+      <button class="tile light tap tbtn" data-open="week"><span class="tk">هذا الأسبوع</span><b class="tv">${isK ? revW.done.length : weekPages(wk).size}</b><span class="td">${isK ? 'جزءاً مراجعة' : 'وجهاً محفوظاً'} · اضغط للتفاصيل</span></button>
+      <button class="tile light tap tbtn" data-open="link"><span class="tk">الربط العام</span>${li.count && li.ranges.length === 1 ? `<span class="lkbox"><span><small>من</small><b>${li.ranges[0][0]}</b></span><span><small>إلى</small><b>${li.ranges[0][1]}</b></span></span>` : `<b class="tv sm">${li.count ? linkTxt({ count: li.count, ranges: li.ranges.slice(0, 2) }) + (li.ranges.length > 2 ? ' …' : '') : 'لا يوجد ربط بعد'}</b>`}<span class="td">${li.count} صفحة · اضغط للتفاصيل</span></button>
+      <button class="tile light tap tbtn" data-open="rev"><span class="tk">أجزاء المراجعة</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
     </div>
     ${sixCard}
     ${ex ? `<div class="sec rise" style="--i:5"><h3>نتيجة الاختبار الأسبوعي</h3></div>${S.examCardHTML(ex, false)}` : ''}
@@ -4339,13 +4341,11 @@ function renderHome() {
       <span class="grow"><b>نسيت يوماً سابقاً</b><span>اختر اليوم بالتاريخ الهجري وأرسل إحصائيته كطلب يُراجعه المشرف</span></span>
       ${ic.chevL.replace('<svg', '<svg class="chev"')}
     </button>
-    <div class="sec rise" style="--i:6"><h3>أسبوعك</h3><span class="tiny faint">${S.weekRangeLong(wk).replace(/^من الخميس /, '')}</span></div>
-    <div class="weekstrip rise" style="--i:6">${weekStrip}</div>`;
+`;
   $('#ctaBtn').onclick = () => { S.haptic(); openDay(tk); };
   $('#themeQuick').onclick = () => { S.theme.toggle(); renderHome(); };
   $('#bellBtn').onclick = () => { S.haptic(); openInbox(); renderHome(); };
   $('#missedBtn').onclick = () => { S.haptic(); openMissedPicker(); };
-  $$('[data-day]', v).forEach((b) => (b.onclick = () => openDay(b.dataset.day)));
   $$('[data-act-m]', v).forEach((b) => (b.onclick = () => { S.haptic(); const t = document.createElement('button'); t.dataset.act = 'fami'; /* يفتح الجدول */ document.dispatchEvent(new CustomEvent('openfami')); }));
   $$('[data-open]', v).forEach((b) => (b.onclick = () => { S.haptic(); openTileDetail(b.dataset.open); }));
   $$('[data-six]', v).forEach((b) => (b.onclick = () => answerSix(b.dataset.six)));
@@ -5001,7 +5001,7 @@ function renderSettings() {
   };
 }
 function editPosition() {
-  const sh = S.sheet({ title: 'موضع الوقوف', full: true, html: `<p class="muted small" style="margin-top:0">اضغط الصفحة التي تقف عندها</p><div id="ePick"></div><button class="btn primary block tap" id="eSave" style="margin-top:14px">حفظ</button>` });
+  const sh = S.sheet({ title: 'موضع الوقوف', full: true, html: `<p class="muted small" style="margin-top:0">اضغط الصفحة التي تقف عندها</p><div id="ePick"></div><button class="btn primary block tap" id="eSave" style="margin-top:14px">إرسال الطلب للمشرف</button>` });
   let cur = lastPosition() ? lastPosition().page : null;
   gridPick($('#ePick', sh.el), { cur, onPick: (p) => { cur = p; } });
   $('#eSave', sh.el).onclick = async (e) => {
@@ -5017,14 +5017,19 @@ function editRange(kind, title, lead) {
   const sh = S.sheet({ title, full: true, html: `<p class="muted small" style="margin-top:0">${lead}</p><div id="rEd"></div>
     <button class="btn primary block tap" id="eSave" style="margin-top:14px">حفظ</button>` });
   rangeEditor($('#rEd', sh.el), R, null);
+  { const pend = me.rangeReq && me.rangeReq[kind]; if (pend) sh.el.querySelector('#rEd').insertAdjacentHTML('beforebegin', '<div class="attn-note" style="margin-bottom:10px">لديك طلب سابق بانتظار موافقة المشرف، وإرسال طلب جديد يستبدله.</div>'); }
   $('#eSave', sh.el).onclick = async (e) => {
     e.target.classList.add('loading');
     const pages = {}; [...R.set].forEach((p) => (pages[p] = true));
-    const up = {};
-    if (kind === 'memo') up[`students/${st.sid}/baseMemo`] = Object.keys(pages).length ? pages : null;
-    else up[`students/${st.sid}/baseLink`] = R.set.size ? { from: R.from || Math.min(...R.set), to: R.to || Math.max(...R.set), since: me.baseLink && me.baseLink.since ? me.baseLink.since : todayKey(), pages } : null;
-    if (kind === 'link' && me.khatim && me.track) up[`students/${st.sid}/revLink`] = R.set.size > 0;
-    try { const r = await S.commit(S.ref().update(up)); sh.close(); r.queued ? S.queuedToast() : S.toast('تم الحفظ'); }
+    const req = kind === 'memo' ? { pages: Object.keys(pages).length ? pages : null }
+      : { link: R.set.size ? { from: R.from || Math.min(...R.set), to: R.to || Math.max(...R.set), since: me.baseLink && me.baseLink.since ? me.baseLink.since : todayKey(), pages } : null, revLink: (me.khatim && me.track) ? R.set.size > 0 : null };
+    req.at = Date.now();
+    /* التغيير لا يُطبَّق مباشرة: يُرسل طلباً ينتظر موافقة المشرف */
+    try {
+      await S.commit(S.ref(`students/${st.sid}/rangeReq/${kind}`).set(req));
+      S.pushNote('rng', `طلب تعديل ${kind === 'memo' ? 'المحفوظ السابق' : 'الربط العام'}: ${me.name}`, { sid: st.sid, kind });
+      sh.close(); S.toast('أُرسل الطلب إلى المشرف وبانتظار موافقته', 'ok', 4200);
+    }
     catch (ex) { e.target.classList.remove('loading'); S.toast(S.errMsg(ex), 'bad'); }
   };
 }
