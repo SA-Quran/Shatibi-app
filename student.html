@@ -1807,6 +1807,18 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .ftab{display:grid;gap:6px;margin:10px 0}.fr{display:grid;grid-template-columns:44px 1fr 1fr 78px;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f4f7f5);font-size:13.5px;animation:itemUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 60ms)}
 .fr.fh{background:var(--brand);color:#fff;font-weight:800;animation:none}.fr b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime-soft);color:var(--brand)}
 </style>
+<style id="u26">
+.fami-note{min-width:0}
+.fami-note .qp{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;padding:10px 0 2px}
+.fami-note .qpc{min-width:0!important;width:100%;flex:none;touch-action:manipulation;cursor:pointer;position:relative;z-index:1;min-height:52px}
+.fami-note .qpc:last-child:nth-child(odd){grid-column:1/-1}
+.fami-note .qpc span{white-space:normal;line-height:1.5}
+.plan-opt{display:flex;gap:12px;align-items:center;width:100%;padding:15px 16px;border-radius:18px;border:1.5px solid var(--line-2);background:var(--surface);text-align:right;margin-top:10px;transition:.25s}
+.plan-opt b{display:block;font-size:15.5px}.plan-opt small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.plan-opt.on{border-color:var(--lime);background:var(--lime-soft);box-shadow:0 0 0 4px var(--lime-soft)}
+.plan-opt .pk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);margin-right:auto;flex:none;display:grid;place-items:center}
+.plan-opt.on .pk{background:var(--lime);border-color:var(--lime)}
+</style>
 <style id="u22c">
 .kopts{perspective:900px}
 .kopt{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .3s;position:relative;will-change:transform}
@@ -2957,7 +2969,7 @@ document.addEventListener('click', (e) => {
   S.$$('.pals [data-pal]').forEach((x) => x.classList.toggle('on', x === b));
 });
 
-S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, revDir, revJuz, khatim, track, revLink, hifzDir }) => {
+S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, revDir, revJuz, khatim, track, revLink, hifzDir, plan }) => {
   const nk = S.nameKey(name);
   const sid = S.ref('students').push().key;
   const r = await S.ref('names/' + nk).transaction((cur) => (cur && cur !== sid ? undefined : sid));
@@ -2971,6 +2983,7 @@ S.createStudentV2 = async ({ name, password, phone, memo, memoJuz, stop, link, r
   };
   if (revLink !== undefined) data.revLink = !!revLink;
   if (hifzDir) data.hifzDir = hifzDir;
+  if (plan) data.plan = plan;
   if (stop) data.position = { page: stop, surah: S.surahOfPage(stop), at: now };
   if (link && link.length) { const pages = {}; link.forEach((p) => (pages[p] = true)); data.baseLink = { from: link[0], to: link[link.length - 1], since: today, pages }; }
   try { await S.ref('students/' + sid).set(data); }
@@ -3690,6 +3703,22 @@ function famiState() {
   });
   return { n, cycles, left: [...pend] };
 }
+const planOf = () => { const l = st.sid ? getPref('plan.' + st.sid, '') : ''; if (l === 'general' || l === 'fami') return l; return st.me && (st.me.plan === 'general' || st.me.plan === 'fami') ? st.me.plan : 'fami'; };
+const planChosen = () => !!(st.sid && (getPref('plan.' + st.sid, '') || (st.me && st.me.plan)));
+const planName = (v) => (v === 'general' ? 'المراجعة العامة' : 'فمي بشوق');
+function openPlanSheet(first) {
+  let cur = planOf();
+  const draw = () => `<p class="small muted" style="margin-top:0">${first ? 'اختر خطة المراجعة التي تسير عليها. يمكنك تغييرها لاحقاً من الإعدادات.' : 'اختر خطة المراجعة، ويمكنك تغييرها في أي وقت.'}</p>
+    <button class="plan-opt tap ${cur === 'fami' ? 'on' : ''}" data-pl="fami"><span><b>فمي بشوق</b><small>منهج المراجعة على سبعة أقسام، مع اختصارات جاهزة لكل قسم</small></span><span class="pk">${cur === 'fami' ? S.ic.check : ''}</span></button>
+    <button class="plan-opt tap ${cur === 'general' ? 'on' : ''}" data-pl="general"><span><b>المراجعة العامة</b><small>راجع الأجزاء التي تشاء بلا منهج محدد</small></span><span class="pk">${cur === 'general' ? S.ic.check : ''}</span></button>
+    <button class="btn primary block tap" id="plSave" style="margin-top:16px">حفظ الخطة</button>`;
+  const sh = S.sheet({ title: 'خطة المراجعة', html: draw() });
+  const body = sh.el.querySelector('.sh-body');
+  body.onclick = (e) => {
+    const o = e.target.closest('[data-pl]'); if (o) { cur = o.dataset.pl; S.haptic(6); body.innerHTML = draw(); return; }
+    if (e.target.closest('#plSave')) { setPref('plan.' + st.sid, cur); sh.close(); S.toast('تم اختيار خطة ' + planName(cur)); refresh(); }
+  };
+}
 const famiDay = (n) => { const [a, b] = FAMI[Math.max(1, Math.min(7, n)) - 1]; return { n, a: S.SURAHS[a], b: S.SURAHS[b], from: S.SURAH_START[a], to: surahEnd(b) }; };
 const juzChips = (set, attr) => Array.from({ length: 30 }, (_, i) => `<button class="chip tap num ${set.has(i + 1) ? 'on' : ''}" ${attr}="${i + 1}">${i + 1}</button>`).join('');
 const markIn = (root, key, v) => root.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
@@ -4172,11 +4201,12 @@ function setupFlow(acc) {
   let W0 = null;
   W0 = openWizard({
     title: 'إعداد حسابك', sub: 'مرة واحدة فقط', finishLabel: 'إنشاء الحساب',
-    ids: () => (S0.kind === 'khatim' ? (S0.track === 'review' || S0.track === 'redo' ? ['kind', 'track', 'rlink', 'confirm'] : ['kind', 'track']) : ['kind', 'memo', 'stop', 'link', 'confirm']),
-    valid: (id) => (id === 'kind' ? !!S0.kind : id === 'track' ? (S0.track === 'redo' || S0.track === 'review') : id === 'stop' ? !!S0.stop : id === 'link' ? (S0.lnone || S0.link.set.size > 0) : id === 'rlink' ? (S0.rl === 'none' || (S0.rl === 'yes' && S0.link.set.size > 0)) : true), dirty: () => true,
+    ids: () => (S0.kind === 'khatim' ? (S0.track === 'review' ? ['kind', 'track', 'plan', 'rlink', 'confirm'] : S0.track === 'redo' ? ['kind', 'track', 'rlink', 'confirm'] : ['kind', 'track']) : ['kind', 'memo', 'stop', 'link', 'confirm']),
+    valid: (id) => (id === 'kind' ? !!S0.kind : id === 'track' ? (S0.track === 'redo' || S0.track === 'review') : id === 'plan' ? !!S0.plan : id === 'stop' ? !!S0.stop : id === 'link' ? (S0.lnone || S0.link.set.size > 0) : id === 'rlink' ? (S0.rl === 'none' || (S0.rl === 'yes' && S0.link.set.size > 0)) : true), dirty: () => true,
     html: (id) => {
       const kopt = (k, v, cur, big, small) => `<button class="kopt tap ${cur === v ? 'on' : ''}" data-${k}="${v}"><i class="ki">${v === 'khatim' ? ic.sparkles : v === 'hifz' ? ic.book : ic.pen}</i><b>${big}</b><span>${small}</span></button>`;
       if (id === 'kind') return `<span class="step-k">البداية</span><h2>ما حالتك مع حفظ القرآن؟</h2><div class="kopts">${kopt('kind', 'hifz', S0.kind, 'أحفظ حالياً', 'لم أختم القرآن بعد')}${kopt('kind', 'khatim', S0.kind, 'ختمت القرآن', 'أنا خاتم للقرآن كاملاً')}</div>`;
+      if (id === 'plan') return `<span class="step-k">خطة المراجعة</span><h2>أي خطة تسير عليها؟</h2><p class="lead">اختر طريقة مراجعتك، ويمكنك تغييرها لاحقاً من الإعدادات</p><div class="kopts one">${kopt('plan', 'fami', S0.plan, 'فمي بشوق', 'منهج المراجعة على سبعة أقسام مع اختصارات جاهزة')}${kopt('plan', 'general', S0.plan, 'المراجعة العامة', 'تراجع الأجزاء التي تشاء بلا منهج محدد')}</div>`;
       if (id === 'track') return `<span class="step-k">المسار</span><h2>ما هو مسارك؟</h2><p class="lead">اختر المسار الذي تسير عليه بعد الختم</p><div class="kopts one">${kopt('track', 'thabit', S0.track, '١ · برنامج التثبيت', 'تطبيق مستقل يظهر قريباً بإذن الله')}${kopt('track', 'redo', S0.track, '٢ · أعيد البرنامج على الأوجه غير المتقنة', 'تختار الوجه الذي أتقنته اليوم بلا ترتيب ولا تمشي على ٦٠٤ وجه')}${kopt('track', 'review', S0.track, '٣ · مراجعة فقط', 'تسجّل الأجزاء التي راجعتها كل يوم والربط العام إن وُجد')}</div>${S0.track === 'thabit' ? '<div class="attn-note">برنامج التثبيت سيكون تطبيقاً مستقلاً يظهر قريباً بإذن الله، وليس ضمن هذا التطبيق. اختر مساراً آخر لإنشاء حسابك الآن، أو عُد إلينا حين يصدر التطبيق.</div>' : ''}`;
       if (id === 'memo') return `<span class="step-k">المحفوظ السابق</span>
         <h2>${!S0.juzSet.size ? 'اضغط الجزء الأول' : S0.to == null ? 'اضغط الجزء الأخير' : 'أضف أجزاء أخرى أو ألغِ منها'}</h2>
@@ -4205,16 +4235,17 @@ function setupFlow(acc) {
         ${r(null, 'الاسم', esc(S0.acc.name))}
         ${r(0, 'الحالة', S0.kind === 'khatim' ? 'خاتم للقرآن' : 'أحفظ حالياً')}
         ${S0.kind === 'khatim' ? '' : r(1, 'المحفوظ السابق', sortedJuz().length ? `من الجزء ${sortedJuz()[0]} إلى الجزء ${sortedJuz()[sortedJuz().length - 1]} · ${sortedJuz().length} جزءاً` : 'لا يوجد')}
-        ${S0.kind === 'khatim' ? r(1, 'المسار', S0.track === 'review' ? 'مراجعة فقط' : 'أعيد البرنامج على الأوجه غير المتقنة') : r(2, 'موضع الوقوف', S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد') + r(2, 'مسار الحفظ', S0.dir === 'up' ? 'تصاعدي · سورة سورة' : 'تنازلي · من الفاتحة إلى الناس')}
+        ${S0.kind === 'khatim' ? r(1, 'المسار', S0.track === 'review' ? 'مراجعة فقط · ' + planName(S0.plan) : 'أعيد البرنامج على الأوجه غير المتقنة') : r(2, 'موضع الوقوف', S0.stop ? pageTxt(S0.stop) : 'لم يُحدَّد') + r(2, 'مسار الحفظ', S0.dir === 'up' ? 'تصاعدي · سورة سورة' : 'تنازلي · من الفاتحة إلى الناس')}
         ${S0.kind === 'khatim' ? r(2, 'الربط العام', S0.rl === 'yes' && S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد') : ''}
         ${S0.kind === 'khatim' ? '' : r(3, 'الربط', S0.link.set.size ? rangeOf([...S0.link.set]).map(rangeTxt).join('، ') : 'لا يوجد')}`;
     },
     bind: (id, body, c) => {
       body.onclick = null;
-      if (id === 'kind' || id === 'track') body.onclick = (e) => {
-        const k = e.target.closest('[data-kind]'), th = e.target.closest('[data-track]');
+      if (id === 'kind' || id === 'track' || id === 'plan') body.onclick = (e) => {
+        const k = e.target.closest('[data-kind]'), th = e.target.closest('[data-track]'), pl = e.target.closest('[data-plan]');
         if (k) { S0.kind = k.dataset.kind; if (S0.kind !== 'khatim') S0.track = null; }
         else if (th) S0.track = th.dataset.track;
+        else if (pl) { S0.plan = pl.dataset.plan; S.haptic(6); c.redraw(false); c.refresh(); return; }
         else return;
         if (S0.kind === 'khatim') { S0.juzSet = new Set(pageSpan(1, 30)); S0.from = 1; S0.to = 30; } else if (k) { S0.juzSet = new Set(); S0.from = S0.to = null; }
         S.haptic(6); c.redraw(false); c.refresh();
@@ -4269,7 +4300,7 @@ function setupFlow(acc) {
         memo: [...juzPages()], memoJuz: sortedJuz(), stop: S0.stop,
         link: S0.link.set.size && (S0.kind !== 'khatim' || S0.rl === 'yes') ? [...S0.link.set].sort((a, b) => a - b) : null,
         revLink: S0.kind === 'khatim' ? S0.rl === 'yes' : undefined,
-        revDir: 'up', revJuz: 1, khatim: S0.kind === 'khatim', track: S0.kind === 'khatim' ? S0.track : null, hifzDir: S0.kind === 'khatim' ? undefined : S0.dir
+        revDir: 'up', revJuz: 1, khatim: S0.kind === 'khatim', track: S0.kind === 'khatim' ? S0.track : null, plan: S0.kind === 'khatim' && S0.track === 'review' ? S0.plan : undefined, hifzDir: S0.kind === 'khatim' ? undefined : S0.dir
       });
       close(); loginDone(res.sid, res.data, true);
     }
@@ -4339,7 +4370,8 @@ function renderHome() {
       <div class="datebox"><div><div class="d1">${S.DAYS[dIdx]} · ${S.hijri(now)}</div><div class="d2">${now.toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' })} م</div></div></div>
       <div class="cta">${cta}</div>
     </div>
-    ${isK && me.track === 'review' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="mnhaj"><div class="row between"><b>منهج المراجعة</b><span class="badge info">${fs.n} من 7${fs.cycles ? ' · الدورة ' + (fs.cycles + 1) : ''}</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></button>` : ''}
+    ${isK && me.track === 'review' && planOf() === 'general' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="plan"><div class="row between"><b>خطة المراجعة</b><span class="badge info">المراجعة العامة</span></div><p class="fami-r">راجع الأجزاء التي تشاء</p></button>` : ''}
+    ${isK && me.track === 'review' && planOf() === 'fami' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="mnhaj"><div class="row between"><b>منهج المراجعة</b><span class="badge info">${fs.n} من 7${fs.cycles ? ' · الدورة ' + (fs.cycles + 1) : ''}</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></button>` : ''}
     <div class="tiles rise" style="--i:1">
       ${isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       <button class="tile light tap tbtn" data-open="week"><span class="tk">هذا الأسبوع</span><b class="tv">${isK ? revW.done.length : weekPages(wk).size}</b><span class="td">${isK ? 'جزءاً مراجعة' : 'وجهاً محفوظاً'} · اضغط للتفاصيل</span></button>
@@ -4358,7 +4390,8 @@ function renderHome() {
   $('#themeQuick').onclick = () => { S.theme.toggle(); renderHome(); };
   $('#bellBtn').onclick = () => { S.haptic(); openInbox(); renderHome(); };
   $('#missedBtn').onclick = () => { S.haptic(); openMissedPicker(); };
-  $$('[data-act-m]', v).forEach((b) => (b.onclick = () => { S.haptic(); const t = document.createElement('button'); t.dataset.act = 'fami'; /* يفتح الجدول */ document.dispatchEvent(new CustomEvent('openfami')); }));
+  $$('[data-act-m]', v).forEach((b) => (b.onclick = () => { S.haptic(); if (b.dataset.actM === 'plan') return openPlanSheet(); document.dispatchEvent(new CustomEvent('openfami')); }));
+  if (isK && !planChosen() && !window.__planAsked) { window.__planAsked = true; setTimeout(() => { if (!S.$('.sheet')) openPlanSheet(true); }, 1000); }
   $$('[data-open]', v).forEach((b) => (b.onclick = () => { S.haptic(); openTileDetail(b.dataset.open); }));
   $$('[data-six]', v).forEach((b) => (b.onclick = () => answerSix(b.dataset.six)));
   S.refreshConn();
@@ -4769,7 +4802,7 @@ function startWizard(k, request) {
 
 /* ---------- ورقة اليوم لمن مساره «مراجعة فقط» ---------- */
 const boldNums = (t) => esc(String(t)).replace(/[\d٠-٩]+/g, (m) => '<b style="font-weight:900;font-size:1.12em">' + m + '</b>');
-const famiNote = () => { const fs = famiState(), d = famiDay(fs.n); return `<div class="fami-note"><b>منهج المراجعة · الجزء ${d.n} من 7</b><span>من سورة ${d.a} إلى سورة ${d.b}</span><small>اختر من الأجزاء أو السور، أو اضغط أحد أقسام المنهج:</small><div class="qp">${FAMI.map((_, i) => { const x = famiDay(i + 1); return `<button type="button" class="qpc tap ${x.n === fs.n ? 'cur' : ''}" data-qp="${x.n}"><b>${x.n}</b><span>${x.a} ← ${x.b}</span></button>`; }).join('')}</div></div>`; };
+const famiNote = () => { if (planOf() === 'general') return `<div class="fami-note"><b>المراجعة العامة</b><span>راجع الأجزاء التي تشاء</span></div>`; const fs = famiState(), d = famiDay(fs.n); return `<div class="fami-note"><b>منهج المراجعة · الجزء ${d.n} من 7</b><span>من سورة ${d.a} إلى سورة ${d.b}</span><small>اختر من الأجزاء أو السور، أو اضغط أحد أقسام المنهج:</small><div class="qp">${FAMI.map((_, i) => { const x = famiDay(i + 1); return `<button type="button" class="qpc tap ${x.n === fs.n ? 'cur' : ''}" data-qp="${x.n}"><b>${x.n}</b><span>${x.a} ← ${x.b}</span></button>`; }).join('')}</div></div>`; };
 function startReviewWizard(k, request) {
   const e = st.logs[k];
   const prev = e && (isCounted(e) || e.status === 'pending' || e.status === 'rejected') ? e : null;
@@ -4970,7 +5003,8 @@ function renderSettings() {
       <button class="li tap" data-act="program"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">ورقة الأسبوع الحالي</span><br><span class="s">تحميل الورقة كما تُطبع بصيغة PDF</span></span>${chevron}</button>
       <button class="li tap" data-act="blank"><span class="lic">${ic.download}</span><span class="grow"><span class="t">برنامج التكرار للطباعة</span><br><span class="s">النسخة الأصلية الفارغة للتعبئة اليدوية</span></span>${chevron}</button>
       <button class="li tap" data-act="guide"><span class="lic">${ic.info}</span><span class="grow"><span class="t">معلومات برنامج التكرار</span><br><span class="s">فكرة البرنامج وخطواته وقواعده</span></span>${chevron}</button>
-      ${me.khatim ? `<button class="li tap" data-act="fami"><span class="lic">${ic.book}</span><span class="grow"><span class="t">منهج المراجعة</span><br><span class="s">جدول التحزيب على سبعة أقسام</span></span>${chevron}</button>` : ''}
+      ${me.khatim && me.track === 'review' ? `<button class="li tap" data-act="plan"><span class="lic">${ic.sparkles}</span><span class="grow"><span class="t">خطة المراجعة</span><br><span class="s">${planName(planOf())} · اضغط للتغيير</span></span>${chevron}</button>` : ''}
+      ${me.khatim && planOf() === 'fami' ? `<button class="li tap" data-act="fami"><span class="lic">${ic.book}</span><span class="grow"><span class="t">منهج المراجعة</span><br><span class="s">جدول التحزيب على سبعة أقسام</span></span>${chevron}</button>` : ''}
     </div>
     <div class="sec rise" style="--i:8"><h3>الحساب</h3></div>
     <div class="list rise" style="--i:9">
@@ -5002,6 +5036,7 @@ function renderSettings() {
     if (act === 'program') exportReport('program', S.weekKey(new Date()), 'pdf', b);
     if (act === 'blank') downloadProgram(b);
     if (act === 'fami') openFami();
+    if (act === 'plan') openPlanSheet();
     if (false) S.sheet({ title: 'منهج المراجعة', full: true, html: `<p class="small muted" style="margin-top:0">مراجعة القرآن كاملاً على سبعة أقسام. تبقى عند القسم الحالي حتى تنتهي منه.</p>
       <div class="ftab"><div class="fr fh"><span>القسم</span><span>من سورة</span><span>إلى سورة</span><span>الصفحات</span></div>${FAMI.map((_, i) => { const d = famiDay(i + 1); return `<div class="fr" style="--i:${i}"><b>${d.n}</b><span>${d.a}</span><span>${d.b}</span><span>${d.from}–${d.to}</span></div>`; }).join('')}</div>
 ` });
