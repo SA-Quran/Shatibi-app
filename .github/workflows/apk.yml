@@ -42,7 +42,7 @@ jobs:
       - name: App icon
         run: |
           pip install pillow
-          python3 .github/icons.py "icons/${{ matrix.id }}-512.png" app/android/app/src/main/res
+          python3 .github/icons.py "icons/src/${{ matrix.id }}.png" app/android/app/src/main/res
       - name: Build debug APK
         working-directory: app/android
         run: ./gradlew assembleDebug --no-daemon
