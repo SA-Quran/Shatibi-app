@@ -1808,6 +1808,14 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .fr.fh{background:var(--brand);color:#fff;font-weight:800;animation:none}.fr b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime-soft);color:var(--brand)}
 </style>
 <style id="u26">
+.rp-pick .mush{grid-template-columns:repeat(4,1fr)!important;gap:12px!important}
+.rp-pick .mush .pg{height:54px!important;font-size:17px!important;border-radius:14px!important}
+.rp-pick .juz-grid{grid-template-columns:repeat(5,1fr)!important;gap:10px!important}
+.rp-pick .juz-grid .chip{height:48px!important}
+.rp-pick .mush .mh{grid-column:1/-1;margin:10px 0 2px}
+#rpRes .am-res{margin-top:16px}
+.am-list .amc{margin-bottom:10px}
+.hzg.c3 .hzb{padding:14px 6px;min-height:64px}
 .fami-note{min-width:0}
 .fami-note .qp{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;padding:10px 0 2px}
 .fami-note .qpc{min-width:0!important;width:100%;flex:none;touch-action:manipulation;cursor:pointer;position:relative;z-index:1;min-height:52px}
@@ -3705,12 +3713,12 @@ function famiState() {
 }
 const planOf = () => { const l = st.sid ? getPref('plan.' + st.sid, '') : ''; if (l === 'general' || l === 'fami') return l; return st.me && (st.me.plan === 'general' || st.me.plan === 'fami') ? st.me.plan : 'fami'; };
 const planChosen = () => !!(st.sid && (getPref('plan.' + st.sid, '') || (st.me && st.me.plan)));
-const planName = (v) => (v === 'general' ? 'المراجعة العامة' : 'فمي بشوق');
+const planName = (v) => (v === 'general' ? 'مراجعة حرة' : 'فمي بشوق');
 function openPlanSheet(first) {
   let cur = planOf();
   const draw = () => `<p class="small muted" style="margin-top:0">${first ? 'اختر خطة المراجعة التي تسير عليها. يمكنك تغييرها لاحقاً من الإعدادات.' : 'اختر خطة المراجعة، ويمكنك تغييرها في أي وقت.'}</p>
     <button class="plan-opt tap ${cur === 'fami' ? 'on' : ''}" data-pl="fami"><span><b>فمي بشوق</b><small>منهج المراجعة على سبعة أقسام، مع اختصارات جاهزة لكل قسم</small></span><span class="pk">${cur === 'fami' ? S.ic.check : ''}</span></button>
-    <button class="plan-opt tap ${cur === 'general' ? 'on' : ''}" data-pl="general"><span><b>المراجعة العامة</b><small>راجع الأجزاء التي تشاء بلا منهج محدد</small></span><span class="pk">${cur === 'general' ? S.ic.check : ''}</span></button>
+    <button class="plan-opt tap ${cur === 'general' ? 'on' : ''}" data-pl="general"><span><b>مراجعة حرة</b><small>راجع الأجزاء التي تشاء بلا منهج محدد</small></span><span class="pk">${cur === 'general' ? S.ic.check : ''}</span></button>
     <button class="btn primary block tap" id="plSave" style="margin-top:16px">حفظ الخطة</button>`;
   const sh = S.sheet({ title: 'خطة المراجعة', html: draw() });
   const body = sh.el.querySelector('.sh-body');
@@ -4206,7 +4214,7 @@ function setupFlow(acc) {
     html: (id) => {
       const kopt = (k, v, cur, big, small) => `<button class="kopt tap ${cur === v ? 'on' : ''}" data-${k}="${v}"><i class="ki">${v === 'khatim' ? ic.sparkles : v === 'hifz' ? ic.book : ic.pen}</i><b>${big}</b><span>${small}</span></button>`;
       if (id === 'kind') return `<span class="step-k">البداية</span><h2>ما حالتك مع حفظ القرآن؟</h2><div class="kopts">${kopt('kind', 'hifz', S0.kind, 'أحفظ حالياً', 'لم أختم القرآن بعد')}${kopt('kind', 'khatim', S0.kind, 'ختمت القرآن', 'أنا خاتم للقرآن كاملاً')}</div>`;
-      if (id === 'plan') return `<span class="step-k">خطة المراجعة</span><h2>أي خطة تسير عليها؟</h2><p class="lead">اختر طريقة مراجعتك، ويمكنك تغييرها لاحقاً من الإعدادات</p><div class="kopts one">${kopt('plan', 'fami', S0.plan, 'فمي بشوق', 'منهج المراجعة على سبعة أقسام مع اختصارات جاهزة')}${kopt('plan', 'general', S0.plan, 'المراجعة العامة', 'تراجع الأجزاء التي تشاء بلا منهج محدد')}</div>`;
+      if (id === 'plan') return `<span class="step-k">خطة المراجعة</span><h2>أي خطة تسير عليها؟</h2><p class="lead">اختر طريقة مراجعتك، ويمكنك تغييرها لاحقاً من الإعدادات</p><div class="kopts one">${kopt('plan', 'fami', S0.plan, 'فمي بشوق', 'منهج المراجعة على سبعة أقسام مع اختصارات جاهزة')}${kopt('plan', 'general', S0.plan, 'مراجعة حرة', 'تراجع الأجزاء التي تشاء بلا منهج محدد')}</div>`;
       if (id === 'track') return `<span class="step-k">المسار</span><h2>ما هو مسارك؟</h2><p class="lead">اختر المسار الذي تسير عليه بعد الختم</p><div class="kopts one">${kopt('track', 'thabit', S0.track, '١ · برنامج التثبيت', 'تطبيق مستقل يظهر قريباً بإذن الله')}${kopt('track', 'redo', S0.track, '٢ · أعيد البرنامج على الأوجه غير المتقنة', 'تختار الوجه الذي أتقنته اليوم بلا ترتيب ولا تمشي على ٦٠٤ وجه')}${kopt('track', 'review', S0.track, '٣ · مراجعة فقط', 'تسجّل الأجزاء التي راجعتها كل يوم والربط العام إن وُجد')}</div>${S0.track === 'thabit' ? '<div class="attn-note">برنامج التثبيت سيكون تطبيقاً مستقلاً يظهر قريباً بإذن الله، وليس ضمن هذا التطبيق. اختر مساراً آخر لإنشاء حسابك الآن، أو عُد إلينا حين يصدر التطبيق.</div>' : ''}`;
       if (id === 'memo') return `<span class="step-k">المحفوظ السابق</span>
         <h2>${!S0.juzSet.size ? 'اضغط الجزء الأول' : S0.to == null ? 'اضغط الجزء الأخير' : 'أضف أجزاء أخرى أو ألغِ منها'}</h2>
@@ -4370,7 +4378,7 @@ function renderHome() {
       <div class="datebox"><div><div class="d1">${S.DAYS[dIdx]} · ${S.hijri(now)}</div><div class="d2">${now.toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' })} م</div></div></div>
       <div class="cta">${cta}</div>
     </div>
-    ${isK && me.track === 'review' && planOf() === 'general' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="plan"><div class="row between"><b>خطة المراجعة</b><span class="badge info">المراجعة العامة</span></div><p class="fami-r">راجع الأجزاء التي تشاء</p></button>` : ''}
+    ${isK && me.track === 'review' && planOf() === 'general' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="plan"><div class="row between"><b>خطة المراجعة</b><span class="badge info">مراجعة حرة</span></div><p class="fami-r">راجع الأجزاء التي تشاء</p></button>` : ''}
     ${isK && me.track === 'review' && planOf() === 'fami' ? `<button class="card fami tap tbtn rise" style="--i:1;margin-bottom:12px;width:100%" data-act-m="mnhaj"><div class="row between"><b>منهج المراجعة</b><span class="badge info">${fs.n} من 7${fs.cycles ? ' · الدورة ' + (fs.cycles + 1) : ''}</span></div><p class="fami-r">من سورة <b>${fd.a}</b> إلى سورة <b>${fd.b}</b></p></button>` : ''}
     <div class="tiles rise" style="--i:1">
       ${isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
@@ -4622,9 +4630,9 @@ function startWizard(k, request) {
   const storedTxt = () => { const sl = storedLink(); return sl.pages.length ? 'صفحات ' + S.pageRanges(sl.pages) : `من صفحة ${sl.from} إلى صفحة ${sl.to}`; };
   if (REDO && !prev) {
     let mx = 0; for (const kk of Object.keys(st.logs)) { const ee = st.logs[kk]; if (kk < k && isCounted(ee) && ee.hifz) arr(ee.hifz.pages).forEach((pp) => { if (pp > mx) mx = pp; }); }
-    if (mx && mx < 604) { D.pagesSel = new Set([mx + 1]); D.sugg = mx + 1; }
+    if (mx && mx < 604) { D.sugg = mx + 1; } D.lastM = mx;
   }
-  if (REDO) D.amount = D.pagesSel.size;
+  if (REDO) { D.amount = D.pagesSel.size; D.start = D.sugg || (D.pagesSel.size ? Math.min(...D.pagesSel) : 1); D.rpN = D.pagesSel.size || null; D.rpMode = null; if (prev && !D.lastM) { let mx2 = 0; for (const kk of Object.keys(st.logs)) { const ee = st.logs[kk]; if (kk < k && isCounted(ee) && ee.hifz) arr(ee.hifz.pages).forEach((pp) => { if (pp > mx2) mx2 = pp; }); } D.lastM = mx2; } }
   const hasLk = !REDO && linkInfo().count > 0;
   const ids = () => {
     if (REDO) return RNONE ? ['pages', 'hz', 'rev', 'review'] : ['link', 'pages', 'hz', 'rev', 'review'];
@@ -4646,6 +4654,20 @@ function startWizard(k, request) {
     return `من صفحة <b>${b}</b> إلى نصف صفحة <b>${Math.min(604, b + f)}</b>`; };
   const amRes = () => (D.amount > 0 ? `<div class="am-res"><small>${lastPosition() ? `وقفتَ عند صفحة ${lastPosition().page}` : 'حفظك اليوم'}</small><div class="am-rng">${rangeTxt2()}</div><span class="am-lbl">${amountLabel(D.amount)}</span></div>
           <button class="btn ghost block tap" data-pick style="margin-top:14px">${ic.pen} ${D.showPick ? 'إخفاء تغيير الصفحة' : 'تغيير رقم الصفحة'}</button>` : '');
+  const RP_LBL = { 2: 'صفحتان', 3: 'ثلاث صفحات', 4: 'أربع صفحات', 5: 'خمس صفحات', 6: 'ست صفحات', 7: 'سبع صفحات', 8: 'ثماني صفحات', 9: 'تسع صفحات', 10: 'عشر صفحات' };
+  const rpPages = () => [...D.pagesSel].sort((a, b) => a - b);
+  const rpRes = () => { const n = D.pagesSel.size; if (!n) return ''; return `<div class="am-res"><small>${D.lastM ? `آخر ما أتقنتَه: صفحة ${D.lastM}` : 'إتقانك اليوم'}</small><div class="am-rng">${rangeOf(rpPages()).map(rangeTxt).join('، ')}</div><span class="am-lbl">${n === 1 ? 'صفحة واحدة' : RP_LBL[n] || n + ' صفحة'}</span></div>`; };
+  const redoPages = () => {
+    const n = D.pagesSel.size, none = D.pagesNone;
+    const choice = (v, t, sub, i) => `<button class="amc tap ${(v === 0 ? none : (!D.rpManual && n === v)) ? 'on' : ''}" style="--i:${i}" data-rp="${v}"><span class="amc-i">${ic.book}</span><span class="grow"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="amc-ck">${ic.check}</span></button>`;
+    const list = D.showMore ? `${[2, 3, 4, 5, 6, 7, 8, 9, 10].map((v, i) => choice(v, RP_LBL[v], '', i)).join('')}<button class="btn ghost block tap" data-rless style="margin-top:12px">${ic.arrowR} رجوع</button>`
+      : `${choice(1, 'صفحة واحدة', 'الأصل', 0)}<button class="amc tap" style="--i:1" data-rmore><span class="amc-i">${ic.sparkles}</span><span class="grow"><b>أكثر من صفحة</b><small>من صفحتين إلى عشر صفحات</small></span><span class="amc-ck">${ic.chevL}</span></button>${choice(0, 'لم أتقن وجهاً اليوم', 'سأسجّل الربط والمراجعة', 2)}`;
+    return `<span class="step-k">${ic.sparkles} الإتقان</span><h2>هل أتقنت وجهاً اليوم؟</h2><p class="lead">تبدأ من آخر وجه أتقنتَه${D.start ? ' (صفحة ' + D.start + ')' : ''}</p>
+      <div class="am-list">${list}</div>
+      <div id="rpRes">${rpRes()}</div>
+      ${n ? `<div class="grid2" style="margin-top:14px;gap:10px"><button class="btn ghost tap ${D.rpMode === 'start' ? 'on' : ''}" data-rpstart>${ic.pen} تغيير رقم الوجه</button><button class="btn ghost tap ${D.rpMode === 'man' ? 'on' : ''}" data-rpman>${ic.pen} تحديد الأوجه بنفسي</button></div>` : ''}
+      ${D.rpMode ? `<div class="card flat rp-pick" style="margin-top:14px"><div id="rpPick"></div></div>` : ''}`;
+  };
   const HTML = {
     hz: () => {
       const YN = (key, cur) => hzg(key, cur, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]]);
@@ -4654,7 +4676,7 @@ function startWizard(k, request) {
       ${D.amount > 0 ? q('كيف كان سماعك لمقطع اليوم؟', hzg('listen', D.listen, [['tasmee', 'التصحيح على الشيخ', ic.mic], ['listen', 'الاستماع من قارئ متقن مجوِّد', ic.headphones]]))
         + q('هل أتقنت الوجه غيباً بلا تردد؟', YN('itqan', D.itqan))
         + q('هل كررت عشر مرات نظراً من المصحف بتأنٍّ وترتيل؟', YN('tilawa', D.tilawa))
-        + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', '<b class="hzn">30</b>'], ['two15', 'جلستان', '<b class="hzn">15+15</b>']]))
+        + q('كيف كان تكرارك غيباً (30 مرة)؟', hzg('repeat', D.repeat, [['one30', 'جلسة واحدة', '<b class="hzn">30</b>'], ['two15', 'جلستان', '<b class="hzn">15+15</b>']].concat(REDO ? [['none', 'لم أكرر', ic.x]] : [])))
         + q('هل سمّعت مقطع اليوم على الشيخ غيباً من حفظك؟', YN('sheikh', D.sheikh)) : ''}
       ${D.planB ? q('هل يوجد ربط أمس؟', hzg('pbhas', D.pbhas, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]])) + (D.pbhas === 'yes' ? `<div class="pb-in">${q('هل قمت بتكرار حفظ الأمس 30 مرة؟', YN('rabt', D.rabt === 'none' ? null : D.rabt))}</div>` : '') : q('هل قمت بتكرار حفظ الأمس 30 مرة؟', hzg('rabt', D.rabt, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x], ['none', 'لا يوجد', ic.minus || ic.x]]))}`;
     },
@@ -4662,7 +4684,7 @@ function startWizard(k, request) {
       ${sec('هل قمت بمراجعة الربط العام؟', `${li.count ? `<p class="lead" style="margin:0 0 8px"><b>${linkTxt(li)}</b></p>` : ''}${yn('link', D.link)}`)}
       ${sec('أي الأجزاء راجعت اليوم؟', `<div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع</span><span class="ck">${ic.check}</span></button>`)}`; },
-    pages: () => `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">${D.sugg ? `اخترنا لك <b>صفحة ${D.sugg}</b> لأنها تلي آخر ما أتقنتَه، وتستطيع تعديلها. ` : ''}اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم.</p><div id="pgPick"></div>
+    pages: () => REDO ? redoPages() : `<span class="step-k">${ic.sparkles} الحفظ</span><h2>أي الأوجه أتقنتها اليوم؟</h2><p class="lead">${D.sugg ? `اخترنا لك <b>صفحة ${D.sugg}</b> لأنها تلي آخر ما أتقنتَه، وتستطيع تعديلها. ` : ''}اختر الجزء ثم اضغط الأوجه التي أتقنتها اليوم.</p><div id="pgPick"></div>
       <button class="opt tap ${D.pagesNone ? 'on' : ''}" data-pnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أتقن وجهاً اليوم</span><span class="ck">${ic.check}</span></button>`,
     listen: () => `<span class="step-k">${ic.sparkles} السماع</span><h2>كيف كان سماعك لمقطع اليوم؟</h2>
       <div class="opts">${opt('listen', 'tasmee', D.listen, ic.mic, 'التصحيح على الشيخ')}${opt('listen', 'listen', D.listen, ic.headphones, 'الاستماع من قارئ متقن مجود')}</div>`,
@@ -4719,8 +4741,19 @@ function startWizard(k, request) {
   })[id]();
   const bind = (id, body, c) => {
     if (REDO && id === 'pages') {
-      multiPagePicker($('#pgPick', body), D.pagesSel, () => { D.pagesNone = false; D.amount = D.pagesSel.size; body.querySelector('[data-pnone]').classList.remove('on'); c.refresh(); });
-      body.querySelector('[data-pnone]').onclick = () => { D.pagesSel.clear(); D.pagesNone = true; D.amount = 0; S.haptic(6); c.redraw(false); c.refresh(); };
+      const gen = (m) => { D.pagesSel.clear(); for (let q = D.start; q < D.start + m && q <= 604; q++) D.pagesSel.add(q); D.amount = D.pagesSel.size; D.pagesNone = false; };
+      const upd = () => { const rs = $('#rpRes', body); if (rs) rs.innerHTML = rpRes(); c.refresh(); };
+      const host = $('#rpPick', body);
+      if (host && D.rpMode === 'start') gridPick(host, { cur: D.start, onPick: (q) => { D.start = q; if (!D.rpManual && D.rpN) gen(D.rpN); upd(); } });
+      if (host && D.rpMode === 'man') multiPagePicker(host, D.pagesSel, () => { D.rpManual = true; D.pagesNone = false; D.amount = D.pagesSel.size; upd(); });
+      body.onclick = (e) => {
+        const a = e.target.closest('[data-rp]'), m = e.target.closest('[data-rmore]'), l = e.target.closest('[data-rless]'), ps = e.target.closest('[data-rpstart]'), pm = e.target.closest('[data-rpman]');
+        if (a) { const v = Number(a.dataset.rp); S.haptic(6); D.rpManual = false; if (v === 0) { D.pagesSel.clear(); D.pagesNone = true; D.amount = 0; D.rpN = null; } else { D.rpN = v; gen(v); } c.redraw(false); c.refresh(); return; }
+        if (m) { D.showMore = true; S.haptic(6); c.redraw(false); return; }
+        if (l) { D.showMore = false; c.redraw(false); return; }
+        if (ps) { D.rpMode = D.rpMode === 'start' ? null : 'start'; c.redraw(false); return; }
+        if (pm) { D.rpMode = D.rpMode === 'man' ? null : 'man'; c.redraw(false); }
+      };
       return;
     }
     if (REDO && id === 'link' && !hasStored) {
@@ -4802,7 +4835,7 @@ function startWizard(k, request) {
 
 /* ---------- ورقة اليوم لمن مساره «مراجعة فقط» ---------- */
 const boldNums = (t) => esc(String(t)).replace(/[\d٠-٩]+/g, (m) => '<b style="font-weight:900;font-size:1.12em">' + m + '</b>');
-const famiNote = () => { if (planOf() === 'general') return `<div class="fami-note"><b>المراجعة العامة</b><span>راجع الأجزاء التي تشاء</span></div>`; const fs = famiState(), d = famiDay(fs.n); return `<div class="fami-note"><b>منهج المراجعة · الجزء ${d.n} من 7</b><span>من سورة ${d.a} إلى سورة ${d.b}</span><small>اختر من الأجزاء أو السور، أو اضغط أحد أقسام المنهج:</small><div class="qp">${FAMI.map((_, i) => { const x = famiDay(i + 1); return `<button type="button" class="qpc tap ${x.n === fs.n ? 'cur' : ''}" data-qp="${x.n}"><b>${x.n}</b><span>${x.a} ← ${x.b}</span></button>`; }).join('')}</div></div>`; };
+const famiNote = () => { if (planOf() === 'general') return `<div class="fami-note"><b>مراجعة حرة</b><span>راجع الأجزاء التي تشاء</span></div>`; const fs = famiState(), d = famiDay(fs.n); return `<div class="fami-note"><b>منهج المراجعة · الجزء ${d.n} من 7</b><span>من سورة ${d.a} إلى سورة ${d.b}</span><small>اختر من الأجزاء أو السور، أو اضغط أحد أقسام المنهج:</small><div class="qp">${FAMI.map((_, i) => { const x = famiDay(i + 1); return `<button type="button" class="qpc tap ${x.n === fs.n ? 'cur' : ''}" data-qp="${x.n}"><b>${x.n}</b><span>${x.a} ← ${x.b}</span></button>`; }).join('')}</div></div>`; };
 function startReviewWizard(k, request) {
   const e = st.logs[k];
   const prev = e && (isCounted(e) || e.status === 'pending' || e.status === 'rejected') ? e : null;
