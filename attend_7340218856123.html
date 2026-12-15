@@ -1658,6 +1658,38 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 </style>
 <style id="u24f">details.palfold{margin:14px 0 0;border:1px solid var(--line,#dfe6e2);border-radius:16px;background:var(--surface,#fff);overflow:hidden}details.palfold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}details.palfold>summary::-webkit-details-marker{display:none}details.palfold>summary::after{content:"‹";font-size:22px;transition:transform .25s;transform:rotate(-90deg)}details.palfold[open]>summary::after{transform:rotate(90deg)}details.palfold>.pbody{padding:0 14px 14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.stg>div{background:var(--surface,#fff);border:1px solid var(--line,#dfe6e2);border-radius:16px;padding:14px 6px;text-align:center}.stg b{display:block;font-size:26px;color:var(--brand,#0f5b4d);line-height:1.1}.stg span{font-size:11.5px;color:var(--ink-2,#5b6b66)}.stg .w b{color:#a8741a}.stg .r b{color:#b3382c}</style>
 <style id="u25s">.theme-pick{margin-bottom:18px!important}details.palfold{margin-top:24px!important}</style>
+<style id="u28">
+.li[data-row]{align-items:center}
+.li[data-row] .avatar{width:40px;height:40px}
+.li[data-row] .grow{flex:1 1 0;min-width:0}
+.li[data-row] .t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.45;font-size:15.5px}
+.li[data-row] .act{position:relative;flex:1 1 100%;height:46px;order:9;margin-top:2px}
+.li[data-row] .act-b{display:flex;gap:8px;height:100%;transition:opacity .28s,transform .32s cubic-bezier(.2,.8,.2,1)}
+.li[data-row] .act-b .att-b{flex:1 1 0;min-width:0!important;height:100%;font-size:15px}
+.li[data-row] .act-b .att-b.r{flex:0 0 48px;padding:0!important}
+.li[data-row].exc .act-b{opacity:0;transform:translateY(-10px) scale(.98);pointer-events:none}
+.li[data-row] .exc-strip,.li[data-row].exc .exc-strip{position:absolute;inset:0;display:flex!important;flex-wrap:nowrap;gap:5px;align-items:center;padding:0;overflow-x:auto;scrollbar-width:none;opacity:0;transform:translateY(10px) scale(.98);pointer-events:none;animation:none;transition:opacity .28s,transform .32s cubic-bezier(.2,.8,.2,1)}
+.li[data-row] .exc-strip::-webkit-scrollbar{display:none}
+.li[data-row].exc .exc-strip{opacity:1;transform:none;pointer-events:auto}
+.li[data-row].exc .att-b{display:flex!important}
+.li[data-row] .xc{flex:none;height:42px;padding:0 10px;font-size:13px;display:flex;align-items:center}
+.li[data-row] .xc.q{margin:0;border-style:dashed}
+</style>
+<style id="u27">
+.li[data-row]{flex-wrap:wrap;transition:background .3s,box-shadow .3s}
+.att-b{transition:background-color .28s,color .28s,box-shadow .28s,transform .18s,border-color .28s}
+.att-b.on{animation:attPop .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes attPop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.exc-strip{display:none;flex:1 1 100%;gap:6px;flex-wrap:wrap;align-items:center;padding-top:8px;order:9}
+.li.exc .exc-strip{display:flex;animation:excIn .35s cubic-bezier(.2,.8,.2,1) both}
+.li.exc .att-b{display:none}
+@keyframes excIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.exc-h{font-size:12px;color:var(--ink-3);font-weight:700;margin-left:2px}
+.xc{padding:8px 13px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);font-size:13.5px;font-weight:700;color:var(--ink);font-family:inherit;transition:.2s}
+.xc:active{transform:scale(.94)}
+.xc.q{background:transparent;border-style:dashed;color:var(--ink-3);margin-right:auto}
+.li .s{transition:color .3s}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4165,6 +4197,13 @@ function setDraft(id, val) {
   const k = path(id), b = base()[id];
   if ((!val && !b) || (val && b && b.s === val.s && !val.note && !val.t && !b.note && !b.t)) delete st.draft[k]; else st.draft[k] = val || null;
 }
+let excT = null;
+function closeExc(id) { const rw = document.querySelector(`[data-row="${id}"]`); if (rw) rw.classList.remove('exc'); if (st.excRow === id) st.excRow = null; clearTimeout(excT); }
+function openExc(id) {
+  if (st.excRow && st.excRow !== id) closeExc(st.excRow);
+  st.excRow = id; const rw = document.querySelector(`[data-row="${id}"]`); if (rw) rw.classList.add('exc');
+  clearTimeout(excT); excT = setTimeout(() => closeExc(id), 9000);
+}
 function liveUpdate(id) {
   const r = rec(), x = r[id], rw = document.querySelector(`[data-row="${id}"]`);
   if (rw) {
@@ -4205,10 +4244,11 @@ function row(id, i) {
   const on = r && r.s === 'p', off = r && r.s !== 'p';
   const sub = r && r.s !== 'p' && r.s !== 'a' ? S.attText(r) : '';
   const cls = !r ? '' : r.s === 'p' ? 'ok' : r.s === 'l' ? 'warn' : 'bad';
-  return `<div class="li rise" data-row="${id}" style="--i:${Math.min(i, 12)};gap:8px"><span class="avatar">${esc(S.initials(s.name))}</span>
+  return `<div class="li rise${st.excRow === id ? ' exc' : ''}" data-row="${id}" style="--i:${Math.min(i, 12)};gap:8px"><span class="avatar">${esc(S.initials(s.name))}</span>
     <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${esc(s.name)}</span><span class="s ellipsis ${cls ? 'att-s-' + cls : ''}" style="display:block">${esc(sub)}</span></span>
-    <button class="att-b p tap ${on ? 'on' : ''}" data-p="${id}">حاضر</button>
-    <button class="att-b a tap ${r && r.s !== 'p' ? 'on' : ''}" data-a="${id}">غائب</button><button class="att-b r tap" data-r="${id}" aria-label="تفاصيل الغياب أو التأخر" style="min-width:40px!important;padding:0!important">⋯</button></div>`;
+    <div class="act"><div class="act-b"><button class="att-b p tap ${on ? 'on' : ''}" data-p="${id}">حاضر</button>
+    <button class="att-b a tap ${r && r.s !== 'p' ? 'on' : ''}" data-a="${id}">غائب</button><button class="att-b r tap" data-r="${id}" aria-label="تفاصيل الغياب أو التأخر">⋯</button></div>
+    <div class="exc-strip" data-es="${id}"><button class="xc q tap" data-xc aria-label="بدون عذر">بدون عذر</button><button class="xc tap" data-x="s">مريض</button><button class="xc tap" data-x="e">مستأذن</button><button class="xc tap" data-x="x">بعذر</button><button class="xc tap" data-x="l">متأخر</button><button class="xc tap" data-x="o">آخر</button></div></div></div>`;
 }
 
 function render() {
@@ -4253,8 +4293,16 @@ function render() {
   };
   const l = $('#aList'); if (l) l.onclick = (e) => {
     const p = e.target.closest('[data-p]'), a = e.target.closest('[data-a]'), rb = e.target.closest('[data-r]');
-    const tog = (id, kind) => { const cur = rec()[id]; S.haptic(8); setDraft(id, cur && (kind === 'p' ? cur.s === 'p' : cur.s !== 'p') ? null : { s: kind, by: st.staff, at: Date.now() }); liveUpdate(id); };
-    if (p) tog(p.dataset.p, 'p'); else if (a) tog(a.dataset.a, 'a'); else if (rb) reasonSheet(rb.dataset.r);
+    const xs = e.target.closest('[data-x]'), xc = e.target.closest('[data-xc]');
+    const tog = (id, kind) => { const cur = rec()[id]; S.haptic(8); const off = cur && (kind === 'p' ? cur.s === 'p' : cur.s !== 'p'); setDraft(id, off ? null : { s: kind, by: st.staff, at: Date.now() }); liveUpdate(id); if (kind === 'a' && !off) openExc(id); else closeExc(id); };
+    if (xs || xc) {
+      const rid = (xs || xc).closest('[data-row]').dataset.row; S.haptic(8);
+      if (xc) { closeExc(rid); return; }
+      const v = xs.dataset.x;
+      if (v === 'o' || v === 'l') { closeExc(rid); reasonSheet(rid, v); return; }
+      setDraft(rid, { s: v, by: st.staff, at: Date.now() }); closeExc(rid); liveUpdate(rid); return;
+    }
+    if (p) tog(p.dataset.p, 'p'); else if (a) tog(a.dataset.a, 'a'); else if (rb) { closeExc(rb.dataset.r); reasonSheet(rb.dataset.r); }
   };
 }
 
@@ -4267,9 +4315,9 @@ async function markRest(kind) {
 }
 
 /* سبب الغياب: غائب، بعذر، مستأذن، مريض، متأخر، آخر — الوقت للمتأخر والمستأذن فقط */
-function reasonSheet(id) {
+function reasonSheet(id, init) {
   const s = st.students[id], cur = rec()[id];
-  const f = { s: cur && cur.s !== 'p' ? cur.s : 'a', t: cur && cur.t ? cur.t : nowHM(), pre: !!(cur && cur.s === 'e' && !cur.t), note: cur && cur.note ? cur.note : '' };
+  const f = { s: init || (cur && cur.s !== 'p' ? cur.s : 'a'), t: cur && cur.t ? cur.t : nowHM(), pre: !!(cur && cur.s === 'e' && !cur.t), note: cur && cur.note ? cur.note : '' };
   const OPTS = [['a', 'غائب'], ['x', 'غائب بعذر'], ['s', 'مريض'], ['e', 'مستأذن'], ['l', 'متأخر'], ['o', 'آخر']];
   const sh = S.sheet({ title: esc(s.name), html: '<div id="rsB"></div>', onClose: () => setTimeout(() => { liveUpdate(id); }, 350) });
   const draw = () => {
