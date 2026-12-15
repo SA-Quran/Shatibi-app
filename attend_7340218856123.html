@@ -4248,7 +4248,7 @@ function row(id, i) {
     <span class="grow" style="min-width:0"><span class="t ellipsis" style="display:block">${esc(s.name)}</span><span class="s ellipsis ${cls ? 'att-s-' + cls : ''}" style="display:block">${esc(sub)}</span></span>
     <div class="act"><div class="act-b"><button class="att-b p tap ${on ? 'on' : ''}" data-p="${id}">حاضر</button>
     <button class="att-b a tap ${r && r.s !== 'p' ? 'on' : ''}" data-a="${id}">غائب</button><button class="att-b r tap" data-r="${id}" aria-label="تفاصيل الغياب أو التأخر">⋯</button></div>
-    <div class="exc-strip" data-es="${id}"><button class="xc q tap" data-xc aria-label="بدون عذر">بدون عذر</button><button class="xc tap" data-x="s">مريض</button><button class="xc tap" data-x="e">مستأذن</button><button class="xc tap" data-x="x">بعذر</button><button class="xc tap" data-x="l">متأخر</button><button class="xc tap" data-x="o">آخر</button></div></div></div>`;
+    <div class="exc-strip" data-es="${id}"><button class="xc q tap" data-xc aria-label="بدون عذر">بدون</button><button class="xc tap" data-x="s">مريض</button><button class="xc tap" data-x="e">مستأذن</button><button class="xc tap" data-x="x">بعذر</button><button class="xc tap" data-x="l">متأخر</button><button class="xc tap" data-x="o">آخر</button></div></div></div>`;
 }
 
 function render() {
