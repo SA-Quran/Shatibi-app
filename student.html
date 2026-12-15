@@ -1808,6 +1808,9 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .fr.fh{background:var(--brand);color:#fff;font-weight:800;animation:none}.fr b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime-soft);color:var(--brand)}
 </style>
 <style id="u26">
+.fami-note .qpc,.rp-grid .chip{border:2px solid var(--brand-3,#cfd8d3)!important;border-radius:14px!important;box-shadow:0 4px 0 rgba(0,0,0,.12),0 8px 14px -8px rgba(0,0,0,.25)!important;transition:transform .12s,box-shadow .12s!important}
+.fami-note .qpc:active,.rp-grid .chip:active{transform:translateY(3px)!important;box-shadow:0 1px 0 rgba(0,0,0,.12)!important}
+.fami-note .qpc.on,.rp-grid .chip.on{background:linear-gradient(180deg,#f6dc82 0%,#e2b640 55%,#c9961f 100%)!important;border-color:#b8891f!important;color:#3a2800!important;box-shadow:0 5px 0 #8a6510,0 12px 20px -8px rgba(201,150,31,.6)!important}
 .rp-pick .mush{grid-template-columns:repeat(4,1fr)!important;gap:12px!important}
 .rp-pick .mush .pg{height:54px!important;font-size:17px!important;border-radius:14px!important}
 .rp-pick .juz-grid{grid-template-columns:repeat(5,1fr)!important;gap:10px!important}
@@ -2022,6 +2025,23 @@ S.ready = (async () => {
 
 })();
 
+// إعادة محاولة الدخول المجهول عند فشله (شبكة بطيئة/تبديل بين wifi و5G) قبل أي قراءة أو كتابة
+S.getRetry = async (path) => {
+  try { return await S.get(path); }
+  catch (e) {
+    if (!/permission[_-]?denied/i.test(String((e && (e.code || e.message)) || e))) throw e;
+    try { const au = firebase.auth(); await au.signOut(); await au.signInAnonymously(); S.authState = 'ok'; } catch (x) { S.authErr = String((x && x.code) || x || ''); S.authState = 'failed'; throw e; }
+    return await S.get(path);
+  }
+};
+S.ensureAuth = async () => {
+  await S.ready;
+  if (S.authState === 'ok' || S.authState === 'skipped' || S.authState === 'disabled') return;
+  for (let i = 0; i < 3; i++) {
+    try { const a = firebase.auth(); if (a.currentUser) { S.authState = 'ok'; return; } await Promise.race([a.signInAnonymously(), S.sleep(15000).then(() => { throw { code: 'timeout' }; })]); S.authState = 'ok'; return; }
+    catch (e) { S.authErr = String((e && e.code) || e || ''); await S.sleep(800); }
+  }
+};
 /* ---------- الدخول بحساب Google ----------
    يُربط حساب Google بحساب الطالب أو المشرف مرة واحدة (gLinks/{uid}/{slot})،
    وبعدها يدخل به مباشرة. تبقى طريقة الاسم وكلمة المرور تعمل كما هي. */
@@ -2098,7 +2118,7 @@ S.errMsg = (e) => {
   if (/permission[_-]?denied|PERMISSION_DENIED/i.test(c)) {
     if (S.authState === 'disabled') return 'تسجيل الدخول المجهول غير مفعّل في Firebase. افتح Authentication ← Sign-in method وفعّل Anonymous، ثم أعد تحميل الصفحة.';
     if (S.authState === 'failed') return 'تعذّر تسجيل الدخول إلى Firebase (' + (S.authErr || 'خطأ غير معروف') + '). تحقق من الاتصال ثم أعد تحميل الصفحة.';
-    return 'رفضت قواعد الحماية في Firebase هذه العملية (permission_denied). تأكد من نشر القواعد المقترحة في لوحة Firebase.';
+    return 'تعذّر إتمام العملية الآن بسبب الاتصال بالخادم. أغلق التطبيق وافتحه من جديد (أو بدّل بين الواي فاي والبيانات) ثم أعد المحاولة. (permission_denied)';
   }
   if (/network|offline|disconnect/i.test(c)) return 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وسيُعاد الإرسال تلقائياً.';
   if (/taken/.test(c)) return 'اسم المستخدم محجوز، اختر اسماً آخر.';
@@ -4064,8 +4084,8 @@ function renderAuth(mode) {
       const np = await S.noPass(); if (!p && !np) return bad('أدخل كلمة المرور', $('#fPass'));
       go.classList.add('loading');
       try {
-        await S.ready;
-        const sid = await S.get('names/' + S.nameKey(name));
+        await S.ensureAuth();
+        const sid = await S.getRetry('names/' + S.nameKey(name));
         if (!sid) { go.classList.remove('loading'); return bad('هذا الاسم غير مسجل، تأكد من كتابته كما سجّلته', $('#fName')); }
         const me = await S.get('students/' + sid);
         if (!me) { go.classList.remove('loading'); return bad('الحساب غير موجود', $('#fName')); }
@@ -4083,8 +4103,8 @@ function renderAuth(mode) {
       if (!S.online) return bad('إنشاء الحساب يحتاج اتصالاً بالإنترنت');
       go.classList.add('loading');
       try {
-        await S.ready;
-        const taken = await S.get('names/' + S.nameKey(name));
+        await S.ensureAuth();
+        const taken = await S.getRetry('names/' + S.nameKey(name));
         if (taken) { go.classList.remove('loading'); return bad('هذا الاسم مسجل مسبقاً', $('#fName')); }
         go.classList.remove('loading');
         setupFlow({ name, password: p, phone: S.normPhone(phone) });
@@ -4303,7 +4323,7 @@ function setupFlow(acc) {
       if (id === 'confirm') body.onclick = (e) => { const g = e.target.closest('[data-goto]'); if (g) c.goto(+g.dataset.goto); };
     },
     finish: async (close) => {
-      const res = await S.createStudentV2({
+      await S.ensureAuth(); const res = await S.createStudentV2({
         name: S0.acc.name, password: S0.acc.password, phone: S0.acc.phone,
         memo: [...juzPages()], memoJuz: sortedJuz(), stop: S0.stop,
         link: S0.link.set.size && (S0.kind !== 'khatim' || S0.rl === 'yes') ? [...S0.link.set].sort((a, b) => a - b) : null,
@@ -4850,16 +4870,15 @@ function startReviewWizard(k, request) {
   const AUTOLINK = !NOLINK && baseLinkPages().length > 0;
   if (NOLINK) D.link = 'none'; else if (AUTOLINK) D.link = 'yes';
   const ids = () => (NOLINK || AUTOLINK ? ['rev', 'review'] : ['link', 'rev', 'review']);
+  const hzg = (key, cur, items) => `<div class="hzg c${items.length}">${items.map(([v, t, i]) => `<button class="hzb tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}">${i || ''}<span>${t}</span></button>`).join('')}</div>`;
   const opt = (key, v, cur, icon, t) => `<button class="opt tap ${cur === v ? 'on' : ''}" data-set="${key}" data-v="${v}"><span class="oi">${icon}</span><span class="grow">${t}</span><span class="ck">${ic.check}</span></button>`;
   const linkTxt = () => (D.link === 'yes' ? 'صفحات ' + S.pageRanges([...D.linkR.set]) : D.link === 'none' ? 'لا يوجد' : '—');
   const HTML = {
     link: () => {
       const bp = baseLinkPages();
-      if (bp.length) return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2><p class="lead"><b>${rangeOf(bp).map(rangeTxt).join('، ')}</b></p>
-        <div class="opts two"><button class="opt center yes tap ${D.link === 'yes' ? 'on' : ''}" data-set="link" data-v="yes"><span class="oi">${ic.check}</span>نعم</button><button class="opt center no tap ${D.link === 'none' ? 'on' : ''}" data-set="link" data-v="none"><span class="oi">${ic.x}</span>لا</button></div>`;
-      return `<span class="step-k">${ic.sparkles} الربط العام</span><h2>هل قرأت الربط العام؟</h2>
-      <div class="opts">${opt('link', 'yes', D.link, ic.check, 'نعم')}${opt('link', 'none', D.link, ic.x, 'لا')}</div>
-      ${D.link === 'yes' ? '<p class="lead" style="margin-top:16px">من أي وجه إلى أي وجه؟</p><div id="rEd"></div>' : ''}`;
+      return `<div class="hz-top"><span class="step-k">${ic.sparkles} الربط العام</span><h1 class="hz-title">الربط العام</h1></div>
+      <div class="hzq"><div class="hzh"><h3>هل قرأت الربط العام؟</h3></div>${bp.length ? `<div class="hz-range"><b>${rangeOf(bp).map(rangeTxt).join('، ')}</b></div>` : ''}${hzg('link', D.link === 'none' ? 'no' : D.link, [['yes', 'نعم', ic.check], ['no', 'لا', ic.x]])}</div>
+      ${D.link === 'yes' && !bp.length ? '<div class="hzq" style="margin-top:12px"><div class="hzh"><h3>من أي وجه إلى أي وجه؟</h3></div><div id="rEd"></div></div>' : ''}`;
     },
     rev: () => `<div class="hz-top"><span class="step-k">${ic.sparkles} المراجعة</span><h1 class="hz-title">المراجعة</h1></div>${famiNote(D.k)}<h3 class="hz-q">أي الأجزاء راجعت اليوم؟</h3>
       <div id="revP"></div><div id="revS">${revSummaryHTML(Array.isArray(D.rev) ? D.rev : [])}</div>`,
@@ -4876,7 +4895,7 @@ function startReviewWizard(k, request) {
   })[id]();
   const bind = (id, body, c) => {
     if (id === 'link') {
-      body.onclick = (ev) => { const t = ev.target.closest('[data-set="link"]'); if (!t) return; D.link = t.dataset.v; S.haptic(6); c.redraw(false); c.refresh(); };
+      body.onclick = (ev) => { const t = ev.target.closest('[data-set="link"]'); if (!t) return; D.link = t.dataset.v === 'no' ? 'none' : t.dataset.v; S.haptic(6); c.redraw(false); c.refresh(); };
       if (D.link === 'yes' && !baseLinkPages().length) rangeEditor($('#rEd', body), D.linkR, () => c.refresh());
       return;
     }
@@ -5033,8 +5052,8 @@ function renderSettings() {
     </div>
     <div class="sec rise" style="--i:6"><h3>برنامج التكرار</h3></div>
     <div class="list rise" style="--i:7">
-      <button class="li tap" data-act="program"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">ورقة الأسبوع الحالي</span><br><span class="s">تحميل الورقة كما تُطبع بصيغة PDF</span></span>${chevron}</button>
-      <button class="li tap" data-act="blank"><span class="lic">${ic.download}</span><span class="grow"><span class="t">برنامج التكرار للطباعة</span><br><span class="s">النسخة الأصلية الفارغة للتعبئة اليدوية</span></span>${chevron}</button>
+      <button class="li tap" data-act="program"><span class="lic">${ic.pdf}</span><span class="grow"><span class="t">ورقة برنامج التكرار</span><br><span class="s">اعرض ورقة أسبوعك الحالي وحمّلها</span></span>${chevron}</button>
+      <button class="li tap" data-act="blank"><span class="lic">${ic.download}</span><span class="grow"><span class="t">ورقة برنامج العميري للتكرار</span><br><span class="s">النسخة الأصلية الفارغة للتعبئة اليدوية</span></span>${chevron}</button>
       <button class="li tap" data-act="guide"><span class="lic">${ic.info}</span><span class="grow"><span class="t">معلومات برنامج التكرار</span><br><span class="s">فكرة البرنامج وخطواته وقواعده</span></span>${chevron}</button>
       ${me.khatim && me.track === 'review' ? `<button class="li tap" data-act="plan"><span class="lic">${ic.sparkles}</span><span class="grow"><span class="t">خطة المراجعة</span><br><span class="s">${planName(planOf())} · اضغط للتغيير</span></span>${chevron}</button>` : ''}
       ${me.khatim && planOf() === 'fami' ? `<button class="li tap" data-act="fami"><span class="lic">${ic.book}</span><span class="grow"><span class="t">منهج المراجعة</span><br><span class="s">جدول التحزيب على سبعة أقسام</span></span>${chevron}</button>` : ''}
@@ -5066,7 +5085,7 @@ function renderSettings() {
     else if (act === 'track') changeTrack();
     if (act === 'memo') editRange('memo', 'المحفوظ السابق', 'حدّد الصفحات التي حفظتها قبل التسجيل');
     if (act === 'link') editRange('link', 'الربط العام', 'حدّده مرة واحدة ويُحتسب تلقائياً كل يوم، واتركه فارغاً إن لم يكن لديك ربط عام');
-    if (act === 'program') exportReport('program', S.weekKey(new Date()), 'pdf', b);
+    if (act === 'program') openSheetViewer(S.weekKey(new Date()));
     if (act === 'blank') downloadProgram(b);
     if (act === 'fami') openFami();
     if (act === 'plan') openPlanSheet();

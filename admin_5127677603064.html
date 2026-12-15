@@ -4522,22 +4522,23 @@ async function recordsSheet(sid, s) {
 
 function dayEditSheet(sid, s, dk, old, done) {
   const e = old || {};
+  const KH = !!(s && s.khatim), RV = KH && s.track === 'review', RD = KH && s.track === 'redo', STEP = RD ? 1 : 0.5;
   const V = { status: e.status || 'ok', amount: e.amount != null ? e.amount : (e.hifz ? e.hifz.n : 0), from: e.hifz ? e.hifz.from : (s.position && s.position.page ? Math.min(604, s.position.page + 1) : 1), listen: e.listen || null, itqan: e.itqan || null, tilawa: e.tilawa || null, repeat: e.repeat || null, sheikh: e.sheikh || null, rabt: e.rabt || null, link: e.link || null, rev: new Set(Array.isArray(e.rev) ? e.rev.map(Number) : []) };
   const YN = [['yes', 'نعم'], ['no', 'لا']];
   const grp = (k, items) => `<div class="de-g c${items.length}">${items.map(([v, t]) => `<button type="button" class="de-b tap ${V[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const card = (t, inner, i, id) => `<div class="de-q" ${id ? `id="${id}"` : ''} style="--i:${i}"><h3>${t}</h3>${inner}</div>`;
-  const aLbl = () => { const a = V.amount; if (!(a > 0)) return 'لم يحفظ'; const f = Math.floor(a), h = a - f > 0, b = V.from; return a === 0.5 ? `نصف صفحة ${b}` : a === 1 ? `صفحة ${b}` : !h ? `من صفحة ${b} إلى صفحة ${Math.min(604, b + f - 1)}` : `من صفحة ${b} إلى نصف صفحة ${Math.min(604, b + f)}`; };
+  const aLbl = () => { const a = V.amount; if (!(a > 0)) return RD ? 'لم يتقن' : 'لم يحفظ'; const f = Math.floor(a), h = a - f > 0, b = V.from; return a === 0.5 ? `نصف صفحة ${b}` : a === 1 ? `صفحة ${b}` : !h ? `من صفحة ${b} إلى صفحة ${Math.min(604, b + f - 1)}` : `من صفحة ${b} إلى نصف صفحة ${Math.min(604, b + f)}`; };
   const juzGrid = () => `<div class="de-jg">${Array.from({ length: 30 }, (_, i) => `<button type="button" class="de-j tap ${V.rev.has(i + 1) ? 'on' : ''}" data-j="${i + 1}">${i + 1}</button>`).join('')}</div>`;
-  const hz = () => V.amount > 0 ? card('كيف كان سماعه لمقطع اليوم؟', grp('listen', [['tasmee', 'التصحيح على الشيخ'], ['listen', 'الاستماع من قارئ متقن مجوِّد']]), 2)
+  const hz = () => !RV && V.amount > 0 ? card('كيف كان سماعه لمقطع اليوم؟', grp('listen', [['tasmee', 'التصحيح على الشيخ'], ['listen', 'الاستماع من قارئ متقن مجوِّد']]), 2)
     + card('هل أتقن الوجه غيباً بلا تردد؟', grp('itqan', YN), 3) + card('هل كرر عشر مرات نظراً بتأنٍّ وترتيل؟', grp('tilawa', YN), 4)
-    + card('كيف كان تكراره غيباً (30 مرة)؟', grp('repeat', [['one30', 'جلسة واحدة'], ['two15', 'جلستان']]), 5)
+    + card('كيف كان تكراره غيباً (30 مرة)؟', grp('repeat', [['one30', 'جلسة واحدة'], ['two15', 'جلستان']].concat(RD ? [['none', 'لم يكرر']] : [])), 5)
     + card('هل سمّع على الشيخ غيباً من حفظه؟', grp('sheikh', YN), 6) : '';
   const sh = S.sheet({ title: 'إحصاء ' + dk, full: true, html: `<p class="muted small center" style="margin:0 0 12px"><b>${esc(s.name)}</b> · ${S.hijri(S.fromKey(dk))}</p>
     <div class="de" id="deR">
     ${card('حالة اليوم', grp('status', [['ok', 'مُعتمد'], ['pending', 'معلّق'], ['rejected', 'مرفوض']]), 0)}
-    ${card('كم حفظ اليوم؟', `<div class="de-amt"><button type="button" class="de-pm tap" data-am="-0.5">−</button><div class="de-av"><b id="deAv">${V.amount > 0 ? V.amount : 0}</b><small>صفحة</small></div><button type="button" class="de-pm tap" data-am="0.5">+</button></div><div class="de-from" id="deFromW" style="${V.amount > 0 ? '' : 'display:none'}"><label>يبدأ من صفحة</label><input class="input" id="deFrom" type="number" min="1" max="604" value="${V.from}"></div><div class="de-res" id="deAl">${aLbl()}</div>`, 1)}
+    ${RV ? '' : card(RD ? 'كم وجهاً أتقن اليوم؟' : 'كم حفظ اليوم؟', `<div class="de-amt"><button type="button" class="de-pm tap" data-am="-${STEP}">−</button><div class="de-av"><b id="deAv">${V.amount > 0 ? V.amount : 0}</b><small>صفحة</small></div><button type="button" class="de-pm tap" data-am="${STEP}">+</button></div><div class="de-from" id="deFromW" style="${V.amount > 0 ? '' : 'display:none'}"><label>${RD ? 'بدأ الإتقان من وجه' : 'يبدأ من صفحة'}</label><input class="input" id="deFrom" type="number" min="1" max="604" value="${V.from}"></div><div class="de-res" id="deAl">${aLbl()}</div>`, 1)}
     <div id="deHz">${hz()}</div>
-    ${card('ربط الأمس', grp('rabt', [['yes', 'نعم'], ['no', 'لا'], ['none', 'لا يوجد']]), 7)}
+    ${RV ? '' : card('ربط الأمس', grp('rabt', [['yes', 'نعم'], ['no', 'لا'], ['none', 'لا يوجد']]), 7)}
     ${card('الربط العام', grp('link', YN), 8)}
     ${card('الأجزاء التي راجعها', juzGrid() + '<div class="de-res" id="deRv"></div>', 9)}
     </div>
