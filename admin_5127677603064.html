@@ -1691,6 +1691,26 @@ body{font-size:14.5px!important}
 .keypad button{font-size:20px!important}
 .gate h1{font-size:23px!important}.welcome h1{font-size:22px!important}.royal h1{font-size:26px!important}
 </style>
+<style id="adm-date-track-fix">
+/* لوحة المشرف: التاريخ في النص وزر إحصاءات بجنبه، تنقّل أيام واختيار تاريخ يعملان */
+.adm-date-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:stretch}
+.adm-day-nav{min-height:52px;padding:0 12px;white-space:nowrap}
+.adm-date-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 8px;border:1.5px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--ink);text-align:center;cursor:pointer}
+.adm-date-center b{font-size:15.5px;line-height:1.35}
+.adm-date-center small{font-size:11.5px;color:var(--ink-2);direction:ltr}
+.adm-date-stats{min-height:52px;padding:0 12px;white-space:nowrap}
+.adm-date-sub{display:flex;gap:8px;align-items:center;margin-top:8px}
+.adm-date-sub .input{flex:1;min-width:0;height:44px!important;font-size:15px!important;text-align:center}
+.adm-date-sub .btn{min-height:44px;padding:0 16px;white-space:nowrap}
+.adm-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.adm-weekdays button{min-height:46px;padding:5px 2px;border:1.5px solid var(--line-2);border-radius:13px;background:var(--surface);color:var(--ink);font-weight:700;font-size:12.5px;line-height:1.3}
+.adm-weekdays button small{display:block;font-size:10.5px;color:var(--ink-2);font-weight:600}
+.adm-weekdays button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.adm-weekdays button.on small{color:#fff}
+.adm-weekdays button:disabled{opacity:.35}
+@media(max-width:430px){.adm-date-row{grid-template-columns:auto minmax(0,1fr) auto}.adm-date-stats{grid-column:1/-1;min-height:44px}.adm-day-nav{padding:0 9px}}
+</style>
+
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4429,9 +4449,8 @@ function renderDash() {
   const dk = st.dk, dDate = S.fromKey(dk), isToday = dk === tk();
   const all = ids(), sent = sentOn(dk), sentSet = new Set(sent), not = all.filter((id) => !sentSet.has(id));
   const pct = all.length ? Math.round((sent.length / all.length) * 100) : 0;
-  const now = new Date();
-  const dates = S.weekDates(S.weekKey(now));
-  const counts = dates.map((d) => Object.keys(st.week[S.dkey(d)] || {}).filter((id) => st.students[id]).length);
+  const dates = S.weekDates(S.weekKey(dDate)); // أسبوع اليوم المختار، لا الأسبوع الحالي دائماً
+  const counts = dates.map((d) => sentOn(S.dkey(d)).length);
   const max = Math.max(1, all.length);
   const list = (st.filter === 'sent' ? sent : not);
   v.innerHTML = `<div class="adm-banner rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><div class="ab-t">${BR ? 'المعلومات المشفرة' : 'لوحة المشرف'}</div><div class="ab-n">${esc(st.staff || '')}</div><div class="ab-o">${S.CONFIG.ORG}</div></div>${S.connPill()}</div>
@@ -4445,12 +4464,19 @@ function renderDash() {
       </div></div>
 
     <div class="card rise" style="--i:2;padding:12px;margin-top:12px">
-      <div class="seg"><button data-day="-1">أمس</button><button data-day="0" class="${isToday ? 'on' : ''}">اليوم</button><button data-day="1" ${isToday ? 'disabled style="opacity:.35"' : ''}>التالي</button></div>
-      <input type="date" class="input" id="dashDate" value="${dk}" max="${tk()}" style="margin-top:10px" aria-label="اختيار تاريخ المتابعة">
+      <div class="adm-date-row">
+        <button type="button" class="btn ghost tap adm-day-nav" data-day="-1" aria-label="اليوم السابق">السابق</button>
+        <button type="button" class="adm-date-center tap" id="dashDateBtn" aria-label="اختيار تاريخ المتابعة"><b>${S.DAYS[S.dayIdx(dDate)]} · ${S.hijri(dDate)}</b><small>${dk}</small></button>
+        <button type="button" class="btn ghost tap adm-day-nav" data-day="1" ${isToday ? 'disabled style="opacity:.35"' : ''} aria-label="اليوم التالي">التالي</button>
+        <button type="button" class="btn ghost tap adm-date-stats" id="dashStat">${ic.chart} إحصاءات</button>
+      </div>
+      <div class="adm-date-sub">
+        <button type="button" class="btn ghost tap" data-day="0" ${isToday ? 'disabled style="opacity:.35"' : ''}>اليوم</button>
+        <input type="date" class="input" id="dashDate" value="${dk}" max="${tk()}" aria-label="اختيار تاريخ المتابعة">
+      </div>
+      <div class="adm-weekdays">${dates.map((d, i) => { const k = S.dkey(d); return `<button type="button" data-date="${k}" class="${k === dk ? 'on' : ''}" ${k > tk() ? 'disabled' : ''}>${S.DAYS[i].replace('ال', '')}<small>${S.hShort(d)}</small></button>`; }).join('')}</div>
     </div>
-
-    <button class="btn ghost block tap rise" id="dashStat" style="--i:3;margin-top:12px">${ic.chart} إحصاءات</button>
-    <div class="sec rise" style="--i:3"><h3>إنجاز الأسبوع</h3><span class="small faint">${S.weekTitle(S.weekKey(now))}</span></div>
+    <div class="sec rise" style="--i:3"><h3>إنجاز الأسبوع</h3><span class="small faint">${S.weekTitle(S.weekKey(dDate))}</span></div>
     <div class="card rise" style="--i:4;padding:16px 12px">
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px">
         ${dates.map((d, i) => { const k = S.dkey(d), fut = k > tk(), h = fut ? 4 : Math.max(4, (counts[i] / max) * 100);
@@ -4470,7 +4496,12 @@ function renderDash() {
   const dsb = v.querySelector('#dashStat'); if (dsb) dsb.onclick = () => openStats();
   $$('[data-f]', v).forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; renderDash(); }));
   $$('[data-day]', v).forEach((b) => (b.onclick = () => { const n = Number(b.dataset.day); st.dk = n === 0 ? tk() : S.dkey(S.addDays(S.fromKey(dk), n)); if (st.dk > tk()) st.dk = tk(); renderDash(); }));
-  const di = v.querySelector('#dashDate'); if (di) di.onchange = () => { if (di.value && di.value <= tk()) { st.dk = di.value; renderDash(); } else di.value = dk; };
+  const di = v.querySelector('#dashDate');
+  const pickDay = (val) => { if (val && val <= tk()) { st.dk = val; renderDash(); } else if (di) di.value = dk; };
+  if (di) { di.oninput = () => pickDay(di.value); di.onchange = () => pickDay(di.value); }
+  const db = v.querySelector('#dashDateBtn');
+  if (db && di) db.onclick = () => { try { if (di.showPicker) di.showPicker(); else { di.focus(); di.click(); } } catch (e) { di.focus(); di.click(); } };
+  $$('[data-date]', v).forEach((b) => (b.onclick = () => pickDay(b.dataset.date)));
   const l = v.querySelector('.list'); if (l) l.onclick = (e) => { const r = e.target.closest('[data-sid]'); if (r) studentSheet(r.dataset.sid); };
   S.animateRings(v);
 }
@@ -4484,7 +4515,7 @@ function sixSummaryHTML() {
   all.forEach((id) => { const r = S.sixOfWeek((st.six || {})[id], wk); groups[r && r.ans === 'yes' ? 'yes' : r && r.ans === 'no' ? 'no' : 'none'].push(id); });
   const grp = (k, l) => `<div class="sec" style="margin-top:14px"><h3>${l}</h3><span class="small faint">${S.fmtN(groups[k].length)}</span></div>${groups[k].length ? `<div class="list">${groups[k].map((id, i) => S.studentRowHTML(id, st.students[id], k === 'yes' ? '<span class="badge ok">قام بتكرار الست</span>' : k === 'no' ? '<span class="badge warn">لم يكرر</span>' : '<span class="badge">لم يحدد</span>', i)).join('')}</div>` : ''}`;
   return `<section data-six-section="${BR ? 'backroom-stats' : 'admin-stats'}" style="margin:18px 0 0">
-    <button class="li tap" data-six-toggle type="button" style="width:100%"><span class="lic">${ic.check}</span><span class="grow"><span class="t">تكرار الست</span><br><span class="s">أسبوع ${esc(S.weekTitle(wk))} · اضغط لعرض القوائم</span></span></button>
+    <div class="li" style="width:100%"><span class="lic">${ic.check}</span><span class="grow"><span class="t">تكرار الست</span><br><span class="s">أسبوع ${esc(S.weekTitle(wk))}</span></span><button class="btn ghost sm tap" data-six-toggle type="button" aria-expanded="false">عرض القوائم</button></div>
     <div class="stg" style="margin-top:12px"><div><b>${S.fmtN(groups.yes.length)}</b><span>الذين قاموا بتكرار الست</span></div><div class="w"><b>${S.fmtN(groups.no.length)}</b><span>الذين لم يكرروا</span></div><div class="r"><b>${S.fmtN(groups.none.length)}</b><span>الذين لم يحددوا</span></div></div>
     <div data-six-lists style="display:none">${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</div></section>`;
 }
@@ -4505,7 +4536,7 @@ async function openStats() {
     <div class="sec"><h3>الحضور اليوم · العصر</h3></div><div class="stg">${box(att1.P, 'حاضر')}${box(att1.L, 'متأخر', 'w')}${box(att1.A, 'غائب', 'r')}</div>
     <div class="sec"><h3>الحضور اليوم · المغرب</h3></div><div class="stg">${box(att2.P, 'حاضر')}${box(att2.L, 'متأخر', 'w')}${box(att2.A, 'غائب', 'r')}</div>${sixSummaryHTML()}`;
   const tg = el.querySelector('[data-six-toggle]'), lists = el.querySelector('[data-six-lists]');
-  if (tg && lists) tg.onclick = () => { lists.style.display = lists.style.display === 'none' ? '' : 'none'; };
+  if (tg && lists) tg.onclick = () => { const open = lists.style.display === 'none'; lists.style.display = open ? '' : 'none'; tg.textContent = open ? 'إخفاء القوائم' : 'عرض القوائم'; tg.setAttribute('aria-expanded', open ? 'true' : 'false'); };
   el.querySelectorAll('.list').forEach((l) => (l.onclick = (e) => { const r = e.target.closest('[data-sid]'); if (r) studentSheet(r.dataset.sid); }));
 }
 
@@ -4600,7 +4631,7 @@ function renderStudents() {
 }
 
 function addStudentSheet() {
-  const f = { kind: 'hifz', track: 'redo' };
+  const f = { kind: 'hifz', track: 'thabit' };
   const sh = S.sheet({ title: 'إضافة طالب', full: true, html: `
     <div class="addf">
     <label>الاسم الثلاثي</label><input class="input" id="nName" placeholder="فلان بن فلان آل فلان" autocomplete="off">
@@ -4608,7 +4639,7 @@ function addStudentSheet() {
     <label>كلمة المرور (حرف كبير وصغير ورقم، 8 أحرف+)</label><input class="input" id="nPass" autocomplete="off">
     <label>حالة الطالب</label>
     <div class="seg"><button data-k="hifz" class="on">يحفظ حالياً</button><button data-k="khatim">خاتم للقرآن</button></div>
-    <div id="nTrack" style="display:none"><label>مسار الخاتم</label><div class="seg"><button data-tr="redo" class="on">يعيد البرنامج</button><button data-tr="review">مراجعة فقط</button></div></div>
+    <div id="nTrack" style="display:none"><label>مسار الخاتم</label><div class="seg"><button data-tr="thabit" class="on">برنامج التثبيت</button><button data-tr="redo">إعادة البرنامج على الأوجه غير المتقنة</button><button data-tr="review">مراجعة فقط</button></div></div>
     <div id="nMemo"><label>الأجزاء المحفوظة سابقاً</label>
       <div class="rng"><label class="rng-f"><span>من جزء</span><input class="input" id="nJ1" inputmode="numeric" maxlength="2" placeholder="1"></label>
       <label class="rng-f"><span>إلى جزء</span><input class="input" id="nJ2" inputmode="numeric" maxlength="2" placeholder="5"></label></div></div>
@@ -4668,7 +4699,7 @@ function studentSheet(sid) {
       ${row('today', ic.pen, 'إحصاء عن الطالب', 'سجّل إحصائية اليوم نيابةً عنه')}
       ${row('rec', ic.clock, 'سجلات الطالب', '')}
       ${row('khatim', ic.book, s.khatim ? 'إلغاء صفة الخاتم' : 'تسجيله خاتماً للقرآن', '')}
-      ${s.khatim ? row('track', ic.book, 'مسار الخاتم', s.track === 'review' ? 'مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : s.track === 'thabit' ? 'برنامج التثبيت' : 'غير محدد') : ''}
+      ${row('track', ic.book, 'مسار الطالب', s.khatim && s.track === 'review' ? 'مراجعة فقط' : s.khatim && s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : s.khatim && s.track === 'thabit' ? 'برنامج التثبيت' : 'يحفظ حالياً')}
     </div>
     <div class="ps-foot"><button class="icon-btn danger tap" data-a="del" aria-label="حذف الطالب">${ic.trash}</button></div>` });
   const body = sh.body;
@@ -4695,11 +4726,12 @@ function studentSheet(sid) {
   };
 }
 
-// مسار الخاتم: إعادة البرنامج على الأوجه غير المتقنة، أو مراجعة فقط
+// مسار الطالب/الخاتم بالترتيب: برنامج التثبيت أولاً، ثم إعادة البرنامج على الأوجه غير المتقنة، ثم مراجعة فقط
 function trackSheet(sid, s) {
-  const o = (t, l, sub) => `<button class="opt tap ${s.track === t ? 'on' : ''}" data-t="${t}"><span class="grow"><b>${l}</b><br><span class="small muted">${sub}</span></span><span class="ck">${ic.check}</span></button>`;
-  const sh = S.sheet({ title: 'مسار الخاتم', html: `<div class="opts">${o('redo', 'يعيد البرنامج على الأوجه غير المتقنة', 'يختار الأوجه التي أتقنها اليوم بلا ترتيب')}${o('review', 'مراجعة فقط', 'يسجّل الأجزاء التي راجعها والربط العام في ورقة مستقلة')}</div>` });
-  sh.body.onclick = async (e) => { const b = e.target.closest('[data-t]'); if (!b) return; try { await S.commit(S.ref('students/' + sid + '/track').set(b.dataset.t)); S.toast('تم تحديث المسار'); sh.close(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
+  const cur = s.khatim ? s.track : '';
+  const o = (t, l, sub) => `<button class="opt tap ${cur === t ? 'on' : ''}" data-t="${t}"><span class="grow"><b>${l}</b><br><span class="small muted">${sub}</span></span><span class="ck">${ic.check}</span></button>`;
+  const sh = S.sheet({ title: 'مسار الطالب', html: `<p class="muted small center" style="margin:0 0 10px">${esc(s.name)}</p><div class="opts">${o('thabit', 'برنامج التثبيت', 'إتقان أوجه يومياً وربط عام حتى 82 وجهاً')}${o('redo', 'إعادة البرنامج على الأوجه غير المتقنة', 'يختار الأوجه التي أتقنها اليوم بلا ترتيب')}${o('review', 'مراجعة فقط', 'يسجّل الأجزاء التي راجعها والربط العام في ورقة مستقلة')}</div>` });
+  sh.body.onclick = async (e) => { const b = e.target.closest('[data-t]'); if (!b) return; try { await S.commit(S.ref('students/' + sid).update({ khatim: true, track: b.dataset.t })); s.khatim = true; s.track = b.dataset.t; S.toast('تم تحديث المسار'); sh.close(); render(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
 }
 // المعلومات المشفرة: تغيير رمز الدخول
 function changeBackCode() {
