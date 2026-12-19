@@ -3109,10 +3109,10 @@ S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
 S.revSheetLabel = (total, cov) => { if (!total) return '';
   const full = [], partial = [];
   Object.keys(cov || {}).map(Number).sort((a, b) => a - b).forEach((j) => { const len = S.juzEnd(j) - S.juzStart(j) + 1; if (cov[j] >= len) full.push(j); else if (cov[j] > 0) partial.push(cov[j]); });
-  if (!partial.length) return full.join('، '); // أتمّ أجزاء وضغط أرقامها: تُكتب أرقامها (1، 2، 3) لا عددها
-  if (!full.length) return S.revPagesLabel(total); // لم يُتم جزءاً: «جزء تقريباً»/«حزب» حسب مقداره
-  const pp = partial.reduce((a, b) => a + b, 0);
-  return full.join('، ') + '، ' + S.revPagesLabel(pp); };
+  // الأجزاء التامة بأرقامها إلى آخرها دائماً، وكل جزء غير تام يوصف وحده («حزب»/«جزء تقريباً»)
+  // ولا تُجمع الأنصاف/الأجزاء غير التامة عدداً نصاً أبداً ولو تفرقت (نصفان = «حزب، حزب» لا «جزء»)
+  const part = partial.map((p) => S.revPagesLabel(Math.min(p, 19)));
+  return full.concat(part).join('، '); };
 S.revLabelOf = (e) => S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e));
 S.juzCountLabel = (u) => S.revPagesLabel(Math.round((Number(u) || 0) * 20));
 S.revUnitsLabel = (logs, wk) => { // مجموع الأسبوع: يُجمع كل يوم، والوصف بنفس نمط الورقة (أرقام كاملة + حزب عن النصف، والمتفرق بأرقامه)
@@ -3195,6 +3195,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
 S.pageRanges = (pages) => {
   const a = [...new Set((pages || []).map(Number))].sort((x, y) => x - y), out = [];
   for (const p of a) { const l = out[out.length - 1]; if (l && p === l[1] + 1) l[1] = p; else out.push([p, p]); }
+  if (out.length > 1 && out[0][0] === 1 && out[out.length - 1][1] === 604) { const w = [out[out.length - 1][0], out[0][1]]; out.splice(0, 1); out[out.length - 1] = w; } // اتصال آخر المصحف بأوله ربط واحد
   return out.map(([x, y]) => (x === y ? String(x) : x + '–' + y)).join('، ');
 };
 S.SHEET_EXTRA = `
@@ -4714,7 +4715,7 @@ function dayEditSheet(sid, s, dk, old, done) {
     ne.amount = n;
     if (n > 0) { const pages = []; for (let i = 0; i < Math.ceil(n) && from + i <= 604; i++) pages.push(from + i); ne.hifz = { from, pages, n: pages.length }; ne.stop = pages[pages.length - 1]; } else { delete ne.hifz; delete ne.stop; }
     const rv = [...V.rev].sort((a, b) => a - b);
-    if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = S.juzCountLabel(Math.round((pg.length / 20) * 2) / 2); delete ne.revDetail; }
+    if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = [...rv].sort((a, b) => a - b).join('، '); delete ne.revDetail; }
     else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
     if (ne.status === 'ok' && ne.stop) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() };
