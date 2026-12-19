@@ -2376,7 +2376,7 @@ S.dayDetailHTML = (d) => {
     d.newHifz === 'yes' ? row('الإتقان · التلاوة نظراً · التكرار', `${S.L.yn(d.itqan)} · ${S.L.yn(d.tilawa)} · ${S.L.repeat(d.repeat)}`, i++) : '',
     row('ربط الأمس (30 مرة)', S.L.yn(d.rabt), i++),
     d.six ? row('تكرار الست', S.L.six(d.six), i++) : '',
-    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
+    row('المراجعة', (S.revTextOf(d) ? S.revLabelHTML(S.revTextOf(d)) : S.esc(S.L.rev(d.rev))) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
     row('الربط العام', S.L.yn(d.link), i++)
   ].join('')}</div>`;
 };
@@ -2794,7 +2794,7 @@ S.memoSub = (s, logs) => {
   if (s && s.khatim && s.track === 'review') {
     const js = new Set(); S.weekDates(S.weekKey(new Date())).forEach((d) => { const e = (logs || {})[S.dkey(d)]; if (e && (e.status === 'ok' || e.status === 'approved') && Array.isArray(e.rev)) e.rev.forEach((j) => js.add(Number(j))); });
     const l = [...js].sort((a, b) => a - b);
-    return l.length ? `راجع هذا الأسبوع: الجزء ${l.join('، ')}` : 'لم يراجع هذا الأسبوع';
+    return l.length ? `راجع هذا الأسبوع: ${S.revNumsLabel(l).replace('\n', ' · ')}` : 'لم يراجع هذا الأسبوع';
   }
   const n = S.weekPages(logs), w = n ? `حفظ ${S.fmtN(n)} ${n === 1 ? 'وجهاً' : n === 2 ? 'وجهين' : n <= 10 ? 'أوجه' : 'وجهاً'} هذا الأسبوع` : 'لم يحفظ هذا الأسبوع';
   return s.position && s.position.page ? `الوقوف: الوجه ${s.position.page} · ${w}` : w;
@@ -3095,7 +3095,7 @@ S.revNumsLabel = (a) => { // أرقام التامة، وتحتها المجمو
   return (mx >= 6 || scattered) ? main + '\n' + S.revAjzaCountLabel(a.length) : main; };
 S.revAjzaCountLabel = (n) => n === 1 ? 'جزء واحد' : n === 2 ? 'جزآن' : n >= 3 && n <= 10 ? n + ' أجزاء' : n + ' جزءاً'; // مجموع الأجزاء التامة تحت المدى
 S.revLabelHTML = (t) => { const p = String(t || '').split('\n'); // المجموع كبير بارز، وتحته المجموع العددي إن وجد
-  return '<span style="font-size:1.3em;font-weight:800;line-height:1.25">' + S.esc(p[0]) + '</span>' + (p[1] ? '<small style="display:block;font-size:.85em;font-weight:700;opacity:.75;line-height:1.25">' + S.esc(p[1]) + '</small>' : ''); };
+  return '<span style="font-size:1.3em;font-weight:800;line-height:1.25">' + S.esc(p[0]) + '</span>' + (p[1] ? '<small style="display:block;font-size:.95em;font-weight:800;opacity:.92;line-height:1.3">' + S.esc(p[1]) + '</small>' : ''); };
 S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، أجزاء المراجعة بأرقامها، وغير الكامل مقرّباً لأقرب حزب (10 أوجه) والمنتصف لأعلى، والنصف «حزب» والربع يُقرَّب لأعلى إلى «حزب»، مع «تقريباً» عند اللبس
   const p = Math.max(0, Math.round(Number(pages) || 0)); if (!p) return '—';
   const h = Math.max(1, Math.round(p / 10)), juz = Math.floor(h / 2), rem = h % 2;
@@ -3128,6 +3128,7 @@ S.revSheetLabel = (total, cov) => { if (!total) return '';
   const showTotal = full.length >= 1 && (mx >= 6 || scattered || partial.length > 0);
   return showTotal ? main + '\n' + S.revAjzaCountLabel(full.length) : main; };
 S.revLabelOf = (e) => S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e));
+S.revTextOf = (e) => { if (!e) return ''; const t = (Array.isArray(e.revPages) && e.revPages.length) || (Array.isArray(e.rev) && e.rev.length) ? S.revLabelOf(e) : ''; return t || e.revTxt || ''; }; // فوق خمسة متتالية مدى «1-8» وتحته عدد الأجزاء، ولو كان revTxt مخزناً قديماً بأرقامها
 S.juzCountLabel = (u) => S.revPagesLabel(Math.round((Number(u) || 0) * 20));
 S.revUnitsLabel = (logs, wk) => { // مجموع الأسبوع: يُجمع كل يوم، والوصف بنفس نمط الورقة (أرقام كاملة + حزب عن النصف، والمتفرق بأرقامه)
   let total = 0; const cov = {};
@@ -3324,7 +3325,7 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
     const lt = good ? S.linkText(e) : '', lr = null;
     const link = !good ? '' : lt ? `<div class="r2link">${S.esc(lt)}</div>` : '<span class="r2no">لا يوجد ربط عام</span>';
     return `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
-      <td>${rev.length ? `<div class="r2juz">${S.esc(S.juzNums(rev))}</div>` : ''}</td><td>${S.revTotalOf(e) ? S.revLabelHTML(S.revLabelOf(e)) : ''}</td><td>${link}</td></tr>`;
+      <td>${rev.length ? `<div class="r2juz">${S.revLabelHTML(S.revNumsLabel(rev))}</div>` : ''}</td><td>${S.revTotalOf(e) ? S.revLabelHTML(S.revLabelOf(e)) : ''}</td><td>${link}</td></tr>`;
   }).join('');
   const sq = Array.from({ length: 30 }, (_, i) => `<i class="rvq ${done.has(i + 1) ? 'dn' : 'lf'}">${i + 1}</i>`).join('');
   return `<section class="sdoc">
@@ -3407,7 +3408,7 @@ S.reviewSheetCanvas = async (o) => {
     txt(S.DAYS[S.dayIdx(r.d)], col[0][0] + wDay / 2, y + 18, F(800, 18), INK);
     txt(S.hijri(r.d, false), col[0][0] + wDay / 2, y + 37, F(500, 12.5), MUTE);
     if (r.rev.length) {
-      const L = lines(r.rt || r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
+      const L = lines(r.rt || S.juzNums(r.rev), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
       L.out.forEach((t, k) => txt(t, col[1][0] + wParts / 2, y0 + k * lh, F(700, L.z), GREEN2));
       (() => { const p = String(S.revLabelOf(r.e)).split('\n'); if (p[1]) { txt(p[0], col[2][0] + wCnt / 2, y + rh / 2 - 10, F(800, 17), GREEN); txt(p[1], col[2][0] + wCnt / 2, y + rh / 2 + 12, F(700, 12.5), GREEN); } else txt(p[0], col[2][0] + wCnt / 2, y + rh / 2, F(800, 18), GREEN); })();
     }
