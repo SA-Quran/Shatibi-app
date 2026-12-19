@@ -1969,13 +1969,22 @@ S.notesSheet = () => {
   const draw = () => {
     const items = Object.entries(S.NOTES.list || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     sh.body.querySelector('#nsB').innerHTML = items.length
-      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${(n.type === 'track' || n.type === 'hdir' || n.type === 'rng') && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
-      : '<div class="empty"><h4>لا توجد إشعارات</h4><p>تظهر هنا إضافة الطلاب وطلبات الانضمام.</p></div>';
+      ? `<button class="btn ghost sm tap" data-nclear style="margin-bottom:10px">حذف الكل</button><div class="list">${items.map(([id, n]) => `<div class="li" style="gap:10px"><span class="lic">${n.type === 'join' ? S.ic.key : S.ic.users}</span><span class="grow" style="min-width:0"><span class="t" style="display:block;white-space:normal">${S.esc(n.text)}</span>${n.type === 'join' && n.role && n.nk ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-jok="${id}">قبول</button><button class="btn ghost sm tap" data-jno="${id}">رفض</button></span>` : ''}${(n.type === 'track' || n.type === 'hdir' || n.type === 'rng') && n.sid ? `<span style="display:flex;gap:8px;margin:8px 0"><button class="btn primary sm tap" data-tok="${id}">قبول</button><button class="btn ghost sm tap" data-tno="${id}">رفض</button></span>` : ''}<span class="s tiny faint" style="display:block">${S.fmtWhen ? S.fmtWhen(n.at) : new Date(n.at).toLocaleString('ar-SA')}</span></span><button class="icon-btn tap" data-ndel="${id}" aria-label="حذف">${S.ic.x}</button></div>`).join('')}</div>`
+      : '<div class="empty"><h4>لا توجد إشعارات</h4><p>تظهر هنا إضافة الطلاب وطلبات الطاقم للانضمام.</p></div>';
   };
   S._notesRedraw = draw; draw();
   const unread = Object.entries(S.NOTES.list || {}).filter(([, n]) => !n.read).map(([id]) => id);
   if (unread.length) { const up = {}; unread.forEach((id) => (up['adminNotes/' + id + '/read'] = true)); S.ref().update(up).catch(() => {}); }
   sh.body.onclick = async (e) => {
+    const jok = e.target.closest('[data-jok]'), jno = e.target.closest('[data-jno]');
+    if (jok || jno) {
+      const id = (jok || jno).dataset.jok || (jok || jno).dataset.jno, nt = S.NOTES.list[id]; if (!nt || !nt.role || !nt.nk) return;
+      try {
+        if (jok) { await S.commit(S.ref('staffs/' + nt.role + '/' + nt.nk + '/approved').set(true)); await S.ref('adminNotes/' + id).remove(); S.toast('تم قبول طلب الطاقم'); }
+        else if (await S.confirm({ title: 'رفض طلب الطاقم', msg: 'سيُحذف الطلب ولن يدخل صاحبه.', ok: 'رفض' })) { await S.ref('staffs/' + nt.role + '/' + nt.nk).remove(); await S.ref('adminNotes/' + id).remove(); S.toast('تم رفض الطلب'); }
+      } catch (er) { S.toast(S.errMsg(er), 'bad', 4500); }
+      return;
+    }
     const ok = e.target.closest('[data-tok]'), no = e.target.closest('[data-tno]');
     if (ok || no) {
       const id = (ok || no).dataset.tok || (ok || no).dataset.tno, nt = S.NOTES.list[id]; if (!nt) return;
@@ -2032,7 +2041,7 @@ S.noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
 S.dkey = (d) => `${d.getFullYear()}-${S.pad(d.getMonth() + 1)}-${S.pad(d.getDate())}`;
 S.fromKey = (k) => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, m - 1, d, 12); };
 S.addDays = (d, n) => { const x = S.noon(d); x.setDate(x.getDate() + n); return x; };
-S.dayIdx = (d) => d.getDay(); // الأحد = 0 ... السبت = 6 (تكرار 6 يبقى الجمعة والسبت فعلياً)
+S.dayIdx = (d) => d.getDay(); // الأحد = 0 ... السبت = 6 (تكرار الست يبقى الجمعة والسبت فعلياً)
 S.legacyWeekKey = (d) => S.dkey(S.addDays(d, -((d.getDay() - 4 + 7) % 7))); // مفتاح الأسبوع القديم للقراءة فقط، لا يُكتب به جديد
 S.sixOfWeek = (map, wk) => !map ? null : (map[wk] || map[S.dkey(S.addDays(S.fromKey(wk), 4))] || null); // جمعة/سبت هذا الأسبوع كانتا تحت مفتاح الخميس
 S.examOfWeek = (map, wk) => !map ? null : (map[wk] || map[S.dkey(S.addDays(S.fromKey(wk), -3))] || null); // اختبار الأحد كان تحت مفتاح الخميس السابق
@@ -2655,7 +2664,7 @@ S.norm = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace
 
 
 /* ---------- نص تعريف البرنامج (قابل للتعديل من المشرف: settings/tikrar) ---------- */
-S.ABOUT_DEFAULT = {"hero": {"t": "برنامج التكرار", "p": "برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك."}, "quote": ["من كانت بدايته محرقة كانت نهايته مشرقة", "تطبيق البرنامج مقدَّم على كثرة المحفوظ", "الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن"], "items": [{"b": "السماع", "p": "التسميع على الشيخ، أو الاستماع من قارئ متقن مجود."}, {"b": "الحفظ الجديد", "p": "الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة."}, {"b": "الإتقان", "p": "إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار."}, {"b": "التكرار نظراً", "p": "عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء."}, {"b": "التكرار غيباً", "p": "ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15."}, {"b": "ربط الأمس", "p": "قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل."}, {"b": "الربط العام", "p": "ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك."}, {"b": "المراجعة العامة", "p": "مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء."}, {"b": "تكرار الست", "p": "تكرار الأوجه التي حفظتها في الأسبوع ٦ مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت."}], "rules": [{"b": "تصحيح الخطأ:", "p": "إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة."}, {"b": "الوجه المحفوظ سابقاً غير المتقن", "p": "يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر."}, {"b": "التعويض", "p": "لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف."}, {"b": "الرد", "p": "يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ."}, {"b": "علاج التفريط:", "p": "زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل."}]};
+S.ABOUT_DEFAULT = {"hero": {"t": "برنامج التكرار", "p": "برنامج يومي لحفظ القرآن الكريم وتثبيته: تحفظ وجهاً، ثم تتقنه، ثم تكرره حتى يرسخ، ثم تربطه بما قبله، وتراجع أجزاءك."}, "quote": ["من كانت بدايته محرقة كانت نهايته مشرقة", "تطبيق البرنامج مقدَّم على كثرة المحفوظ", "الصدق والوضوح أجر وشجاعة، وعكسه الكذب إثم وجبن"], "items": [{"b": "السماع", "p": "التسميع على الشيخ، أو الاستماع من قارئ متقن مجود."}, {"b": "الحفظ الجديد", "p": "الأصل وجه واحد في اليوم، ويمكن زيادة المقدار عند الحاجة."}, {"b": "الإتقان", "p": "إتقان الوجه غيباً دون تردد، ثم الانتقال إلى التكرار."}, {"b": "التكرار نظراً", "p": "عشر مرات من المصحف بتأنٍّ وترتيل وتصحيح الأخطاء."}, {"b": "التكرار غيباً", "p": "ثلاثون مرة في جلسة واحدة، أو على جلستين بواقع 15 + 15."}, {"b": "ربط الأمس", "p": "قراءة حفظ الأمس ثلاثين مرة حفظاً بتأنٍّ وترتيل."}, {"b": "الربط العام", "p": "ربط ما حفظته في آخر عشرين يوماً، ومنه يتصل حفظك."}, {"b": "المراجعة العامة", "p": "مراجعة أجزاء حفظك، بمقدار جزء لكل ٥ أجزاء."}, {"b": "تكرار الست", "p": "تكرار الأوجه التي حفظتها في الأسبوع ست مرات أو أكثر، بعد التسميع وتصحيح الأخطاء، ويكون يوم الجمعة أو السبت."}], "rules": [{"b": "تصحيح الخطأ:", "p": "إن كان الخطأ وسط الآية تكرر الآية ٦٠ مرة، وإن كان أول الآية تكرر مع التي قبلها ٦٠ مرة، وإن كان آخرها تكرر مع التي بعدها ٦٠ مرة."}, {"b": "الوجه المحفوظ سابقاً غير المتقن", "p": "يأخذ وقتاً زائداً في الإتقان، أو يُتقن في وقت ويُكرر في وقت آخر."}, {"b": "التعويض", "p": "لا يُسمح به إلا بعد الاستئذان، ويُرسل كطلب يقبله المشرف."}, {"b": "الرد", "p": "يكون مباشرة بدون إعادة أو أي إشارة يُفهم منها أنه أخطأ."}, {"b": "علاج التفريط:", "p": "زيادة المراجعة، أو زيادة التكرار، أو زيادة الربط، أو الحفظ المتواصل."}]};
 S.ABOUT_VER = 'الإصدار 1.9.7';
 S.ABOUT_CFG = (() => { try { return JSON.parse(localStorage.getItem('about.cfg') || 'null'); } catch (e) { return null; } })();
 S.aboutNorm = (v) => {
@@ -3107,12 +3116,12 @@ S.revNumsLabel = (a) => { // أرقام التامة، وتحتها المجمو
 S.revAjzaCountLabel = (n) => n === 1 ? 'جزء واحد' : n === 2 ? 'جزآن' : n >= 3 && n <= 10 ? n + ' أجزاء' : n + ' جزءاً'; // مجموع الأجزاء التامة تحت المدى
 S.revLabelHTML = (t) => { const p = String(t || '').split('\n'); // المجموع كبير بارز، وتحته المجموع العددي إن وجد
   return '<span style="font-size:1.3em;font-weight:800;line-height:1.25">' + S.esc(p[0]) + '</span>' + (p[1] ? '<small style="display:block;font-size:.85em;font-weight:700;opacity:.75;line-height:1.25">' + S.esc(p[1]) + '</small>' : ''); };
-S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، مقرّباً لأقرب حزب (10 أوجه) وأقل وحدة حزب، مع «تقريباً» إن لم يكن مضاعفاً تاماً للعشرة
+S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، أجزاء المراجعة بأرقامها، وغير الكامل مقرّباً لأقرب حزب (10 أوجه) والمنتصف لأعلى، والنصف «حزب» والربع يُقرَّب لأعلى إلى «حزب»، مع «تقريباً» عند اللبس
   const p = Math.max(0, Math.round(Number(pages) || 0)); if (!p) return '—';
   const h = Math.max(1, Math.round(p / 10)), juz = Math.floor(h / 2), rem = h % 2;
   const jl = juz === 1 ? 'جزء' : juz === 2 ? 'جزآن' : juz >= 3 && juz <= 10 ? juz + ' أجزاء' : juz > 10 ? juz + ' جزءاً' : '';
   const base = jl && rem ? jl + ' وحزب' : jl || 'حزب';
-  return p % 10 === 0 ? base : base + ' تقريباً';
+  return (p % 10 === 0 || p === 5) ? base : base + ' تقريباً'; // الربع (5 أوجه) يُقرَّب لأعلى: حزب
 };
 S.revTotalOf = (e) => !e ? 0 : (Array.isArray(e.revPages) && e.revPages.length ? new Set(e.revPages.map(Number)).size : Array.isArray(e.rev) ? e.rev.reduce((a, j) => a + (S.juzEnd(j) - S.juzStart(j) + 1), 0) : 0);
 /* وصف مراجعة الورقة: الأجزاء التامة المتتالية مدى بشرطة وتحتها مجموعها (1-8 وتحتها «8 أجزاء»)، والمفردة بأرقامها،
@@ -3213,11 +3222,11 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.overall || ''))}</b></div>` : ''}
       </div>
     <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th class="lk">الربط العام بتأنٍّ وترتيل</th><th>مقدار المراجعة</th>
+      <th>اليوم والتاريخ</th><th>رقم الصفحة</th><th>التصحيح على الشيخ</th><th>إتقان الحفظ</th><th>التلاوة نظراً ١٠ مرات بتأنٍّ وترتيل</th><th>التكرار ٣٠ مرة بتأنٍّ وترتيل</th><th>التسميع على الشيخ حفظاً</th><th>ربط الأمس ٣٠ مرة حفظاً بتأنٍّ وترتيل</th><th class="lk">الربط العام بتأنٍّ وترتيل</th><th>أجزاء المراجعة بأرقامها</th>
     </tr></thead><tbody>${rows}</tbody></table>
     ${rvBar}
     <div class="six">
-      <span class="qq"><span class="q">هل قمت بتكرار الست (6 مرات أو أكثر) بعد التسميع وتصحيح الأخطاء؟</span><small class="when">${sixDay}</small></span>
+      <span class="qq"><span class="q">هل قمت بتكرار الست (ست مرات أو أكثر) بعد التسميع وتصحيح الأخطاء؟</span><small class="when">${sixDay}</small></span>
       <span class="a ${sixYes ? 'on' : ''}">نعم</span>
       <span class="a ${sixNo ? 'on' : ''}">لا</span>
     </div>
@@ -3247,7 +3256,7 @@ S.SHEET_EXTRA = `
   .sdoc .r2sum .t{display:flex;justify-content:space-between;font-size:14px;color:#0d4236;font-weight:800}
 `;
 
-/* ورقة التثبيت النهائية المختصرة: الوجه، الربط العام، المراجعة العامة فقط، بلا تكرار 6 */
+/* ورقة التثبيت النهائية المختصرة: الوجه، الربط العام، المراجعة العامة فقط، بلا تكرار الست */
 S.thabitSheetRows = (logs, wk, blank) => S.weekDates(wk).map((d) => {
   const e = blank ? null : (logs || {})[S.dkey(d)] || null, good = !!e && (e.status === 'ok' || e.status === 'approved' || e.status === undefined);
   const th = good && e.thabit ? e.thabit : {};
@@ -3276,7 +3285,7 @@ S.thabitSheetPage = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS
         <div style="flex:1.7"><span>المراجعة العامة</span><b style="font-size:1.6em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
       </div>
     <table class="main r2"><colgroup><col style="width:16%"><col style="width:24%"><col style="width:40%"><col style="width:20%"></colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>الأوجه المتقنة</th><th>الربط العام</th><th>المراجعة العامة</th></tr></thead><tbody>${rows}</tbody></table>
+      <th>اليوم والتاريخ</th><th>الأوجه المتقنة</th><th>الربط العام</th><th>أجزاء المراجعة بأرقامها</th></tr></thead><tbody>${rows}</tbody></table>
     <footer class="foot"><div class="verse"><small class="cap">برنامج التثبيت${issued}</small></div></footer>
   </section>`;
 };
@@ -3310,7 +3319,7 @@ S.thabitSheetCanvas = async (o) => {
   const widths = [175, 250, 418, 200], ty = 174, rh = 58, gap = 5;
   box(40, ty, TW, 40, 14, GREEN);
   let hx = R; const col = [];
-  [['اليوم والتاريخ', widths[0]], ['الأوجه المتقنة', widths[1]], ['الربط العام', widths[2]], ['المراجعة العامة', widths[3]]].forEach(([l, w]) => { col.push([hx - w, w]); txt(l, hx - w / 2, ty + 20, F(700, 17), '#fff'); hx -= w; });
+  [['اليوم والتاريخ', widths[0]], ['الأوجه المتقنة', widths[1]], ['الربط العام', widths[2]], ['أجزاء المراجعة بأرقامها', widths[3]]].forEach(([l, w]) => { col.push([hx - w, w]); txt(l, hx - w / 2, ty + 20, F(700, 17), '#fff'); hx -= w; });
   rows.forEach((r, i) => {
     const y = ty + 46 + i * (rh + gap);
     box(40, y, TW, rh, 12, r.good ? '#f2f9f5' : '#ffffff', LINE, 1.2);
@@ -3351,7 +3360,7 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
         <div style="flex:1.7"><span>المراجعة العامة</span><b style="font-size:1.6em;line-height:1.2">${S.revWeekTotalLabel(LOGS, wk)}</b></div>
       </div>
     <table class="main r2"><colgroup><col style="width:15%"><col style="width:36%"><col style="width:10%"><col style="width:39%"></colgroup><thead><tr>
-      <th>اليوم والتاريخ</th><th>الأجزاء التي راجعتها اليوم</th><th>مقدار المراجعة</th><th>الربط العام (من صفحة إلى صفحة)</th></tr></thead><tbody>${rows}</tbody></table>
+      <th>اليوم والتاريخ</th><th>الأجزاء التي راجعتها اليوم</th><th>أجزاء المراجعة بأرقامها</th><th>الربط العام (من صفحة إلى صفحة)</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="r2sum"><div class="t"><span>الأجزاء المراجَعة هذا الأسبوع</span><span style="font-size:1.5em;font-weight:800">${S.revWeekTotalLabel(LOGS, wk)}</span></div><div class="rvg">${sq}</div></div>
     <footer class="foot"><div class="verse"><p>وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</p><small class="cap">سورة القمر · الآية ١٧${issued}</small></div></footer>
   </section>`;
@@ -3413,7 +3422,7 @@ S.reviewSheetCanvas = async (o) => {
   const ty = 174, rh = 52, gap = 4;
   box(40, ty, TW, 38, 14, GREEN);
   let hx = R; const col = [];
-  [['اليوم والتاريخ', wDay], ['الأجزاء التي راجعتها', wParts], ['مقدار المراجعة', wCnt], ...(anyLink ? [['الربط العام', wLink]] : [])].forEach(([l, w]) => { col.push([hx - w, w]); txt(l, hx - w / 2, ty + 19, F(700, 16), '#fff'); hx -= w; });
+  [['اليوم والتاريخ', wDay], ['الأجزاء التي راجعتها', wParts], ['أجزاء المراجعة بأرقامها', wCnt], ...(anyLink ? [['الربط العام', wLink]] : [])].forEach(([l, w]) => { col.push([hx - w, w]); txt(l, hx - w / 2, ty + 19, F(700, 16), '#fff'); hx -= w; });
   rows.forEach((r, i) => {
     const y = ty + 44 + i * (rh + gap);
     box(40, y, TW, rh, 12, r.good ? '#f2f9f5' : '#ffffff', LINE, 1.2);
@@ -3550,7 +3559,7 @@ S.sheetCanvas = async (o) => {
   // تكرار الست
   const six = blank ? null : S.sixOfWeek(SIX || {}, wk), sh = 74;
   card3(L, y, CW, sh, 8, '#fff');
-  txt('هل قمت بتكرار الست (٦ مرات أو أكثر) بعد التسميع وتصحيح الأخطاء؟', R - 16, y + 20, F(800, 17), GREEN, 'right');
+  txt('هل قمت بتكرار الست (ست مرات أو أكثر) بعد التسميع وتصحيح الأخطاء؟', R - 16, y + 20, F(800, 17), GREEN, 'right');
   txt('تكون الأوجه في تكرار الست متتابعة في وقت واحد مع الحرص على رفع الصوت والتأني · يكون يوم الجمعة أو السبت', R - 16, y + 44, F(600, 12.5), '#8a6a24', 'right');
   const sixDay = blank ? '' : six && six.date ? `يوم الإجابة: ${S.DAYS[S.dayIdx(S.fromKey(six.date))]}` : '';
   if (sixDay) txt(sixDay, R - 16, y + 62, F(700, 12.5), MUTE, 'right');
@@ -3721,7 +3730,7 @@ S.staffGate = ({ role, title, sub, icon }) => new Promise((resolve) => {
         const enc = await S.encPass(p1.value);
         const r = await S.ref('staffs/' + role + '/' + S.nameKey(name)).transaction((cur) => (cur ? undefined : { name, passHash: h, passEnc: enc, approved: firstAdmin, createdAt: Date.now() }));
         if (!r.committed) { err.textContent = 'تعذّر إنشاء الحساب، أعد المحاولة'; go.classList.remove('loading'); go.disabled = false; return; }
-        if (!firstAdmin) { S.pushNote('join', 'طلب انضمام جديد: ' + name + ' (' + ({ admin: 'مشرف', examiner: 'مختبر', results: 'مشرف النتائج', attend: 'مشرف الحضور' }[role] || role) + ')'); return askWait(name, h); }
+        if (!firstAdmin) { S.pushNote('join', 'طلبات الطاقم: طلب انضمام جديد: ' + name + ' (' + ({ admin: 'مشرف', examiner: 'مختبر', results: 'مشرف النتائج', attend: 'مشرف الحضور' }[role] || role) + ')', { role, nk: S.nameKey(name) }); return askWait(name, h); }
         finish(name, h);
       } catch (e) { err.textContent = S.errMsg(e); go.classList.remove('loading'); go.disabled = false; }
     };
@@ -4344,7 +4353,7 @@ S.programSheetGen = (name0) => {
 'use strict';
 const S = window.S;
 const $ = S.$, $$ = S.$$, esc = S.esc, ic = S.ic;
-const st = { students: {}, logs: {}, six: {}, exams: {}, settings: {}, week: {}, tab: 'dash', filter: 'not', q: '', staff: '', sort: 'cat', dk: null, sixDk: null, sixF: 'all' };
+const st = { students: {}, logs: {}, six: {}, exams: {}, settings: {}, week: {}, staffs: {}, tab: 'dash', filter: 'not', q: '', staff: '', sort: 'cat', dk: null };
 const BR = !!window.__BACKROOM;
 let go; const refs = [];
 
@@ -4355,7 +4364,7 @@ async function boot() {
   st.staff = BR ? await backGate() : await S.staffGate({ role: 'admin', title: 'لوحة المشرف', sub: S.CONFIG.ORG, icon: ic.shield });
   S.staffNm = st.staff;
   go = S.portal({
-    tabs: [['dash', 'المتابعة', ic.chart], ['requests', 'الطلبات', ic.clock], ['students', 'الطلاب', ic.users], ['six', 'تكرار الست', ic.check]].concat(BR ? [['raw', 'البيانات', ic.shield]] : []).concat([['settings', 'الإعدادات', ic.gear]]),
+    tabs: [['dash', 'المتابعة', ic.chart], ['requests', 'الطلبات', ic.clock], ['students', 'الطلاب', ic.users]].concat(BR ? [['raw', 'البيانات', ic.shield]] : []).concat([['settings', 'الإعدادات', ic.gear]]),
     onTab: (k) => { st.tab = k; render(); }
   });
   S.watchTags(); document.addEventListener('tagschanged', () => render());
@@ -4373,6 +4382,7 @@ function subscribe() {
   on('six', (v) => (st.six = v || {}));
   on('settings', (v) => (st.settings = v || {}));
   on('exams', (v) => (st.exams = v || {}));
+  on('staffs', (v) => (st.staffs = v || {}));
   // متابعة الأسبوع الحالي: إرسالات كل يوم
   S.weekDates(S.weekKey(new Date())).forEach((d) => {
     const k = S.dkey(d);
@@ -4384,7 +4394,6 @@ function render() {
   if (st.tab === 'dash') renderDash();
   else if (st.tab === 'requests') renderRequests();
   else if (st.tab === 'students') renderStudents();
-  else if (st.tab === 'six') renderSix();
   else if (st.tab === 'raw') renderRaw();
   else renderSettings();
 }
@@ -4410,7 +4419,7 @@ function renderDash() {
   const list = (st.filter === 'sent' ? sent : not);
   v.innerHTML = `<div class="adm-banner rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><div class="ab-t">${BR ? 'المعلومات المشفرة' : 'لوحة المشرف'}</div><div class="ab-n">${esc(st.staff || '')}</div><div class="ab-o">${S.CONFIG.ORG}</div></div>${S.connPill()}</div>
     <div class="hero rise" style="--i:1"><div class="pattern pattern-l"></div>
-      <div class="row between"><div><p class="hello">${isToday ? 'متابعة اليوم' : 'متابعة يوم سابق'}</p><p class="name" style="font-size:20px">${S.DAYS[S.dayIdx(dDate)]} · ${S.hijri(dDate)}</p><span class="verified">${ic.shield} ${esc(st.staff || 'المشرف')}</span></div>
+      <div class="row" style="justify-content:center;text-align:center"><div><p class="hello">${isToday ? 'متابعة اليوم' : 'متابعة يوم سابق'}</p><p class="name" style="font-size:20px">${S.DAYS[S.dayIdx(dDate)]} · ${S.hijri(dDate)}</p><span class="verified">${ic.shield} ${esc(st.staff || 'المشرف')}</span></div>
       </div>
       <div class="grid3" style="margin-top:16px">
         <div class="datebox" style="margin:0;display:block;text-align:center"><div class="d2">الطلاب</div><div class="d1 num" style="font-size:22px">${all.length}</div></div>
@@ -4450,7 +4459,7 @@ function renderDash() {
 }
 
 
-/* إحصاءات عامة ظاهرة من المتابعة والإعدادات، وفيها ملخص تكرار الست */
+/* إحصاءات عامة من المتابعة والإعدادات؛ تكرار الست أسبوعي داخلها فقط، بالضغط عليه تظهر القوائم */
 function sixSummaryHTML() {
   const wk = S.weekKey(new Date());
   const all = ids().filter((id) => (!st.students[id] || !st.students[id].khatim || st.students[id].track === 'redo'));
@@ -4458,35 +4467,29 @@ function sixSummaryHTML() {
   all.forEach((id) => { const r = S.sixOfWeek((st.six || {})[id], wk); groups[r && r.ans === 'yes' ? 'yes' : r && r.ans === 'no' ? 'no' : 'none'].push(id); });
   const grp = (k, l) => `<div class="sec" style="margin-top:14px"><h3>${l}</h3><span class="small faint">${S.fmtN(groups[k].length)}</span></div>${groups[k].length ? `<div class="list">${groups[k].map((id, i) => S.studentRowHTML(id, st.students[id], k === 'yes' ? '<span class="badge ok">قام بتكرار الست</span>' : k === 'no' ? '<span class="badge warn">لم يكرر</span>' : '<span class="badge">لم يحدد</span>', i)).join('')}</div>` : ''}`;
   return `<section data-six-section="${BR ? 'backroom-stats' : 'admin-stats'}" style="margin:18px 0 0">
-    <div class="sec"><h3>تكرار الست</h3><span class="small faint">أسبوع ${esc(S.weekTitle(wk))}</span></div>
-    <div class="stg"><div><b>${S.fmtN(groups.yes.length)}</b><span>الذين قاموا بتكرار الست</span></div><div class="w"><b>${S.fmtN(groups.no.length)}</b><span>الذين لم يكرروا</span></div><div class="r"><b>${S.fmtN(groups.none.length)}</b><span>الذين لم يحددوا</span></div></div>
-    ${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</section>`;
+    <button class="li tap" data-six-toggle type="button" style="width:100%"><span class="lic">${ic.check}</span><span class="grow"><span class="t">تكرار الست</span><br><span class="s">أسبوع ${esc(S.weekTitle(wk))} · اضغط لعرض القوائم</span></span></button>
+    <div class="stg" style="margin-top:12px"><div><b>${S.fmtN(groups.yes.length)}</b><span>الذين قاموا بتكرار الست</span></div><div class="w"><b>${S.fmtN(groups.no.length)}</b><span>الذين لم يكرروا</span></div><div class="r"><b>${S.fmtN(groups.none.length)}</b><span>الذين لم يحددوا</span></div></div>
+    <div data-six-lists style="display:none">${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</div></section>`;
 }
-function openStats() { S.statsSheet({ students: st.students, allExams: st.exams, nowWk: () => S.weekKey(new Date()), sixHTML: sixSummaryHTML() }); }
-
-/* ---------- قسم تكرار الست المستقل ---------- */
-function renderSix() {
-  const v = $('#v-six'); if (!v) return;
-  if (!st.sixDk || st.sixDk > tk()) st.sixDk = tk();
-  const dk = st.sixDk, dDate = S.fromKey(dk), wk = S.weekKey(dDate), isToday = dk === tk();
-  const all = ids().filter((id) => (!st.students[id] || !st.students[id].khatim || st.students[id].track === 'redo'));
-  const stateOf = (id) => { const r = S.sixOfWeek((st.six || {})[id], wk); return r && r.ans === 'yes' ? 'yes' : r && r.ans === 'no' ? 'no' : 'none'; };
-  const groups = { yes: [], no: [], none: [] };
-  all.forEach((id) => groups[stateOf(id)].push(id));
-  const b = (k, l, n) => `<button data-sixf="${k}" class="${st.sixF === k ? 'on' : ''}">${l} (${S.fmtN(n)})</button>`;
-  const grp = (k, l) => (st.sixF === 'all' || st.sixF === k) ? `<div class="sec" style="margin-top:14px"><h3>${l}</h3><span class="small faint">${S.fmtN(groups[k].length)}</span></div>${groups[k].length ? `<div class="list">${groups[k].map((id, i) => S.studentRowHTML(id, st.students[id], k === 'yes' ? '<span class="badge ok">كرر 6</span>' : k === 'no' ? '<span class="badge bad">لم يكرر 6</span>' : '<span class="badge warn">لم يحدد 6</span>', i, S.memoSub(st.students[id], st.logs[id]))).join('')}</div>` : '<div class="card"><div class="empty"><h4>لا أحد</h4></div></div>'}` : '';
-  v.innerHTML = `<section data-six-section="${BR ? 'backroom' : 'admin'}">${S.portalHead('تكرار الست', 'أسبوع ' + S.weekTitle(wk))}
-    <div class="card" style="padding:12px;margin-bottom:12px">
-      <div class="seg"><button data-sixday="-1">اليوم السابق</button><button data-sixday="0" class="${isToday ? 'on' : ''}">اليوم</button><button data-sixday="1" ${isToday ? 'disabled style="opacity:.35"' : ''}>اليوم التالي</button></div>
-      <div class="small muted center" style="margin-top:8px">${S.DAYS[S.dayIdx(dDate)]} · ${S.hijri(dDate)}</div>
-      <input type="date" class="input" id="sixDate" value="${dk}" max="${tk()}" style="margin-top:10px" aria-label="اختيار تاريخ تكرار الست">
-    </div>
-    <div class="seg" style="margin-bottom:4px">${b('all', 'الكل', all.length)}${b('yes', 'كرروا الست', groups.yes.length)}${b('no', 'لم يكرروا', groups.no.length)}${b('none', 'لم يحددوا', groups.none.length)}</div>
-    ${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</section>`;
-  $$('[data-sixf]', v).forEach((x) => (x.onclick = () => { st.sixF = x.dataset.sixf; renderSix(); }));
-  $$('[data-sixday]', v).forEach((x) => (x.onclick = () => { const n = Number(x.dataset.sixday); st.sixDk = n === 0 ? tk() : S.dkey(S.addDays(S.fromKey(dk), n)); if (st.sixDk > tk()) st.sixDk = tk(); renderSix(); }));
-  const di = v.querySelector('#sixDate'); if (di) di.onchange = () => { if (di.value && di.value <= tk()) { st.sixDk = di.value; renderSix(); } else di.value = dk; };
-  v.querySelectorAll('.list').forEach((l) => (l.onclick = (e) => { const r = e.target.closest('[data-sid]'); if (r) studentSheet(r.dataset.sid); }));
+async function openStats() {
+  const sh = S.sheet({ title: 'إحصاءات', full: true, html: '<div id="stB"><div class="skel" style="height:160px"></div></div>' });
+  const all = ids(), wk = S.weekKey(new Date()), now = new Date();
+  const tested = all.filter((id) => st.exams[id] && S.examOfWeek(st.exams[id], wk)).length;
+  const sent = sentToday().length;
+  let att = {};
+  try { att = (await S.get('attendance/' + tk(), 12000)) || {}; } catch (e) {}
+  const per = (p) => { const r = att[p] || {}, c = (fn) => all.filter((id) => r[id] && fn(r[id])).length, P = c((x) => x.s === 'p'), L = c((x) => x.s === 'l'), A = c((x) => x.s !== 'p' && x.s !== 'l'); return { P, L, A }; };
+  const box = (n, l, c) => `<div class="${c || ''}"><b>${S.fmtN(n)}</b><span>${l}</span></div>`;
+  const att1 = per('asr'), att2 = per('maghrib');
+  const el = sh.body.querySelector('#stB'); if (!el) return;
+  el.innerHTML = `<p class="center" style="margin:0 0 14px;font-weight:700">${S.DAYS[S.dayIdx(now)]} · ${S.hijri(now)}</p>
+    <div class="sec"><h3>الطلاب</h3></div><div class="stg">${box(all.length, 'عدد الطلاب')}${box(tested, 'اختُبروا هذا الأسبوع')}${box(all.length - tested, 'لم يُختبروا', 'w')}</div>
+    <div class="sec"><h3>إرسال اليوم</h3></div><div class="stg">${box(sent, 'أرسلوا')}${box(all.length - sent, 'لم يرسلوا', 'r')}${box(all.length ? Math.round(sent * 100 / all.length) + '%' : '0%', 'نسبة الإرسال')}</div>
+    <div class="sec"><h3>الحضور اليوم · العصر</h3></div><div class="stg">${box(att1.P, 'حاضر')}${box(att1.L, 'متأخر', 'w')}${box(att1.A, 'غائب', 'r')}</div>
+    <div class="sec"><h3>الحضور اليوم · المغرب</h3></div><div class="stg">${box(att2.P, 'حاضر')}${box(att2.L, 'متأخر', 'w')}${box(att2.A, 'غائب', 'r')}</div>${sixSummaryHTML()}`;
+  const tg = el.querySelector('[data-six-toggle]'), lists = el.querySelector('[data-six-lists]');
+  if (tg && lists) tg.onclick = () => { lists.style.display = lists.style.display === 'none' ? '' : 'none'; };
+  el.querySelectorAll('.list').forEach((l) => (l.onclick = (e) => { const r = e.target.closest('[data-sid]'); if (r) studentSheet(r.dataset.sid); }));
 }
 
 /* ---------- طلبات التعويض (الأيام المنسية) ---------- */
@@ -4498,10 +4501,21 @@ function pendingList() {
   });
   return out.sort((a, b) => (a.e.requestedAt || 0) - (b.e.requestedAt || 0));
 }
+const STAFF_ROLES = [['admin', 'المشرف'], ['examiner', 'المختبر'], ['results', 'مشرف النتائج'], ['attend', 'مشرف الحضور والغياب']];
+function staffPending() {
+  const out = [];
+  STAFF_ROLES.forEach(([role, label]) => Object.keys((st.staffs || {})[role] || {}).forEach((nk) => { const a = st.staffs[role][nk]; if (a && a.approved === false) out.push({ role, label, nk, a }); }));
+  return out;
+}
 function renderRequests() {
   const v = $('#v-requests'); if (!v) return;
-  const list = pendingList();
-  v.innerHTML = `${S.portalHead('طلبات التعويض', `${list.length} طلباً بانتظار القرار`)}
+  const list = pendingList(), sp = staffPending();
+  v.innerHTML = `${S.portalHead('الطلبات', `${list.length + sp.length} طلباً بانتظار القرار`)}
+    <div class="sec"><h3>طلبات الطاقم</h3><span class="small faint">${sp.length}</span></div>
+    ${!sp.length ? `<div class="card rise"><div class="empty"><h4>لا توجد طلبات طاقم معلّقة</h4><p>ستظهر هنا طلبات انضمام الطاقم</p></div></div>`
+      : `<div class="list" style="margin-bottom:16px">${sp.map((r) => `<div class="li"><div class="grow"><div class="t" style="font-size:14.5px">${esc(r.a.name)}</div><div class="s">يطلب الدخول كـ ${r.label}</div></div>
+        <button class="btn lime sm tap" data-staff-ok="${r.role}|${r.nk}">قبول</button><button class="btn danger sm tap" data-staff-no="${r.role}|${r.nk}" style="margin-right:6px">رفض</button></div>`).join('')}</div>`}
+    <div class="sec"><h3>طلبات التعويض</h3><span class="small faint">${list.length}</span></div>
     ${!list.length ? `<div class="card rise"><div class="empty"><div class="ei" style="background:var(--ok-soft);color:var(--ok)">${ic.check}</div><h4>لا توجد طلبات معلّقة</h4><p>ستظهر هنا طلبات تعبئة الأيام المنسية</p></div></div>`
       : list.map((r, i) => {
         const s = st.students[r.sid];
@@ -4513,6 +4527,15 @@ function renderRequests() {
         </div>`;
       }).join('')}`;
   v.onclick = async (e) => {
+    const so = e.target.closest('[data-staff-ok]'), sn = e.target.closest('[data-staff-no]');
+    if (so || sn) {
+      const [role, nk] = ((so || sn).dataset.staffOk || (so || sn).dataset.staffNo).split('|');
+      try {
+        if (so) { await S.commit(S.ref('staffs/' + role + '/' + nk + '/approved').set(true)); S.toast('تم قبول طلب الطاقم'); }
+        else if (await S.confirm({ title: 'رفض طلب الطاقم', msg: 'سيُحذف الطلب ولن يدخل صاحبه.', ok: 'رفض' })) { await S.commit(S.ref('staffs/' + role + '/' + nk).remove()); S.toast('تم رفض الطلب'); }
+      } catch (err) { S.toast(S.errMsg(err), 'bad', 4500); }
+      return;
+    }
     const a = e.target.closest('[data-app]'), r = e.target.closest('[data-rej]');
     if (a) {
       const [sid, dk] = a.dataset.app.split('|');
