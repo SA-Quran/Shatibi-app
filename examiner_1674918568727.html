@@ -2039,7 +2039,8 @@ const hNum = new Intl.DateTimeFormat(HL, { day: 'numeric', month: 'numeric', yea
 S.hParts = (d) => {
   const p = {}; hFull.formatToParts(d).forEach((x) => (p[x.type] = x.value));
   const n = {}; hNum.formatToParts(d).forEach((x) => (n[x.type] = x.value));
-  return { d: +n.day, m: +n.month, y: +String(n.year).replace(/\D/g, ''), mName: p.month };
+  const num = (v) => +String(v == null ? '' : v).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g, (c) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g, '');
+  return { d: num(n.day), m: num(n.month), y: num(n.year), mName: p.month };
 };
 S.hijri = (d, withYear = true) => { const p = S.hParts(d); return `${p.d} ${p.mName}${withYear ? ' ' + p.y + 'هـ' : ''}`; };
 S.hShort = (d) => { const p = S.hParts(d); return `${p.d}/${p.m}`; };
