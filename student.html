@@ -3347,10 +3347,10 @@ S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
 S.revSheetLabel = (total, cov) => { if (!total) return '';
   const full = [], partial = [];
   Object.keys(cov || {}).map(Number).sort((a, b) => a - b).forEach((j) => { const len = S.juzEnd(j) - S.juzStart(j) + 1; if (cov[j] >= len) full.push(j); else if (cov[j] > 0) partial.push(cov[j]); });
-  if (!partial.length) return full.join('، '); // أتمّ أجزاء وضغط أرقامها: تُكتب أرقامها (1، 2، 3) لا عددها
-  if (!full.length) return S.revPagesLabel(total); // لم يُتم جزءاً: «جزء تقريباً»/«حزب» حسب مقداره
-  const pp = partial.reduce((a, b) => a + b, 0);
-  return full.join('، ') + '، ' + S.revPagesLabel(pp); };
+  // الأجزاء التامة بأرقامها إلى آخرها دائماً، وكل جزء غير تام يوصف وحده («حزب»/«جزء تقريباً»)
+  // ولا تُجمع الأنصاف/الأجزاء غير التامة عدداً نصاً أبداً ولو تفرقت (نصفان = «حزب، حزب» لا «جزء»)
+  const part = partial.map((p) => S.revPagesLabel(Math.min(p, 19)));
+  return full.concat(part).join('، '); };
 S.revLabelOf = (e) => S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e));
 S.juzCountLabel = (u) => S.revPagesLabel(Math.round((Number(u) || 0) * 20));
 S.revUnitsLabel = (logs, wk) => { // مجموع الأسبوع: يُجمع كل يوم، والوصف بنفس نمط الورقة (أرقام كاملة + حزب عن النصف، والمتفرق بأرقامه)
@@ -3433,6 +3433,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
 S.pageRanges = (pages) => {
   const a = [...new Set((pages || []).map(Number))].sort((x, y) => x - y), out = [];
   for (const p of a) { const l = out[out.length - 1]; if (l && p === l[1] + 1) l[1] = p; else out.push([p, p]); }
+  if (out.length > 1 && out[0][0] === 1 && out[out.length - 1][1] === 604) { const w = [out[out.length - 1][0], out[0][1]]; out.splice(0, 1); out[out.length - 1] = w; } // اتصال آخر المصحف بأوله ربط واحد
   return out.map(([x, y]) => (x === y ? String(x) : x + '–' + y)).join('، ');
 };
 S.SHEET_EXTRA = `
@@ -3861,6 +3862,7 @@ const isCounted = (e) => !!e && (e.status === 'ok' || e.status === 'approved');
 const pageSpan = (a, b) => { const o = []; for (let p = a; p <= b; p++) o.push(p); return o; };
 const rangeOf = (pages) => {
   const out = []; for (const p of [...new Set([...pages].map(Number))].sort((a, b) => a - b)) { const l = out[out.length - 1]; if (l && p === l[1] + 1) l[1] = p; else out.push([p, p]); }
+  if (out.length > 1 && out[0][0] === 1 && out[out.length - 1][1] === 604) { const w = [out[out.length - 1][0], out[0][1]]; out.splice(0, 1); out[out.length - 1] = w; }
   return out;
 };
 const rangeTxt = ([a, b]) => (a === b ? `صفحة ${a}` : `${a} – ${b}`);
@@ -3943,6 +3945,7 @@ const mergedRanges = (pages) => {
   const seq = (pages || []).map(Number).filter((p) => p >= 1 && p <= 604);
   const sorted = [...new Set(seq)].sort((a, b) => a - b), out = [];
   sorted.forEach((pg) => { const l = out[out.length - 1]; if (l && pg === l[1] + 1) l[1] = pg; else out.push([pg, pg]); });
+  if (out.length > 1 && out[0][0] === 1 && out[out.length - 1][1] === 604) { const w = [out[out.length - 1][0], out[0][1]]; out.splice(0, 1); out[out.length - 1] = w; } // اتصال آخر المصحف بأوله مقطع واحد
   return out.sort((x, y) => Math.min(...seq.filter((p) => p >= x[0] && p <= x[1]).map((p) => seq.indexOf(p))) - Math.min(...seq.filter((p) => p >= y[0] && p <= y[1]).map((p) => seq.indexOf(p))));
 };
 const segTxt = (pages) => mergedRanges(pages).map(([a, b]) => a === b ? 'وجه ' + a : a + ' – ' + b).join(' ثم ');
@@ -3954,7 +3957,8 @@ const linkSegments = (li) => {
   if (hifzDir() !== 'up' || !Array.isArray(li.seq) || !li.seq.length) return (li.ranges || [[li.from, li.to]]).map(([a, b]) => ({ from: a, to: b }));
   const segs = [];
   [...new Set(li.seq)].sort((a, b) => a - b).forEach((pg) => { const si = S.surahIdxOfPage(pg), l = segs[segs.length - 1];
-    if (l && l.si === si && pg === l.to + 1) l.to = pg; else segs.push({ si, surah: S.SURAHS[si], from: pg, to: pg }); });
+    // الأصل ربط واحد متصل من صفحة إلى صفحة؛ لا ينقسم عند حد سورة/جزء، وإنما عند فجوة وجه غير محفوظ فقط
+    if (l && pg === l.to + 1) { l.to = pg; if (l.si !== si) l.surah = ''; } else segs.push({ si, surah: S.SURAHS[si], from: pg, to: pg }); });
   return segs;
 };
 const linkBoxesHTML = (li, sm) => linkSegments(li).map((g) => `<span class="lkseg">${g.surah ? `<span class="lksur">سورة ${esc(g.surah)}</span>` : ''}${linkBoxes([[g.from, g.to]], sm)}</span>`).join('');
@@ -4642,8 +4646,8 @@ function renderHome() {
       <button class="tile light tap tbtn" data-open="link"><span class="tk">الربط العام</span>${li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${li.count} صفحة · اضغط للتفاصيل</span></button>
       <button class="tile light tap tbtn" data-open="rev"><span class="tk">أجزاء المراجعة</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
     </div>
-    ${isThabit() ? thabitCardHTML() : isK ? '' : `<div class="card rise" style="--i:2;margin-bottom:12px"><div class="row between"><b>برنامجك اليوم</b></div>
-      <div class="small muted" style="margin-top:6px">الربط العام (آخر 20 يوماً)</div>${li.count ? linkBoxesHTML(li, true) : '<p class="small muted">لا يوجد ربط بعد</p>'}
+    ${isThabit() ? thabitCardHTML() : isK ? '' : `<div class="card rise" style="--i:2;margin-bottom:12px">
+      <div class="small muted">الربط العام (آخر 20 يوماً)</div>${li.count ? linkBoxesHTML(li, true) : '<p class="small muted">لا يوجد ربط بعد</p>'}
       <p class="small" style="margin:8px 0 0">مراجعة اليوم: <b>${esc(revW.daily.label)}</b> <span class="muted">(حسب محفوظك ${revW.daily.pages} وجهاً)</span></p></div>`}
     ${ex ? `<div class="sec rise" style="--i:5"><h3>نتيجة الاختبار الأسبوعي</h3></div>${S.examCardHTML(ex, false)}` : ''}
     <button class="missed tap rise" style="--i:5" id="missedBtn">
@@ -4850,7 +4854,7 @@ function revPicker(host, D, onChange, doneSet) {
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost tap grow" id="ppClear">إلغاء أوجه هذا ${sur ? 'السورة' : 'الجزء'}</button><button class="btn lime tap grow" id="ppOk">اعتماد</button></div>` });
     const paint = () => { sh.body.querySelectorAll('[data-pp]').forEach((x) => { const pg = +x.dataset.pp; x.classList.toggle('on', a != null && pg >= Math.min(a, b == null ? a : b) && pg <= Math.max(a, b == null ? a : b)); });
       const n = a == null ? 0 : Math.abs((b == null ? a : b) - a) + 1;
-      sh.body.querySelector('#ppSum').innerHTML = a == null ? 'اختر أول وجه' : b == null ? `من وجه <b>${a}</b> · اضغط آخر وجه` : `من وجه <b>${Math.min(a, b)}</b> إلى وجه <b>${Math.max(a, b)}</b> · ${n} وجهاً · ${S.revPagesLabel(n)}`; };
+      sh.body.querySelector('#ppSum').innerHTML = a == null ? 'اختر أول وجه' : b == null ? `من وجه <b>${a}</b> · اضغط آخر وجه` : `من وجه <b>${Math.min(a, b)}</b> إلى وجه <b>${Math.max(a, b)}</b> · ${n} وجهاً · ${S.revLabelOf({ revPages: Array.from({ length: n }, (_, i) => Math.min(a, b) + i) })}`; };
     sh.body.querySelector('#ppGrid').onclick = (e) => { const x = e.target.closest('[data-pp]'); if (!x) return; const pg = +x.dataset.pp; S.haptic(6);
       if (a == null || (a != null && b != null)) { a = pg; b = null; } else b = pg; paint(); };
     sh.body.querySelector('#ppClear').onclick = () => { pages.forEach((pg) => D.revPg.delete(pg)); anc = null; sh.close(); draw(); upd(); };
@@ -4929,7 +4933,7 @@ function thabitAdvanceOld(state) {
 const isThabit = () => !!(st.me && st.me.khatim && st.me.track === 'thabit');
 function thabitCardHTML() {
   const state = thabitState(), plan = thabitPlan(state);
-  return `<div class="card rise" style="--i:2;margin-bottom:12px"><div class="row between"><b>برنامجك اليوم</b><span class="badge info">برنامج التثبيت</span></div>
+  return `<div class="card rise" style="--i:2;margin-bottom:12px"><div class="row between"><span class="badge info">برنامج التثبيت</span></div>
     <p class="small" style="margin:8px 0 0">الإتقان الجديد: <b>${esc(segTxt(plan.newPages))}</b> · ${plan.newPages.length} أوجه</p>
     <div class="small muted" style="margin-top:8px">الربط العام · ${state.queue.length} من ${THABIT_MAX} وجهاً</div>${state.queue.length ? linkBoxes(mergedRanges(state.queue), true) : '<p class="small muted">يتراكم حتى 82 وجهاً</p>'}
     <p class="small" style="margin:8px 0 0">المراجعة القديمة: <b>${plan.oldPages.length ? esc(segTxt(plan.oldPages)) + ' · ' + plan.oldPages.length + ' أوجه' : 'تبدأ بعد بلوغ الربط 82 وجهاً'}</b></p></div>`;
@@ -4978,7 +4982,7 @@ function startThabitWizard(k, request) {
         ${D.pick ? `<div class="sec"><h3>اختر الجزء ثم السورة ثم أول صفحة</h3></div><div id="pkGrid"></div>
           <div class="sec"><h3>وكم صفحة منها؟</h3></div><div class="juz-grid th-cnt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="chip tap num ${D.pickN === n ? 'on' : ''}" data-pn="${n}">${n}</button>`).join('')}</div>
           <div class="sum th-day-sum" id="pkSum"></div>` : ''}`;
-      if (id === 'today') return `<span class="step-k">برنامج التثبيت</span><h2>برنامجك اليوم</h2>
+      if (id === 'today') return `<span class="step-k">برنامج التثبيت</span><h2>تسجيل اليوم</h2>
         <p class="lead">الربط العام الآن ${state.queue.length ? esc(segTxt(state.queue)) : 'لا ربط بعد'} · ${state.queue.length} من ${THABIT_MAX} وجهاً${pl.dropped.length ? ` · عند حفظ إتقان اليوم تنقص أقدم ${pl.dropped.length} أوجه من تحت (${esc(segTxt(pl.dropped))}) وتزيد الجديدة من فوق فيبقى ${pl.queueAfter.length}` : ` · بعد حفظ إتقان اليوم يصير ${pl.queueAfter.length} وجهاً`}. إن لم تُدخل إتقانًا اليوم لا ينقص الربط ولا يزيد.</p>
         ${sec('١ · الإتقان الجديد', pl.newPages, 'doneNew', D.doneNew, '')}
         ${sec('٢ · الربط العام', state.queue, 'doneLink', D.doneLink, 'لا ربط بعد، يتراكم من إتقان اليوم')}
@@ -5006,7 +5010,7 @@ function startThabitWizard(k, request) {
         };
         const g = body.querySelector('#pkGrid');
         if (g) { const sum = () => { const el = body.querySelector('#pkSum'); if (!el) return; const pl2 = thabitPlan(state, spanWrap(D.pickStart, D.pickN));
-            el.innerHTML = `<b>برنامجك اليوم:</b><br>الإتقان الجديد: <b>${esc(segTxt(pl2.newPages))}</b> · ${pl2.newPages.length} أوجه<br>الربط العام: <b>${esc(segTxt(pl2.queueAfter))}</b> · ${pl2.queueAfter.length} وجهاً${pl2.dropped.length ? ' · ينقص من تحت ' + esc(segTxt(pl2.dropped)) : ''}<br>المراجعة القديمة: <b>${pl2.oldPages.length ? esc(segTxt(pl2.oldPages)) + ' · ' + pl2.oldPages.length + ' أوجه' : 'تبدأ بعد بلوغ الربط 82 وجهاً'}</b>`; };
+            el.innerHTML = `الإتقان الجديد: <b>${esc(segTxt(pl2.newPages))}</b> · ${pl2.newPages.length} أوجه<br>الربط العام: <b>${esc(segTxt(pl2.queueAfter))}</b> · ${pl2.queueAfter.length} وجهاً${pl2.dropped.length ? ' · ينقص من تحت ' + esc(segTxt(pl2.dropped)) : ''}<br>المراجعة القديمة: <b>${pl2.oldPages.length ? esc(segTxt(pl2.oldPages)) + ' · ' + pl2.oldPages.length + ' أوجه' : 'تبدأ بعد بلوغ الربط 82 وجهاً'}</b>`; };
           gridPick(g, { cur: D.pickStart, cls: 'th-pick', onPick: (pg) => { D.pickStart = pg; sum(); c.refresh(); } }); sum(); }
       }
       if (id === 'today') body.onclick = (e) => { const t = e.target.closest('[data-set]'); if (!t) return; D[t.dataset.set] = t.dataset.v; S.haptic(6); c.redraw(false); c.refresh(); };
