@@ -2397,7 +2397,7 @@ S.dayDetailHTML = (d) => {
     d.newHifz === 'yes' ? row('الإتقان · التلاوة نظراً · التكرار', `${S.L.yn(d.itqan)} · ${S.L.yn(d.tilawa)} · ${S.L.repeat(d.repeat)}`, i++) : '',
     row('ربط الأمس (30 مرة)', S.L.yn(d.rabt), i++),
     d.six ? row('تكرار الست', S.L.six(d.six), i++) : '',
-    row('المراجعة', S.esc(d.revTxt || S.L.rev(d.rev)) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
+    row('المراجعة', (d.revTxt ? S.revLabelHTML(d.revTxt) : S.esc(S.L.rev(d.rev))) + (d.revDetail ? `<div class="small muted" style="font-weight:500">${S.esc(d.revDetail)}</div>` : ''), i++),
     row('الربط العام', S.L.yn(d.link), i++)
   ].join('')}</div>`;
 };
@@ -3097,11 +3097,18 @@ const SHEET_CSS = `
   .sdoc .brand{display:none}
 `;
 S.SHEET_CSS = SHEET_CSS;
-S.juzNums = (a) => {
+S.juzNums = (a) => { // الأجزاء التامة بأرقامها، والمتتالية تُضغط مدى بشرطة (1-8)، والمفردة برقمها
   a = [...new Set((Array.isArray(a) ? a : []).map(Number))].filter((n) => n >= 1 && n <= 30).sort((x, y) => x - y);
   if (!a.length) return '';
-  return a.join('، '); // الأجزاء التامة بأرقامها دائماً (مثال: 1، 2، 3) لا بعددها نصاً
+  const out = []; let st = a[0], pv = a[0];
+  for (let i = 1; i <= a.length; i++) { const n = a[i];
+    if (n === pv + 1) { pv = n; continue; }
+    out.push(st === pv ? String(st) : st + '-' + pv); st = pv = n; }
+  return out.join('، ');
 };
+S.revAjzaCountLabel = (n) => n === 1 ? 'جزء واحد' : n === 2 ? 'جزآن' : n >= 3 && n <= 10 ? n + ' أجزاء' : n + ' جزءاً'; // مجموع الأجزاء التامة تحت المدى
+S.revLabelHTML = (t) => { const p = String(t || '').split('\n'); // سطران: المدى فوق والمجموع تحت بخط أصغر
+  return S.esc(p[0]) + (p[1] ? '<small style="display:block;font-size:.78em;font-weight:700;opacity:.75;line-height:1.25">' + S.esc(p[1]) + '</small>' : ''); };
 S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، مقرّباً لأقرب حزب (10 أوجه) وأقل وحدة حزب، مع «تقريباً» إن لم يكن مضاعفاً تاماً للعشرة
   const p = Math.max(0, Math.round(Number(pages) || 0)); if (!p) return '—';
   const h = Math.max(1, Math.round(p / 10)), juz = Math.floor(h / 2), rem = h % 2;
@@ -3110,7 +3117,7 @@ S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة:
   return p % 10 === 0 ? base : base + ' تقريباً';
 };
 S.revTotalOf = (e) => !e ? 0 : (Array.isArray(e.revPages) && e.revPages.length ? new Set(e.revPages.map(Number)).size : Array.isArray(e.rev) ? e.rev.reduce((a, j) => a + (S.juzEnd(j) - S.juzStart(j) + 1), 0) : 0);
-/* وصف مراجعة الورقة: الأجزاء التامة بأرقامها مرتبة دائماً (راجع الثلاثة الأولى => «1، 2، 3»)،
+/* وصف مراجعة الورقة: الأجزاء التامة المتتالية مدى بشرطة وتحتها مجموعها (1-8 وتحتها «8 أجزاء»)، والمفردة بأرقامها،
    و«جزء تقريباً»/«حزب» فقط للجزء غير التام حسب مقداره (راجع الثاني والثالث ونصف الرابع => «2، 3، حزب») */
 S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
   if (Array.isArray(e.revPages) && e.revPages.length) [...new Set(e.revPages.map(Number))].forEach((p) => { const j = S.juzOfPage(p); if (j >= 1 && j <= 30) cov[j] = (cov[j] || 0) + 1; });
@@ -3119,10 +3126,11 @@ S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
 S.revSheetLabel = (total, cov) => { if (!total) return '';
   const full = [], partial = [];
   Object.keys(cov || {}).map(Number).sort((a, b) => a - b).forEach((j) => { const len = S.juzEnd(j) - S.juzStart(j) + 1; if (cov[j] >= len) full.push(j); else if (cov[j] > 0) partial.push(cov[j]); });
-  // الأجزاء التامة بأرقامها إلى آخرها دائماً، وكل جزء غير تام يوصف وحده («حزب»/«جزء تقريباً»)
-  // ولا تُجمع الأنصاف/الأجزاء غير التامة عدداً نصاً أبداً ولو تفرقت (نصفان = «حزب، حزب» لا «جزء»)
+  // الأجزاء التامة المتتالية مدى بشرطة والمفردة بأرقامها (1-8، 16)، وكل جزء غير تام يوصف وحده («حزب»/«جزء تقريباً»)
+  // ولا تُجمع الأنصاف/الأجزاء غير التامة عدداً أبداً ولو تفرقت (نصفان = «حزب، حزب» لا «جزء») ولا تدخل في عدّ التامة
   const part = partial.map((p) => S.revPagesLabel(Math.min(p, 19)));
-  return full.concat(part).join('، '); };
+  const main = [S.juzNums(full)].concat(part).filter(Boolean).join('، ');
+  return full.length >= 2 ? main + '\n' + S.revAjzaCountLabel(full.length) : main; }; // تحتها مجموع الأجزاء التامة
 S.revLabelOf = (e) => S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e));
 S.juzCountLabel = (u) => S.revPagesLabel(Math.round((Number(u) || 0) * 20));
 S.revUnitsLabel = (logs, wk) => { // مجموع الأسبوع: يُجمع كل يوم، والوصف بنفس نمط الورقة (أرقام كاملة + حزب عن النصف، والمتفرق بأرقامه)
@@ -3151,7 +3159,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
   const yn = (v) => (v === 'yes' ? '<span class="y">نعم</span>' : v === 'no' ? '<span class="n">لا</span>' : '');
   const rows = dates.map((d, i) => {
     const e = E[i], ok = isCounted(e), hz = ok && e.hifz ? arr(e.hifz.pages) : null;
-    const cl = (t, big) => { t = String(t || ''); const z = t.length <= 12 ? big : t.length <= 22 ? big - 2.5 : t.length <= 34 ? big - 4 : big - 5.5; return t ? `<div class="cl" style="font-size:${Math.max(z, 9)}px">${S.esc(t)}</div>` : ''; };
+    const cl = (t, big) => { t = String(t || ''); const m = t.split('\n')[0]; const z = m.length <= 12 ? big : m.length <= 22 ? big - 2.5 : m.length <= 34 ? big - 4 : big - 5.5; return t ? `<div class="cl" style="font-size:${Math.max(z, 9)}px">${S.revLabelHTML(t)}</div>` : ''; };
     const pgs = hz ? cl(hz.length > 4 ? S.pageRanges(hz) : hz.join('، '), 15) : '';
     const rep = hz ? (e.repeat && e.repeat !== 'none' ? '<span class="y ses">' + (e.repeat === 'two15' ? 'جلستان' : 'جلسة واحدة') + '</span>' : yn('no')) : '';
     const rabt = ok ? (e.rabt === 'none' ? '' : yn(e.rabt)) : '';
@@ -3181,7 +3189,7 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         <div><span>رقم الورقة</span><b>${num}</b></div>
         <div><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
         <div><span>الحفظ هذا الأسبوع</span><b>${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
-        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revUnitsLabel(LOGS, wk)}</b></div>
+        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revLabelHTML(S.revUnitsLabel(LOGS, wk))}</b></div>
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.overall || ''))}</b></div>` : ''}
       </div>
     <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
@@ -3235,7 +3243,7 @@ S.thabitSheetPage = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
   const issued = blank || !issuer ? '' : (issuer === 'student' ? ' · تم الإصدار من الطالب' : ' · تم الإصدار من المشرف');
-  const rows = rows0.map((r) => `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(r.d)]}</b><small>${S.hijri(r.d, false)}</small></td><td class="pg">${S.esc(r.page)}</td><td>${S.esc(r.link)}</td><td>${S.esc(r.rev)}</td></tr>`).join('');
+  const rows = rows0.map((r) => `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(r.d)]}</b><small>${S.hijri(r.d, false)}</small></td><td class="pg">${S.esc(r.page)}</td><td>${S.esc(r.link)}</td><td>${S.revLabelHTML(r.rev)}</td></tr>`).join('');
   return `<section class="sdoc">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التثبيت · الورقة الأسبوعية</div></div></div></header>
@@ -3244,7 +3252,7 @@ S.thabitSheetPage = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS
         <div><span>الأسبوع</span><b>${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
         <div><span>رقم الورقة</span><b>${num}</b></div>
         <div><span>أيام الإرسال</span><b>${blank ? '' : sent + ' من 7'}</b></div>
-        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revUnitsLabel(LOGS, wk)}</b></div>
+        <div><span>المراجعة هذا الأسبوع</span><b>${blank ? '' : S.revLabelHTML(S.revUnitsLabel(LOGS, wk))}</b></div>
       </div>
     <table class="main r2"><colgroup><col style="width:16%"><col style="width:24%"><col style="width:40%"><col style="width:20%"></colgroup><thead><tr>
       <th>اليوم والتاريخ</th><th>الوجه</th><th>الربط العام</th><th>المراجعة العامة</th></tr></thead><tbody>${rows}</tbody></table>
@@ -3263,7 +3271,7 @@ S.thabitSheetCanvas = async (o) => {
   const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
   const box = (x, y, w, h, r, fill, stroke, lw) => { rr(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 1; c.strokeStyle = stroke; c.stroke(); } };
   const txt = (s, x, y, font, color, align = 'center') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(String(s), x, y); };
-  const fitTxt = (s, x, y, maxW, w, size, color) => { let z = size; c.font = F(w, z); while (c.measureText(String(s)).width > maxW && z > 10) { z -= 0.5; c.font = F(w, z); } txt(s, x, y, F(w, z), color); };
+  const fitTxt = (s, x, y, maxW, w, size, color) => { const p = String(s).split('\n'); let z = size; c.font = F(w, z); while (c.measureText(p[0]).width > maxW && z > 10) { z -= 0.5; c.font = F(w, z); } if (p[1]) { txt(p[0], x, y - z * 0.42, F(w, z), color); txt(p[1], x, y + z * 0.62, F(700, Math.max(10, z * 0.72)), color); } else txt(p[0], x, y, F(w, z), color); };
   const rows = S.thabitSheetRows(LOGS, wk, blank), sent = rows.filter((r) => r.good).length;
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
@@ -3307,7 +3315,7 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
     const lt = good ? S.linkText(e) : '', lr = null;
     const link = !good ? '' : lt ? `<div class="r2link">${S.esc(lt)}</div>` : '<span class="r2no">لا يوجد ربط عام</span>';
     return `<tr><td class="dd"><b>${S.DAYS[S.dayIdx(d)]}</b><small>${S.hijri(d, false)}</small></td>
-      <td>${rev.length ? `<div class="r2juz">${S.esc(rev.join('، '))}</div>` : ''}</td><td>${S.revTotalOf(e) ? S.esc(S.revLabelOf(e)) : ''}</td><td>${link}</td></tr>`;
+      <td>${rev.length ? `<div class="r2juz">${S.esc(S.juzNums(rev))}</div>` : ''}</td><td>${S.revTotalOf(e) ? S.revLabelHTML(S.revLabelOf(e)) : ''}</td><td>${link}</td></tr>`;
   }).join('');
   const sq = Array.from({ length: 30 }, (_, i) => `<i class="rvq ${done.has(i + 1) ? 'dn' : 'lf'}">${i + 1}</i>`).join('');
   return `<section class="sdoc">
@@ -3392,7 +3400,7 @@ S.reviewSheetCanvas = async (o) => {
     if (r.rev.length) {
       const L = lines(r.rt || r.rev.join('، '), wParts - 24, 700, 18, 11, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2;
       L.out.forEach((t, k) => txt(t, col[1][0] + wParts / 2, y0 + k * lh, F(700, L.z), GREEN2));
-      txt(S.revLabelOf(r.e), col[2][0] + wCnt / 2, y + rh / 2, F(800, 18), GREEN);
+      (() => { const p = String(S.revLabelOf(r.e)).split('\n'); if (p[1]) { txt(p[0], col[2][0] + wCnt / 2, y + rh / 2 - 10, F(800, 17), GREEN); txt(p[1], col[2][0] + wCnt / 2, y + rh / 2 + 12, F(700, 12.5), GREEN); } else txt(p[0], col[2][0] + wCnt / 2, y + rh / 2, F(800, 18), GREEN); })();
     }
     if (anyLink) {
       if (r.link) { const L = lines(r.link, wLink - 20, 700, 16, 10.5, 2), lh = L.z + 3, y0 = y + rh / 2 - (L.out.length - 1) * lh / 2; L.out.forEach((t, k) => txt(t, col[3][0] + wLink / 2, y0 + k * lh, F(700, L.z), INK)); }
@@ -3443,7 +3451,7 @@ S.sheetCanvas = async (o) => {
   const box = (x, y, w, h, r, fill, stroke, lw) => { rr(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 1; c.strokeStyle = stroke; c.stroke(); } };
   const txt = (s, x, y, font, color, align = 'center') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(String(s), x, y); };
   const fit = (s, maxW, w, size, min = 9) => { let z = size; c.font = F(w, z); while (c.measureText(String(s)).width > maxW && z > min) { z -= 0.5; c.font = F(w, z); } return z; };
-  const cell2 = (s, cx0, cy0, maxW, w, size, color) => { s = String(s); let z = size; c.font = F(w, z); if (c.measureText(s).width <= maxW) { txt(s, cx0, cy0, F(w, z), color); return; } for (z = size; z >= 9; z -= 0.5) { const ln = wrap(s, maxW, F(w, z)); if (ln.length <= 2 && ln.every((l) => c.measureText(l).width <= maxW)) { const lh = z * 1.15; ln.forEach((l, k) => txt(l, cx0, cy0 + (k - (ln.length - 1) / 2) * lh, F(w, z), color)); return; } } const ln = wrap(s, maxW, F(w, 9)).slice(0, 2); ln.forEach((l, k) => txt(l, cx0, cy0 + (k - (ln.length - 1) / 2) * 10.5, F(w, 9), color)); };
+  const cell2 = (s, cx0, cy0, maxW, w, size, color) => { s = String(s); const pp = s.split('\n'); if (pp[1]) { let z2 = size; c.font = F(w, z2); while (c.measureText(pp[0]).width > maxW && z2 > 9) { z2 -= 0.5; c.font = F(w, z2); } txt(pp[0], cx0, cy0 - z2 * 0.42, F(w, z2), color); txt(pp[1], cx0, cy0 + z2 * 0.62, F(700, Math.max(9, z2 * 0.74)), color); return; } let z = size; c.font = F(w, z); if (c.measureText(s).width <= maxW) { txt(s, cx0, cy0, F(w, z), color); return; } for (z = size; z >= 9; z -= 0.5) { const ln = wrap(s, maxW, F(w, z)); if (ln.length <= 2 && ln.every((l) => c.measureText(l).width <= maxW)) { const lh = z * 1.15; ln.forEach((l, k) => txt(l, cx0, cy0 + (k - (ln.length - 1) / 2) * lh, F(w, z), color)); return; } } const ln = wrap(s, maxW, F(w, 9)).slice(0, 2); ln.forEach((l, k) => txt(l, cx0, cy0 + (k - (ln.length - 1) / 2) * 10.5, F(w, 9), color)); };
   const wrap = (s, maxW, font) => { c.font = font; const words = String(s).split(' '), lines = []; let cur = ''; for (const w of words) { const t2 = cur ? cur + ' ' + w : w; if (c.measureText(t2).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t2; } if (cur) lines.push(cur); return lines; };
 
   // الخلفية والإطار الكامل بزوايا مزخرفة
@@ -3471,7 +3479,7 @@ S.sheetCanvas = async (o) => {
     const w = (CW - MG * (metas.length - 1)) * f / mTot, x1 = mx, x0 = mx - w; mx = x0 - MG;
     card3(x0, MY, w, MH, 10, GREEN2);
     txt(k, (x0 + x1) / 2, MY + 15, F(600, 12), GOLDL);
-    txt(v, (x0 + x1) / 2, MY + 37, F(800, fit(v, w - 18, 800, 16, 10)), '#fff');
+    { const p = String(v).split('\n'); if (p[1]) { txt(p[0], (x0 + x1) / 2, MY + 30, F(800, fit(p[0], w - 18, 800, 15, 10)), '#fff'); txt(p[1], (x0 + x1) / 2, MY + 45, F(700, 11), '#fff'); } else txt(v, (x0 + x1) / 2, MY + 37, F(800, fit(v, w - 18, 800, 16, 10)), '#fff'); }
   });
 
   // الجدول
@@ -4708,7 +4716,7 @@ function dayEditSheet(sid, s, dk, old, done) {
     <button class="btn lime block tap" id="deS" style="margin-top:10px">حفظ الإحصاء</button>
     ${old ? '<button class="btn ghost block tap" id="deD" style="margin-top:8px;color:var(--bad)">حذف هذا اليوم</button>' : ''}` });
   const root = sh.body.querySelector('#deR');
-  const rvTxt = () => { const el = root.querySelector('#deRv'); el.textContent = V.rev.size ? (S.juzNums ? S.juzNums([...V.rev].sort((a, b) => a - b)) : [...V.rev].sort((a, b) => a - b).join('، ')) : 'لم يراجع'; };
+  const rvTxt = () => { const el = root.querySelector('#deRv'); el.style.whiteSpace = 'pre-line'; el.textContent = V.rev.size ? S.juzNums([...V.rev]) + (V.rev.size >= 2 ? '\n' + S.revAjzaCountLabel(V.rev.size) : '') : 'لم يراجع'; };
   const amUpd = () => { root.querySelector('#deAv').textContent = V.amount; root.querySelector('#deAl').textContent = aLbl(); root.querySelector('#deFromW').style.display = V.amount > 0 ? '' : 'none'; const h = root.querySelector('#deHz'); h.innerHTML = hz(); };
   rvTxt();
   root.onclick = (ev) => {
@@ -4726,7 +4734,7 @@ function dayEditSheet(sid, s, dk, old, done) {
     ne.amount = n;
     if (n > 0) { const pages = []; for (let i = 0; i < Math.ceil(n) && from + i <= 604; i++) pages.push(from + i); ne.hifz = { from, pages, n: pages.length }; ne.stop = pages[pages.length - 1]; } else { delete ne.hifz; delete ne.stop; }
     const rv = [...V.rev].sort((a, b) => a - b);
-    if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = [...rv].sort((a, b) => a - b).join('، '); delete ne.revDetail; }
+    if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = S.juzNums(rv) + (rv.length >= 2 ? '\n' + S.revAjzaCountLabel(rv.length) : ''); delete ne.revDetail; }
     else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
     if (ne.status === 'ok' && ne.stop) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() };
