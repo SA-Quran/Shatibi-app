@@ -4276,7 +4276,7 @@ function checkNewMessage() {
 function unsub() { st.subs.forEach((f) => f()); st.subs = []; }
 function refresh() {
   if (!$('#appRoot')) return;
-  { const nb = $('#tabbar'); if (nb && nb.querySelectorAll('button').length !== tabsNow().length) { if (isRevOnly() && (st.tab === 'history' || st.tab === 'sheet')) st.tab = 'home'; renderApp(); return; } }
+  { const nb = $('#tabbar'); if (nb && nb.querySelectorAll('button').length !== tabsNow().length) { renderApp(); return; } }
   if (st.tab === 'home') renderHome();
   if (st.tab === 'history') renderHistory();
   if (st.tab === 'settings') renderSettings();
@@ -4601,7 +4601,7 @@ function setupFlow(acc) {
 /* ---------- 8. الهيكل والتنقل ---------- */
 const TABS_ALL = [['home', 'الرئيسية', ic.home], ['history', 'سجلّي', ic.clock], ['sheet', 'ورقتي', ic.pdf], ['settings', 'الإعدادات', ic.gear]];
 const isRevOnly = () => !!(st.me && st.me.khatim && st.me.track === 'review');
-const tabsNow = () => (isRevOnly() ? TABS_ALL.filter((t) => t[0] === 'home' || t[0] === 'settings') : TABS_ALL);
+const tabsNow = () => TABS_ALL; // كل التبويبات ظاهرة لكل المسارات: الرئيسية، سجلّي، ورقتي، الإعدادات
 function renderApp() {
   app.innerHTML = `<div id="appRoot"><main class="shell">
       <section class="view" id="v-home"></section>
