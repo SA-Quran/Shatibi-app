@@ -3088,10 +3088,7 @@ S.SHEET_CSS = SHEET_CSS;
 S.juzNums = (a) => {
   a = [...new Set((Array.isArray(a) ? a : []).map(Number))].filter((n) => n >= 1 && n <= 30).sort((x, y) => x - y);
   if (!a.length) return '';
-  if (a.length <= 6) return a.join(' ');
-  const runs = []; a.forEach((n) => { const l = runs[runs.length - 1]; if (l && n === l[l.length - 1] + 1) l.push(n); else runs.push([n]); });
-  if (runs.length === 1) return `من ${a[0]} إلى ${a[a.length - 1]}`;
-  return S.juzCountLabel(a.length);
+  return a.join('، '); // الأجزاء التامة بأرقامها دائماً (مثال: 1، 2، 3) لا بعددها نصاً
 };
 S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، مقرّباً لأقرب حزب (10 أوجه) وأقل وحدة حزب، مع «تقريباً» إن لم يكن مضاعفاً تاماً للعشرة
   const p = Math.max(0, Math.round(Number(pages) || 0)); if (!p) return '—';
@@ -3101,8 +3098,8 @@ S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة:
   return p % 10 === 0 ? base : base + ' تقريباً';
 };
 S.revTotalOf = (e) => !e ? 0 : (Array.isArray(e.revPages) && e.revPages.length ? new Set(e.revPages.map(Number)).size : Array.isArray(e.rev) ? e.rev.reduce((a, j) => a + (S.juzEnd(j) - S.juzStart(j) + 1), 0) : 0);
-/* وصف مراجعة الورقة: المتسلسل الكامل بعدده بالأجزاء/الحزب، والمتفرق بأرقام أجزائه مرتبة،
-   والجزئي بأرقام الأجزاء الكاملة ثم «حزب» عن كل نصف جزء (مثال: راجع الثاني والثالث ونصف الرابع => «2، 3، حزب») */
+/* وصف مراجعة الورقة: الأجزاء التامة بأرقامها مرتبة دائماً (راجع الثلاثة الأولى => «1، 2، 3»)،
+   و«جزء تقريباً»/«حزب» فقط للجزء غير التام حسب مقداره (راجع الثاني والثالث ونصف الرابع => «2، 3، حزب») */
 S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
   if (Array.isArray(e.revPages) && e.revPages.length) [...new Set(e.revPages.map(Number))].forEach((p) => { const j = S.juzOfPage(p); if (j >= 1 && j <= 30) cov[j] = (cov[j] || 0) + 1; });
   else if (Array.isArray(e.rev)) e.rev.forEach((j) => { j = Number(j); if (j >= 1 && j <= 30) cov[j] = S.juzEnd(j) - S.juzStart(j) + 1; });
@@ -3110,11 +3107,10 @@ S.revCoverageOf = (e) => { const cov = {}; if (!e) return cov;
 S.revSheetLabel = (total, cov) => { if (!total) return '';
   const full = [], partial = [];
   Object.keys(cov || {}).map(Number).sort((a, b) => a - b).forEach((j) => { const len = S.juzEnd(j) - S.juzStart(j) + 1; if (cov[j] >= len) full.push(j); else if (cov[j] > 0) partial.push(cov[j]); });
-  if (!partial.length) return full.length > 1 && full[full.length - 1] - full[0] + 1 !== full.length ? full.join('، ') : S.revPagesLabel(total);
-  if (!full.length) return S.revPagesLabel(total);
-  const pp = partial.reduce((a, b) => a + b, 0), h = Math.max(1, Math.round(pp / 10));
-  const hl = (h === 1 ? 'حزب' : h === 2 ? 'حزبان' : h + ' أحزاب') + (pp % 10 === 0 ? '' : ' تقريباً');
-  return full.join('، ') + '، ' + hl; };
+  if (!partial.length) return full.join('، '); // أتمّ أجزاء وضغط أرقامها: تُكتب أرقامها (1، 2، 3) لا عددها
+  if (!full.length) return S.revPagesLabel(total); // لم يُتم جزءاً: «جزء تقريباً»/«حزب» حسب مقداره
+  const pp = partial.reduce((a, b) => a + b, 0);
+  return full.join('، ') + '، ' + S.revPagesLabel(pp); };
 S.revLabelOf = (e) => S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e));
 S.juzCountLabel = (u) => S.revPagesLabel(Math.round((Number(u) || 0) * 20));
 S.revUnitsLabel = (logs, wk) => { // مجموع الأسبوع: يُجمع كل يوم، والوصف بنفس نمط الورقة (أرقام كاملة + حزب عن النصف، والمتفرق بأرقامه)
