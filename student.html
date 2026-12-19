@@ -5213,10 +5213,14 @@ function startThabitWizard(k, request) {
         up[`students/${st.sid}/thabit`] = next;
         if (entry.stop) up[`students/${st.sid}/position`] = { page: entry.stop, surah: S.surahOfPage(entry.stop), at: Date.now() };
       }
-      if (!S.online) { outboxPut([...outboxGet(), up]); close(); S.toast('حُفظت الإحصائية على جهازك، وستُرسل تلقائياً عند الاتصال', 'ok', 5000); go('home'); return; }
-      await S.commit(S.ref().update(up));
+      if (!S.online) { outboxPut([...outboxGet(), up]); close(); S.toast('حُفظت الإحصائية على جهازك، وستُرسل تلقائياً عند الاتصال بالإنترنت', 'ok', 5000); go('home'); return; }
+      const r = await S.commit(S.ref().update(up));
       if (!request && isLatestSheetDay(k) && up[`students/${st.sid}/thabit`]) st.me.thabit = up[`students/${st.sid}/thabit`];
-      close(); S.toast(request ? 'أُرسل طلب التعويض إلى المشرف' : 'أُرسلت إحصائية اليوم', 'ok'); go('home');
+      close();
+      if (r.queued) S.queuedToast();
+      if (request) S.toast('أُرسل طلب التعويض، سيظهر لك القرار بعد مراجعة المشرف', 'ok', 4200);
+      else await S.success({ title: 'تم إرسال إحصائية اليوم', duaa: 'تقبّل الله منك', btn: 'تم', msg: 'كتب الله أجرك ورفع قدرك' }); // نفس رسالة قبول الطالب العادي حرفياً وبنفس الشكل
+      go('home');
     }
   });
 }
