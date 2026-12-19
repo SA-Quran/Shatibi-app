@@ -3154,7 +3154,7 @@ S.sortCfg = null;   // مصفوفة مفاتيح مرتبة، أو null للاف
 S.orders = {};      // ترتيبات مخصصة: {id:{n:اسم, ids:[sid,...]}}
 S.catOrder = [];    // ترتيب تصنيفات المشرف (settings/catOrder): أول تصنيف يظهر أولاً في كل القوائم والكشوف
 S.BUILTIN_SORTS = { cat: 'حسب التصنيفات', abc: 'أبجدي', most: 'الأكثر حفظاً هذا الأسبوع', least: 'الأقل حفظاً هذا الأسبوع', khatim: 'الخاتمون', redo: 'الخاتمون: يعيدون البرنامج', review: 'الخاتمون: مراجعة فقط', sent: 'أرسلوا اليوم', not: 'لم يرسلوا اليوم', exam: 'اختُبروا هذا الأسبوع', noexam: 'لم يُختبروا بعد' };
-S.SORT_DEFAULT = ['cat', 'abc', 'most', 'least', 'khatim', 'redo', 'review', 'sent', 'not', 'exam', 'noexam'];
+S.SORT_DEFAULT = ['cat', 'abc', 'least', 'khatim', 'redo', 'review', 'sent', 'not', 'exam', 'noexam', 'most']; // «الأكثر حفظاً» خانة أخيرة منفصلة لا تسبق القائمة الأساسية
 S.sortLabel = (k) => {
   if (S.BUILTIN_SORTS[k]) return S.BUILTIN_SORTS[k];
   const [t, id] = String(k).split(':');
@@ -3163,7 +3163,7 @@ S.sortLabel = (k) => {
   if (t === 'ord') return S.orders[id] ? S.orders[id].n : null;
   return null;
 };
-S.sortKeys = () => (Array.isArray(S.sortCfg) ? S.sortCfg : S.SORT_DEFAULT.concat(Object.keys(S.tags).map((i) => 'tag:' + i), Object.keys(S.orders).map((i) => 'ord:' + i))).filter((k) => S.sortLabel(k));
+S.sortKeys = () => { const ks = (Array.isArray(S.sortCfg) ? S.sortCfg : S.SORT_DEFAULT.concat(Object.keys(S.tags).map((i) => 'tag:' + i), Object.keys(S.orders).map((i) => 'ord:' + i))).filter((k) => S.sortLabel(k)); return ks.filter((k) => k !== 'most').concat(ks.includes('most') ? ['most'] : []); }; // الأكثر حفظاً أخيراً دائماً ولو ضبطه المشرف قبل
 S.allSortKeys = () => Object.keys(S.BUILTIN_SORTS).concat(Object.keys(S.tags).map((i) => 'tag:' + i), Object.keys(S.tags).map((i) => 'ntag:' + i), Object.keys(S.orders).map((i) => 'ord:' + i));
 S.sortBarHTML = (cur) => `<div class="sortbar">${S.sortKeys().map((k) => `<button class="sc tap ${cur === k ? 'on' : ''}" data-sort="${k}">${S.esc(S.sortLabel(k))}</button>`).join('')}</div>`;
 S.catRank = (students, id) => { const tag = students && students[id] && students[id].tag; if (!tag) return 1e6; const order = (Array.isArray(S.catOrder) && S.catOrder.length ? S.catOrder : Object.keys(S.tags || {})); const i = order.indexOf(tag); return i < 0 ? 5e5 + Object.keys(S.tags || {}).indexOf(tag) : i; };
@@ -3187,7 +3187,7 @@ S.sortStudents = (ids, mode, ctx) => {
   const abc = (a, b) => nm(a).localeCompare(nm(b), 'ar');
   const byCat = (a, b) => S.catRank(ctx.students, a) - S.catRank(ctx.students, b) || abc(a, b);
   if (mode === 'cat') out.sort(byCat);
-  else if (mode === 'most') out.sort((a, b) => cnt(b) - cnt(a) || abc(a, b));
+  else if (mode === 'most') out.sort((a, b) => ((ctx.students[a].khatim ? 1 : 0) - (ctx.students[b].khatim ? 1 : 0)) || cnt(b) - cnt(a) || abc(a, b)); // الذين يحفظون أولاً، والخاتمون بعدهم في خانتهم
   else if (mode === 'least') out.sort((a, b) => cnt(a) - cnt(b) || abc(a, b));
   else if (t === 'ord' && S.orders[tid]) {
     const pos = {}; (S.orders[tid].ids || []).forEach((x, i) => (pos[x] = i));
@@ -3344,8 +3344,8 @@ S.revNumsLabel = (a) => { // أرقام التامة، وتحتها المجمو
   const main = S.juzNums(a);
   return (mx >= 6 || scattered) ? main + '\n' + S.revAjzaCountLabel(a.length) : main; };
 S.revAjzaCountLabel = (n) => n === 1 ? 'جزء واحد' : n === 2 ? 'جزآن' : n >= 3 && n <= 10 ? n + ' أجزاء' : n + ' جزءاً'; // مجموع الأجزاء التامة تحت المدى
-S.revLabelHTML = (t) => { const p = String(t || '').split('\n'); // سطران: المدى فوق والمجموع تحت بخط أصغر
-  return S.esc(p[0]) + (p[1] ? '<small style="display:block;font-size:.78em;font-weight:700;opacity:.75;line-height:1.25">' + S.esc(p[1]) + '</small>' : ''); };
+S.revLabelHTML = (t) => { const p = String(t || '').split('\n'); // المجموع كبير بارز، وتحته المجموع العددي إن وجد
+  return '<span style="font-size:1.3em;font-weight:800;line-height:1.25">' + S.esc(p[0]) + '</span>' + (p[1] ? '<small style="display:block;font-size:.85em;font-weight:700;opacity:.75;line-height:1.25">' + S.esc(p[1]) + '</small>' : ''); };
 S.revPagesLabel = (pages) => { // مجموع المراجعة في الورقة: بالأجزاء فقط، مقرّباً لأقرب حزب (10 أوجه) وأقل وحدة حزب، مع «تقريباً» إن لم يكن مضاعفاً تاماً للعشرة
   const p = Math.max(0, Math.round(Number(pages) || 0)); if (!p) return '—';
   const h = Math.max(1, Math.round(p / 10)), juz = Math.floor(h / 2), rem = h % 2;
@@ -3365,6 +3365,11 @@ S.revSheetLabel = (total, cov) => { if (!total) return '';
   Object.keys(cov || {}).map(Number).sort((a, b) => a - b).forEach((j) => { const len = S.juzEnd(j) - S.juzStart(j) + 1; if (cov[j] >= len) full.push(j); else if (cov[j] > 0) partial.push(cov[j]); });
   // الأجزاء التامة المتتالية مدى بشرطة والمفردة بأرقامها (1-8، 16)، وكل جزء غير تام يوصف وحده («حزب»/«جزء تقريباً»)
   // ولا تُجمع الأنصاف/الأجزاء غير التامة عدداً أبداً ولو تفرقت (نصفان = «حزب، حزب» لا «جزء») ولا تدخل في عدّ التامة
+  // مراجعة ملخبطة بأجزاء غير كاملة متعددة: المجموع الكامل فقط مقرّباً لأقرب جزء، بلا تعداد
+  // (نصف 1 وربع 6 وثلاثة أرباع 7 ونصف 8 وربع 9 = 45 وجهاً => «جزءان تقريباً» فقط)
+  if (partial.length >= 2) { const n = Math.max(1, Math.round(total / 20));
+    const lbl = n === 1 ? 'جزء' : n === 2 ? 'جزءان' : n <= 10 ? n + ' أجزاء' : n + ' جزءاً';
+    return total % 20 === 0 ? lbl : lbl + ' تقريباً'; }
   const part = partial.map((p) => S.revPagesLabel(Math.min(p, 19)));
   const main = [S.juzNums(full)].concat(part).filter(Boolean).join('، ');
   // الجمع تحت العرض: إن فيه مدى يفوق خمسة، أو أجزاء متفرقة، أو أجزاء غير كاملة مع التامة؛ وخمسة متتالية فأقل بأرقامها بلا جمع
@@ -3430,13 +3435,13 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التكرار · الورقة الأسبوعية</div></div>
       </div></header>
-      <div class="meta">
-        <div><span>الاسم</span><b>${name}</b></div>
-        <div><span>الأسبوع</span><b>${esc(S.hijri(S.fromKey(wk), false))} – ${esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
-        <div><span>رقم الورقة</span><b>${num}</b></div>
-        <div><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
-        <div><span>الحفظ هذا الأسبوع</span><b>${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
-        <div><span>الأجزاء المراجعة هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
+      <div class="meta" style="gap:5px">
+        <div style="flex:1"><span>رقم الورقة</span><b style="font-size:1.3em;line-height:1.2">${num}</b></div>
+        <div style="flex:2.2"><span>الاسم</span><b>${name}</b></div>
+        <div style="flex:3.2"><span>الأسبوع من كذا إلى كذا</span><b style="font-size:1.2em;line-height:1.25">${esc(S.hijri(S.fromKey(wk), false))} – ${esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
+        <div style="flex:1.9"><span>عدد الأوجه في الأسبوع الماضي</span><b>${lastPages}</b></div>
+        <div style="flex:1.5"><span>الحفظ هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
+        <div style="flex:1.7"><span>الأجزاء المراجعة هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.overall || ''))}</b></div>` : ''}
       </div>
     <table class="main"><colgroup><col class="c-day">${Array(9).fill('<col class="c-n">').map((x, i2) => (i2 === 7 ? '<col class="c-n c-lk">' : x)).join('')}</colgroup><thead><tr>
@@ -3494,12 +3499,13 @@ S.thabitSheetPage = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS
   return `<section class="sdoc">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">برنامج التثبيت · الورقة الأسبوعية</div></div></div></header>
-      <div class="meta">
-        <div><span>الاسم</span><b>${S.esc(blank ? (printName || '') : (rawName || ''))}</b></div>
-        <div><span>الأسبوع</span><b>${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
-        <div><span>رقم الورقة</span><b>${num}</b></div>
-        <div><span>أيام الإرسال</span><b>${blank ? '' : sent + ' من 7'}</b></div>
-        <div><span>الأجزاء المراجعة هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
+      <div class="meta" style="gap:5px">
+        <div style="flex:1"><span>رقم الورقة</span><b style="font-size:1.3em;line-height:1.2">${num}</b></div>
+        <div style="flex:2.2"><span>الاسم</span><b>${S.esc(blank ? (printName || '') : (rawName || ''))}</b></div>
+        <div style="flex:3.2"><span>الأسبوع من كذا إلى كذا</span><b style="font-size:1.2em;line-height:1.25">${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
+        <div style="flex:1.3"><span>أيام الإرسال</span><b>${blank ? '' : sent + ' من 7'}</b></div>
+        <div style="flex:1.5"><span>الحفظ هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
+        <div style="flex:1.7"><span>الأجزاء المراجعة هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
       </div>
     <table class="main r2"><colgroup><col style="width:16%"><col style="width:24%"><col style="width:40%"><col style="width:20%"></colgroup><thead><tr>
       <th>اليوم والتاريخ</th><th>الوجه</th><th>الربط العام</th><th>المراجعة العامة</th></tr></thead><tbody>${rows}</tbody></table>
@@ -3530,9 +3536,9 @@ S.thabitSheetCanvas = async (o) => {
   txt(S.CONFIG.ORG_FULL, R - 92, 56, F(600, 16), '#cfe6d6', 'right');
   txt('برنامج التثبيت · الورقة الأسبوعية', R - 92, 86, F(800, 25), GOLDL, 'right');
   if (!blank && issuer) txt(issuer === 'student' ? 'تم الإصدار من الطالب' : 'تم الإصدار من المشرف', 70, 68, F(500, 14), '#9fc4b2', 'left');
-  const cells = [['الاسم', blank ? (printName || '') : (rawName || ''), 300], ['الأسبوع', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 310], ['رقم الورقة', num, 110], ['أيام الإرسال', blank ? '' : sent + ' من 7', 150], ['الأجزاء المراجعة هذا الأسبوع', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 173]];
+  const cells = [['رقم الورقة', num, 100], ['الاسم', blank ? (printName || '') : (rawName || ''), 240], ['الأسبوع من كذا إلى كذا', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 300], ['أيام الإرسال', blank ? '' : sent + ' من 7', 120], ['الحفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 140], ['الأجزاء المراجعة هذا الأسبوع', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 143]];
   let cx = R;
-  cells.forEach(([l, v, w]) => { const x = cx - w; box(x + 5, 110, w - 10, 52, 12, '#f3f7f4', LINE, 1.2); txt(l, x + w / 2, 124, F(500, 12), MUTE); fitTxt(v, x + w / 2, 146, w - 24, 800, l.includes('الأجزاء المراجعة') ? 24 : 17, INK); cx -= w; });
+  cells.forEach(([l, v, w]) => { const x = cx - w; box(x + 3, 110, w - 6, 52, 12, '#f3f7f4', LINE, 1.2); txt(l, x + w / 2, 124, F(500, 12), MUTE); fitTxt(v, x + w / 2, 146, w - 18, 800, l.includes('الأجزاء المراجعة') || l.includes('الحفظ هذا الأسبوع') ? 24 : l.includes('الأسبوع من') ? 20 : l.includes('رقم الورقة') ? 21 : 17, INK); cx -= w; });
   const widths = [175, 250, 418, 200], ty = 174, rh = 58, gap = 5;
   box(40, ty, TW, 40, 14, GREEN);
   let hx = R; const col = [];
@@ -3568,12 +3574,13 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
   return `<section class="sdoc">
     <header class="band"><div class="brow"><img class="logo" src="${(S.CONFIG.ORG_LOGO || S.CONFIG.LOGO)}" alt="">
       <div class="ttl"><div class="a">${S.CONFIG.ORG_FULL}</div><div class="b">ورقة المراجعة · للخاتمين</div></div></div></header>
-      <div class="meta">
-        <div><span>الاسم</span><b>${S.esc(rawName || '')}</b></div>
-        <div><span>الأسبوع</span><b>${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
-        <div><span>رقم الورقة</span><b>${num}</b></div>
-        <div><span>أيام الإرسال</span><b>${sent} من 7</b></div>
-        <div><span>أجزاء المراجعة</span><b>${done.size}</b></div>
+      <div class="meta" style="gap:5px">
+        <div style="flex:1"><span>رقم الورقة</span><b style="font-size:1.3em;line-height:1.2">${num}</b></div>
+        <div style="flex:2.2"><span>الاسم</span><b>${S.esc(rawName || '')}</b></div>
+        <div style="flex:3.2"><span>الأسبوع من كذا إلى كذا</span><b style="font-size:1.2em;line-height:1.25">${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
+        <div style="flex:1.3"><span>أيام الإرسال</span><b>${sent} من 7</b></div>
+        <div style="flex:1.5"><span>الحفظ هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${S.weekPagesOf(LOGS, wk)} وجه</b></div>
+        <div style="flex:1.7"><span>الأجزاء المراجعة هذا الأسبوع</span><b style="font-size:1.45em;line-height:1.2">${S.revWeekTotalLabel(LOGS, wk)}</b></div>
       </div>
     <table class="main r2"><colgroup><col style="width:15%"><col style="width:36%"><col style="width:10%"><col style="width:39%"></colgroup><thead><tr>
       <th>اليوم والتاريخ</th><th>الأجزاء التي راجعتها اليوم</th><th>مقدار المراجعة</th><th>الربط العام (من صفحة إلى صفحة)</th></tr></thead><tbody>${rows}</tbody></table>
@@ -3626,11 +3633,11 @@ S.reviewSheetCanvas = async (o) => {
   txt('ورقة المراجعة · للخاتمين', R - 92, 86, F(800, 25), GOLDL, 'right');
   if (issuer) txt(issuer === 'student' ? 'تم الإصدار من الطالب' : 'تم الإصدار من المشرف', 70, 68, F(500, 14), '#9fc4b2', 'left');
   // بيانات الورقة
-  const cells = [['الاسم', rawName || '', 300], ['الأسبوع', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 310], ['رقم الورقة', num, 110], ['أيام الإرسال', sent + ' من 7', 150], ['أجزاء المراجعة', done.size, 173]];
+  const cells = [['رقم الورقة', num, 100], ['الاسم', rawName || '', 240], ['الأسبوع من كذا إلى كذا', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 300], ['أيام الإرسال', sent + ' من 7', 120], ['الحفظ هذا الأسبوع', S.weekPagesOf(LOGS, wk) + ' وجه', 140], ['الأجزاء المراجعة هذا الأسبوع', S.revWeekTotalLabel(LOGS, wk), 143]];
   let cx = R;
   cells.forEach(([l, v, w]) => {
-    const x = cx - w; box(x + 5, 110, w - 10, 52, 12, '#f3f7f4', LINE, 1.2);
-    txt(l, x + w / 2, 124, F(500, 12), MUTE); const fz = (() => { let z = 19; c.font = F(800, z); while (c.measureText(String(v)).width > w - 22 && z > 10) { z -= 0.5; c.font = F(800, z); } return z; })();
+    const x = cx - w; box(x + 3, 110, w - 6, 52, 12, '#f3f7f4', LINE, 1.2);
+    txt(l, x + w / 2, 124, F(500, 12), MUTE); const fz = (() => { let z = (l.includes('الأجزاء المراجعة') || l.includes('الحفظ هذا الأسبوع')) ? 24 : l.includes('الأسبوع من') ? 20 : l.includes('رقم الورقة') ? 21 : 19; c.font = F(800, z); while (c.measureText(String(v)).width > w - 22 && z > 10) { z -= 0.5; c.font = F(800, z); } return z; })();
     txt(v, x + w / 2, 146, F(800, fz), INK); cx -= w;
   });
   // الجدول
@@ -3662,7 +3669,7 @@ S.reviewSheetCanvas = async (o) => {
   txt('سورة القمر', W / 2, vy + 30, F(500, 14), GOLD);
   // الأجزاء المراجعة هذا الأسبوع
   const sy = H - 62, sz = 22, sg = 3;
-  txt('الأجزاء المراجَعة هذا الأسبوع: ' + S.revWeekTotalLabel(LOGS, wk), R, sy + sz / 2, F(800, 20), INK, 'right');
+  txt('الأجزاء المراجَعة هذا الأسبوع: ' + S.revWeekTotalLabel(LOGS, wk) + ' · الحفظ هذا الأسبوع: ' + S.weekPagesOf(LOGS, wk) + ' وجه', R, sy + sz / 2, F(800, 19), INK, 'right');
   for (let i = 0; i < 30; i++) {
     const x = R - 230 - (i + 1) * (sz + sg) + sg, d1 = done.has(i + 1);
     box(x - 0, sy, sz, sz, 7, d1 ? GREEN2 : '#fff', d1 ? GREEN2 : LINE, 1.2);
@@ -3765,13 +3772,13 @@ S.sheetCanvas = async (o) => {
   const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
-  const metas = [['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['رقم الورقة', num, 1.1], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['حفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['الأجزاء المراجعة هذا الأسبوع', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 1.4]];
-  const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 94, MH = 52, MG = 8;
+  const metas = [['رقم الورقة', num, 1.1], ['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع من كذا إلى كذا', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['عدد الأوجه في الأسبوع الماضي', lastPages, 1.9], ['الحفظ هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['الأجزاء المراجعة هذا الأسبوع', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 1.9]];
+  const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 94, MH = 52, MG = 5;
   metas.forEach(([k, v, f]) => {
     const w = (CW - MG * (metas.length - 1)) * f / mTot, x1 = mx, x0 = mx - w; mx = x0 - MG;
     card3(x0, MY, w, MH, 10, GREEN2);
     txt(k, (x0 + x1) / 2, MY + 15, F(600, 12), GOLDL);
-    { const p = String(v).split('\n'); if (p[1]) { txt(p[0], (x0 + x1) / 2, MY + 30, F(800, fit(p[0], w - 18, 800, 15, 10)), '#fff'); txt(p[1], (x0 + x1) / 2, MY + 45, F(700, 11), '#fff'); } else txt(v, (x0 + x1) / 2, MY + 37, F(800, fit(v, w - 18, 800, k.includes('الأجزاء المراجعة') ? 23 : 16, 10)), '#fff'); }
+    { const p = String(v).split('\n'); if (p[1]) { txt(p[0], (x0 + x1) / 2, MY + 30, F(800, fit(p[0], w - 18, 800, 15, 10)), '#fff'); txt(p[1], (x0 + x1) / 2, MY + 45, F(700, 11), '#fff'); } else txt(v, (x0 + x1) / 2, MY + 37, F(800, fit(v, w - 18, 800, k.includes('الأجزاء المراجعة') || k.includes('الحفظ هذا الأسبوع') ? 23 : k.includes('الأسبوع من') ? 19 : k.includes('رقم الورقة') ? 20 : 16, 10)), '#fff'); }
   });
 
   // الجدول
@@ -4144,9 +4151,10 @@ function gridPick(host, o) {
   draw();
 }
 /* اختيار أوجه متفرقة بلا ترتيب بنفس الخطوات: الجزء (5×6) ثم السورة ثم صفحاتها */
-function multiPagePicker(host, set, onChange) {
+function multiPagePicker(host, set, onChange, startPage) {
   if (!host) return;
-  let view = 'juz', juz = set.size ? S.juzOfPage(Math.min(...set)) : 1, sur = null;
+  // إن أُعطي موضع الوقوف فُتح مباشرة على صفحات سورته، يختار كل صفحة لحالها ولو غير متتالية
+  let view = startPage ? 'page' : 'juz', juz = startPage ? S.juzOfPage(startPage) : set.size ? S.juzOfPage(Math.min(...set)) : 1, sur = startPage ? S.surahIdxOfPage(startPage) : null;
   const sum = () => `<span><b>${set.size}</b> وجهاً مختاراً${set.size ? ' · ' + S.pageRanges([...set]) : ''}</span>`;
   const draw = () => {
     if (view === 'juz') host.innerHTML = `<div class="pick5"><div class="pk-h">اختر الجزء</div><div class="juz-grid">${Array.from({ length: 30 }, (_, i) => `<button type="button" class="chip tap num ${juz === i + 1 ? 'on' : ''}" data-pj="${i + 1}">${i + 1}</button>`).join('')}</div><div class="mush-sum">${sum()}</div></div>`;
@@ -4685,7 +4693,7 @@ function renderHome() {
     <div class="tiles rise" style="--i:1">
       ${thS ? `<div class="tile dark"><span class="tk">الوجه المتقن</span><b class="tv">${thLast}</b><span class="td">${esc(S.surahOfPage(thLast))} · التالي وجه ${thS.cursor}</span></div>` : isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       <button class="tile light tap tbtn" data-open="week"><span class="tk">${thS ? 'عدد الأوجه المتقنة' : 'هذا الأسبوع'}</span><b class="tv">${thS ? thS.total : isK ? revW.done.length : weekPages(wk).size}</b><span class="td">${thS ? 'وجهاً متقناً في البرنامج · اضغط للتفاصيل' : isK ? 'جزءاً مراجعة' : 'وجهاً محفوظاً · اضغط للتفاصيل'}</span></button>
-      ${thS ? '' : `<button class="tile light tap tbtn" data-open="link"><span class="tk">الربط العام</span>${li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${li.count} صفحة · اضغط للتفاصيل</span></button>`}
+      ${thS ? '' : `<div class="tile light"><span class="tk">الربط العام</span>${li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${li.count} صفحة</span></div>`}
       <button class="tile light tap tbtn${thS ? ' wide' : ''}" data-open="rev"><span class="tk">أجزاء المراجعة</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
     </div>
     ${isThabit() ? thabitCardHTML() : isK ? '' : `<div class="card rise" style="--i:2;margin-bottom:12px">
@@ -4704,6 +4712,7 @@ function renderHome() {
   $$('[data-act-m]', v).forEach((b) => (b.onclick = () => { S.haptic(); if (b.dataset.actM === 'plan') return openPlanSheet(); document.dispatchEvent(new CustomEvent('openfami')); }));
   if (isK && !planChosen() && !window.__planAsked) { window.__planAsked = true; setTimeout(() => { if (!S.$('.sheet')) openPlanSheet(true); }, 1000); }
   $$('[data-open]', v).forEach((b) => (b.onclick = () => { S.haptic(); openTileDetail(b.dataset.open); }));
+  $$('[data-thinfo]', v).forEach((b) => (b.onclick = () => { S.haptic(); openThabitInfo(); }));
   $$('[data-six]', v).forEach((b) => (b.onclick = () => answerSix(b.dataset.six)));
   S.refreshConn();
 }
@@ -4863,7 +4872,8 @@ function revLabel(D) {
 function revCount(D) { if (!D.revPages && D.revPg && D.revPg.size) revSync(D); const e = { revPages: D.revPages || [], rev: D.rev }; return S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e)) || S.revPagesLabel(0); }
 function revText(D) {
   if (!Array.isArray(D.rev) || !D.rev.length) return 'لم أراجع';
-  return S.revLabelHTML(revCount(D)) + `<div class="small muted" style="font-weight:500;margin-top:2px">${esc(revLabel(D))}</div>`;
+  // المجموع الكامل كبير بارز فقط، والتفاصيل تظهر عند الضغط على المراجعة
+  return `<span style="font-size:1.35em;font-weight:800;line-height:1.3">${S.revLabelHTML(revCount(D))}</span><details style="margin-top:4px"><summary class="small muted" style="cursor:pointer;font-weight:700">تفاصيل المراجعة</summary><div class="small muted" style="font-weight:500;margin-top:2px">${esc(revLabel(D))}</div></details>`;
 }
 function revPicker(host, D, onChange, doneSet) {
   D.revPg = D.revPg || new Set();
@@ -4972,11 +4982,21 @@ function thabitAdvanceOld(state) {
 }
 const isThabit = () => !!(st.me && st.me.khatim && st.me.track === 'thabit');
 function thabitCardHTML() {
-  const state = thabitState(), plan = thabitPlan(state);
-  return `<div class="card rise" style="--i:2;margin-bottom:12px"><div class="row between"><span class="badge info">برنامج التثبيت</span></div>
-    <p class="small" style="margin:8px 0 0">الإتقان الجديد: <b>${esc(segTxt(plan.newPages))}</b> · ${plan.newPages.length} أوجه</p>
-    <div class="small muted" style="margin-top:8px">الربط العام</div>${thabitLinkHTML(state.queue)}
-    <p class="small" style="margin:8px 0 0">المراجعة العامة: <b>${plan.oldPages.length ? esc(segTxt(plan.oldPages)) + ' · ' + plan.oldPages.length + ' أوجه' : 'تبدأ بعد بلوغ الربط 82 وجهاً'}</b></p></div>`;
+  const state = thabitState();
+  // الظاهر فقط: الربط العام من كذا إلى كذا؛ بقية المعلومات عند الضغط على «معلومات برنامجي»
+  return `<div class="card rise" style="--i:2;margin-bottom:12px"><div class="row between"><span class="badge info">برنامج التثبيت</span><button class="btn ghost sm tap" data-thinfo>معلومات برنامجي</button></div>
+    <div class="small muted" style="margin-top:8px">الربط العام</div>${thabitLinkHTML(state.queue)}</div>`;
+}
+function openThabitInfo() {
+  const ts = thabitState(), tp = thabitPlan(ts), last = wrapPage(ts.cursor - 1);
+  const row = (k, v) => `<div class="li"><div class="grow"><div class="s">${k}</div><div class="t" style="font-size:15px">${v}</div></div></div>`;
+  S.sheet({ title: 'معلومات برنامجي · التثبيت', full: true, html: `<div class="list">
+    ${row('الوجه المتقن', last + ' · سورة ' + esc(S.surahOfPage(last)) + ' · التالي وجه ' + ts.cursor)}
+    ${row('الإتقان الجديد', esc(segTxt(tp.newPages)) + ' · ' + tp.newPages.length + ' أوجه')}
+    ${row('عدد الأوجه المتقنة', ts.total + ' وجهاً')}
+    ${row('الربط العام', (ts.queue.length ? esc(thabitLinkTxt(ts.queue)) : 'لا ربط بعد') + ' · ' + ts.queue.length + ' من ' + THABIT_MAX + ' وجهاً · ' + linkAjzaLabel(ts.queue.length))}
+    ${row('المراجعة القديمة', tp.oldPages.length ? 'الجزء ' + ts.oldJuz + ' · اليوم ' + (ts.oldDay + 1) + ' من 5 · ' + esc(segTxt(tp.oldPages)) : 'تبدأ بعد بلوغ الربط 82 وجهاً')}
+    </div>` });
 }
 function openThabitMove() {
   let to = thabitState().cursor;
@@ -4994,20 +5014,20 @@ function startThabitWizard(k, request) {
   const state = thabitState();
   const prevN = prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.length : THABIT_DAILY;
   const prevStart = prev && prev.thabit && Array.isArray(prev.thabit.newPages) && prev.thabit.newPages.length ? prev.thabit.newPages[0] : state.cursor;
-  const D = { k, request: !!request, amount: Math.max(1, Math.min(10, prevN)), more: prevN > 4, pick: false, pickStart: prevStart, pickN: Math.max(1, Math.min(10, prevN)),
+  const D = { k, request: !!request, amount: Math.max(1, Math.min(10, prevN)), more: prevN > 4, pick: false, pickSet: new Set(prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.map(Number) : []), pickSaved: false,
     doneNew: null, doneLink: null, doneOld: null,
     rev: prev && Array.isArray(prev.rev) ? prev.rev.slice() : null, revPg: revPgFrom(prev), revMode: prev && prev.revMode === 'surah' ? 'surah' : 'juz' };
   revSync(D); if (!D.revPages.length) D.rev = prev && prev.rev === 'none' ? 'none' : null;
-  const entered = () => (D.pick ? spanWrap(D.pickStart, D.pickN) : D.amount);
+  const entered = () => (D.pick ? [...D.pickSet] : D.amount); // صفحات مفردة بترتيب نقرها، لا إلزام بالتتابع
   const plan = () => thabitPlan(state, entered());
   const yn = (key, v) => `<div class="opts two th-yn"><button class="opt center yes tap ${v === 'yes' ? 'on' : ''}" data-set="${key}" data-v="yes"><span class="oi">${ic.check}</span>تم</button><button class="opt center no tap ${v === 'no' ? 'on' : ''}" data-set="${key}" data-v="no"><span class="oi">${ic.x}</span>لم يتم</button></div>`;
   const sec = (t, pages, key, v, note, txt) => `<div class="hzq" style="margin-top:12px"><div class="hzh"><h3>${t}</h3></div><div class="hz-range"><b>${pages.length ? esc(txt || segTxt(pages) + ' · ' + pages.length + ' أوجه') : note}</b></div>${yn(key, v)}</div>`;
   const amtLabel = (n) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n + ' صفحات');
   openWizard({
     title: request ? 'تعويض يوم منسي · التثبيت' : 'إحصاء اليوم · التثبيت', sub: `${S.DAYS[S.dayIdx(S.fromKey(k))]} · ${S.hijri(S.fromKey(k))}`,
-    ids: () => ['amount', 'today', 'rev', 'review'],
-    valid: (id) => id === 'today' ? !!(D.doneNew && D.doneLink && (plan().oldPages.length ? D.doneOld : true)) : id === 'rev' ? (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)) : true,
-    dirty: () => !!(D.doneNew || D.doneLink || (Array.isArray(D.rev) && D.rev.length)),
+    ids: () => (D.pick ? ['amount', 'pick', 'today', 'rev', 'review'] : ['amount', 'today', 'rev', 'review']),
+    valid: (id) => id === 'pick' ? (D.pickSaved && D.pickSet.size >= 1 && D.pickSet.size <= 10) : id === 'today' ? !!(D.doneNew && D.doneLink && (plan().oldPages.length ? D.doneOld : true)) : id === 'rev' ? (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)) : true,
+    dirty: () => !!(D.doneNew || D.doneLink || D.pickSet.size || (Array.isArray(D.rev) && D.rev.length)),
     html: (id) => {
       const pl = plan();
       if (id === 'amount') return `<span class="step-k">برنامج التثبيت</span><h2>كم أتقنت اليوم؟</h2>
@@ -5018,10 +5038,12 @@ function startThabitWizard(k, request) {
           <button class="th-opt tap ${D.more && !D.pick ? 'on' : ''}" data-more="1">أكثر من ذلك</button>
           <button class="th-opt wide tap ${D.pick ? 'on' : ''}" data-pick="1">تحديد الصفحات بنفسي</button>
         </div>
-        ${D.more && !D.pick ? `<div class="sec"><h3>كم صفحة؟</h3></div><div class="juz-grid th-cnt">${[5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="chip tap num ${D.amount === n ? 'on' : ''}" data-amt="${n}">${n}</button>`).join('')}</div>` : ''}
-        ${D.pick ? `<div class="sec"><h3>اختر الجزء ثم السورة ثم أول صفحة</h3></div><div id="pkGrid"></div>
-          <div class="sec"><h3>وكم صفحة منها؟</h3></div><div class="juz-grid th-cnt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="chip tap num ${D.pickN === n ? 'on' : ''}" data-pn="${n}">${n}</button>`).join('')}</div>
-          <div class="sum th-day-sum" id="pkSum"></div>` : ''}`;
+        ${D.more && !D.pick ? `<div class="sec"><h3>كم صفحة؟</h3></div><div class="juz-grid th-cnt">${[5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="chip tap num ${D.amount === n ? 'on' : ''}" data-amt="${n}">${n}</button>`).join('')}</div>` : ''}`;
+      if (id === 'pick') return `<span class="step-k">برنامج التثبيت</span><h2>تحديد الصفحات بنفسي</h2>
+        <p class="lead">أنت على موضع وقوفك (وجه ${state.cursor}). اضغط كل صفحة لحالها، ولو غير متتالية، ثم «حفظ» ثم «التالي».</p>
+        <div id="pkGrid"></div>
+        <div class="sum th-day-sum" id="pkSum"></div>
+        <button class="btn lime block tap" data-pick-save style="margin-top:14px" ${D.pickSet.size ? '' : 'disabled'}>${D.pickSaved ? 'تم الحفظ ✓' : 'حفظ'}</button>`;
       if (id === 'today') return `<span class="step-k">برنامج التثبيت</span><h2>تسجيل اليوم</h2>
         <p class="lead">الربط العام الآن ${state.queue.length ? esc(thabitLinkTxt(state.queue)) : 'لا ربط بعد'} · ${state.queue.length} من ${THABIT_MAX} وجهاً${pl.dropped.length ? ` · عند حفظ إتقان اليوم تنقص أقدم ${pl.dropped.length} أوجه من تحت (${esc(segTxt(pl.dropped))}) وتزيد الجديدة من فوق فيبقى ${pl.queueAfter.length}` : ` · بعد حفظ إتقان اليوم يصير ${pl.queueAfter.length} وجهاً`}. إن لم تُدخل إتقانًا اليوم لا ينقص الربط ولا يزيد.</p>
         ${sec('١ · الإتقان الجديد', pl.newPages, 'doneNew', D.doneNew, '')}
@@ -5040,18 +5062,20 @@ function startThabitWizard(k, request) {
     bind: (id, body, c) => {
       if (id === 'amount') {
         body.onclick = (e) => {
-          const a = e.target.closest('[data-amt]'), m = e.target.closest('[data-more]'), pk = e.target.closest('[data-pick]'), pn = e.target.closest('[data-pn]');
+          const a = e.target.closest('[data-amt]'), m = e.target.closest('[data-more]'), pk = e.target.closest('[data-pick]');
+          if (pk) { D.pick = true; D.pickSaved = false; S.haptic(6); c.goto(1); return; } // ينقله لصفحة ثانية مستقلة
           if (a) { D.amount = +a.dataset.amt; D.pick = false; if (D.amount <= 4) D.more = false; }
           else if (m) { D.more = true; D.pick = false; if (D.amount <= 4) D.amount = 5; }
-          else if (pk) { D.pick = true; }
-          else if (pn) { D.pickN = +pn.dataset.pn; }
           else return;
           S.haptic(6); c.redraw(false); c.refresh();
         };
-        const g = body.querySelector('#pkGrid');
-        if (g) { const sum = () => { const el = body.querySelector('#pkSum'); if (!el) return; const pl2 = thabitPlan(state, spanWrap(D.pickStart, D.pickN));
-            el.innerHTML = `الإتقان الجديد: <b>${esc(segTxt(pl2.newPages))}</b> · ${pl2.newPages.length} أوجه<br>الربط العام: <b>${esc(thabitLinkTxt(pl2.queueAfter))}</b> · ${pl2.queueAfter.length} وجهاً${pl2.dropped.length ? ' · ينقص من تحت ' + esc(segTxt(pl2.dropped)) : ''}<br>المراجعة القديمة: <b>${pl2.oldPages.length ? esc(segTxt(pl2.oldPages)) + ' · ' + pl2.oldPages.length + ' أوجه' : 'تبدأ بعد بلوغ الربط 82 وجهاً'}</b>`; };
-          gridPick(g, { cur: D.pickStart, cls: 'th-pick', onPick: (pg) => { D.pickStart = pg; sum(); c.refresh(); } }); sum(); }
+      }
+      if (id === 'pick') {
+        const sum = () => { const el = body.querySelector('#pkSum'); if (!el) return; const pl2 = thabitPlan(state, [...D.pickSet]);
+          el.innerHTML = D.pickSet.size ? `الإتقان الجديد: <b>${esc(segTxt(pl2.newPages))}</b> · ${pl2.newPages.length} أوجه<br>الربط العام: <b>${esc(thabitLinkTxt(pl2.queueAfter))}</b> · ${pl2.queueAfter.length} وجهاً${pl2.dropped.length ? ' · ينقص من تحت ' + esc(segTxt(pl2.dropped)) : ''}` : 'اضغط الصفحات التي أتقنتها، كل واحدة لحالها'; };
+        multiPagePicker(body.querySelector('#pkGrid'), D.pickSet, () => { D.pickSaved = false; const b = body.querySelector('[data-pick-save]'); if (b) { b.disabled = !D.pickSet.size; b.textContent = 'حفظ'; } sum(); c.refresh(); }, state.cursor);
+        sum();
+        body.querySelector('[data-pick-save]').onclick = (e) => { if (!D.pickSet.size || D.pickSet.size > 10) return S.toast('اختر من صفحة إلى عشر صفحات', 'warn'); D.pickSaved = true; e.currentTarget.textContent = 'تم الحفظ ✓'; S.haptic(8); c.refresh(); };
       }
       if (id === 'today') body.onclick = (e) => { const t = e.target.closest('[data-set]'); if (!t) return; D[t.dataset.set] = t.dataset.v; S.haptic(6); c.redraw(false); c.refresh(); };
       if (id === 'rev') {
@@ -5187,7 +5211,7 @@ function startWizard(k, request) {
         : `${choice(1, 'صفحة واحدة', 'الأصل', 0)}<button class="amc tap" style="--i:1" data-more><span class="amc-i">${ico.m}</span><span class="grow"><b>أكثر من صفحة</b><small>نصف صفحة، صفحتان، ثلاث…</small></span><span class="amc-ck">${ic.chevL}</span></button>${choice(0, 'لم أحفظ اليوم', 'سأسجّل الربط والمراجعة', 2)}`;
       return `<div class="am-hero"><svg viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="amg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d779"/><stop offset="1" stop-color="#c9a04a"/></linearGradient></defs><path d="M60 14c-12-8-34-8-46-2v52c12-6 34-6 46 2 12-8 34-8 46-2V12c-12-6-34-6-46 2z" fill="url(#amg)" opacity=".95"/><path d="M60 14v52" stroke="#7a5a12" stroke-width="2"/><g stroke="#7a5a12" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M22 26h28M22 34h28M22 42h24M70 26h28M70 34h28M70 42h24"/></g><circle cx="94" cy="14" r="9" fill="var(--brand)"/><path d="M90 14l3 3 6-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <span class="step-k">${ic.sparkles} الحفظ الجديد</span><h2>كم حفظت اليوم؟</h2>
-        <p class="lead">تبدأ من موضع وقوفك${D.start ? ' (صفحة ' + D.start + ')' : ''}</p>
+        <p class="lead">تبدأ من بعد آخر وجه حفظته ورفعته${lastUp ? ' (آخر وجه مرفوع: صفحة ' + lastUp + '، واليوم من صفحة ' + D.start + ')' : D.start ? ' (صفحة ' + D.start + ')' : ''}</p>
         <div class="am-list">${list}</div>
         <div id="amRes">${amRes()}</div>
         ${D.showPick ? `<div class="card flat" style="margin-top:14px"><div id="dPick"></div></div>` : ''}
@@ -5238,7 +5262,7 @@ function startWizard(k, request) {
       if (host && D.rpMode === 'man') multiPagePicker(host, D.pagesSel, () => { D.rpManual = true; D.pagesNone = false; D.amount = D.pagesSel.size; upd(); });
       body.onclick = (e) => {
         const a = e.target.closest('[data-rp]'), m = e.target.closest('[data-rmore]'), l = e.target.closest('[data-rless]'), ps = e.target.closest('[data-rpstart]'), pm = e.target.closest('[data-rpman]');
-        if (a) { const v = Number(a.dataset.rp); S.haptic(6); D.rpManual = false; if (v === 0) { D.pagesSel.clear(); D.pagesNone = true; D.amount = 0; D.rpN = null; } else { D.rpN = v; gen(v); } c.redraw(false); c.refresh(); return; }
+        if (a) { const v = Number(a.dataset.rp); S.haptic(6); D.rpManual = false; if (lastUp) D.start = nextStartPage({ page: lastUp }); if (v === 0) { D.pagesSel.clear(); D.pagesNone = true; D.amount = 0; D.rpN = null; } else { D.rpN = v; gen(v); } c.redraw(false); c.refresh(); return; }
         if (m) { D.showMore = true; S.haptic(6); c.redraw(false); return; }
         if (l) { D.showMore = false; c.redraw(false); return; }
         if (ps) { D.rpMode = D.rpMode === 'start' ? null : 'start'; c.redraw(false); return; }
@@ -5256,7 +5280,7 @@ function startWizard(k, request) {
       body.onclick = (e) => {
         const a = e.target.closest('[data-set="amount"]'), m = e.target.closest('[data-more]'), l = e.target.closest('[data-less]'), pk = e.target.closest('[data-pick]'), pb = e.target.closest('[data-planb]');
         if (pb) { D.planB = !D.planB; if (D.planB) { D.amount = 0; D.rabt = null; D.pbhas = null; } S.haptic(8); c.redraw(false); c.refresh(); return; }
-        if (a) { D.planB = false; D.amount = Number(a.dataset.v); S.haptic(6); markIn(body, 'amount', D.amount); const rs = $('#amRes', body); if (rs) rs.innerHTML = amRes(); c.refresh(); return; }
+        if (a) { D.planB = false; D.amount = Number(a.dataset.v); if (lastUp) D.start = nextStartPage({ page: lastUp }); S.haptic(6); markIn(body, 'amount', D.amount); const rs = $('#amRes', body); if (rs) rs.innerHTML = amRes(); c.refresh(); return; } // المقدار يبدأ دائماً من بعد آخر وجه مرفوع، لا آخر نقطة مضغوطة
         if (m) { D.showMore = true; S.haptic(6); c.redraw(false); return; }
         if (l) { D.showMore = false; D.amount = 1; c.redraw(false); return; }
         if (pk) { D.showPick = !D.showPick; c.redraw(false); }
@@ -5517,8 +5541,8 @@ function renderSettings() {
         <div class="foldb">${me.hifzDirReq ? `<div class="attn-note" style="margin-top:8px">طلب التغيير إلى المسار ${me.hifzDirReq.to === 'up' ? 'التصاعدي' : 'التنازلي'} بانتظار موافقة المشرف</div>` : ''}<div class="seg mini" style="margin-top:8px"><button data-hdir="down" class="${hifzDir() === 'down' ? 'on' : ''}">تنازلي</button><button data-hdir="up" class="${hifzDir() === 'up' ? 'on' : ''}">تصاعدي</button></div></div></span><span class="fch">${chevron}</span></div>`}
       <div class="li fold" data-fold><span class="lic">${ic.eye}</span><span class="grow"><span class="t">عرض الموضع في الرئيسية</span><br><span class="s">${{ juz: 'الجزء', page: 'الصفحة', surah: 'السورة' }[pv] || ''}</span>
         <div class="foldb"><div class="seg mini" style="margin-top:8px"><button data-pv="juz" class="${pv === 'juz' ? 'on' : ''}">الجزء</button><button data-pv="page" class="${pv === 'page' ? 'on' : ''}">الصفحة</button><button data-pv="surah" class="${pv === 'surah' ? 'on' : ''}">السورة</button></div></div></span><span class="fch">${chevron}</span></div>
-      ${isThabit() ? (() => { const ts = thabitState(), tp = thabitPlan(ts); return `<div class="li"><span class="lic">${ic.book}</span><span class="grow"><span class="t">معلومات برنامجي · التثبيت</span><br><span class="s">الوجه المتقن ${wrapPage(ts.cursor - 1)} (${esc(S.surahOfPage(wrapPage(ts.cursor - 1)))}) · التالي وجه ${ts.cursor}<br>عدد الأوجه المتقنة ${ts.total} · الربط العام ${ts.queue.length ? esc(thabitLinkTxt(ts.queue)) : 'لا ربط بعد'} · ${ts.queue.length} من ${THABIT_MAX} وجهاً<br>${tp.oldPages.length ? 'المراجعة القديمة: الجزء ' + ts.oldJuz + ' · اليوم ' + (ts.oldDay + 1) + ' من 5 · ' + esc(segTxt(tp.oldPages)) : 'المراجعة القديمة تبدأ بعد بلوغ الربط 82 وجهاً'}</span></span></div>
-      <button class="li tap" data-act="thmove"><span class="lic">${ic.arrowL || ic.book}</span><span class="grow"><span class="t">الانتقال لموضع إتقان آخر</span><br><span class="s">اختر جزءاً أو سورة أو وجهاً جديداً بالنقر</span></span>${chevron}</button>`; })() : `<button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
+      ${isThabit() ? `<button class="li tap" data-act="thinfo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">معلومات برنامجي · التثبيت</span><br><span class="s">اضغط لعرض معلومات برنامجك مرتبة</span></span>${chevron}</button>
+      <button class="li tap" data-act="thmove"><span class="lic">${ic.arrowL || ic.book}</span><span class="grow"><span class="t">الانتقال لموضع إتقان آخر</span><br><span class="s">اختر جزءاً أو سورة أو وجهاً جديداً بالنقر</span></span>${chevron}</button>` : `<button class="li tap" data-act="memo"><span class="lic">${ic.book}</span><span class="grow"><span class="t">المحفوظ السابق</span><br><span class="s">${baseMemoSet().size} صفحة من قبل التسجيل</span></span>${chevron}</button>
       <button class="li tap" data-act="link"><span class="lic">${ic.link}</span><span class="grow"><span class="t">الربط العام</span><br><span class="s">${(me.khatim && me.track) ? (baseLinkPages().length ? 'صفحات ' + S.pageRanges(baseLinkPages()) : 'لا يوجد') : li.count ? linkBoxesHTML(li, true) : 'لا يوجد'}</span></span>${chevron}</button>`}
     </div>
     <div class="sec rise" style="--i:6"><h3>برنامج التكرار</h3></div>
@@ -5559,6 +5583,7 @@ function renderSettings() {
     if (act === 'program') openSheetViewer(S.weekKey(new Date()));
     if (act === 'blank') downloadProgram(b);
     if (act === 'thmove') openThabitMove();
+    if (act === 'thinfo') openThabitInfo();
     if (act === 'fami' && me.track === 'review' && planOf() === 'fami') openFami();
     if (act === 'plan' && me.track === 'review') openPlanSheet();
     if (false) S.sheet({ title: 'منهج المراجعة', full: true, html: `<p class="small muted" style="margin-top:0">مراجعة القرآن كاملاً على سبعة أقسام. تبقى عند القسم الحالي حتى تنتهي منه.</p>
