@@ -1929,6 +1929,9 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .wz-body .th-pick .juz-grid,.wz-body .th-pick .mush,.wz-body .rp-grid.juz-grid{width:100%!important;gap:12px!important}
 .wz-body .th-pick .juz-grid .chip,.wz-body .th-pick .mush .pg,.wz-body .rp-grid.juz-grid .chip{min-height:66px!important;font-size:22px!important;font-weight:900!important;border-radius:18px!important}
 .wz-body .th-pick .srow,.wz-body .rp-grid .chip{min-height:64px!important;font-size:19px!important}
+/* «ما الذي راجعته اليوم؟» عند ضغط السور: 4 سور في السطر (الفاتحة، البقرة، آل عمران، النساء ثم المائدة...) بمربعات كبيرة متناسقة مثل بقية الاختيارات */
+.wz-body .rp-grid.juz-grid.rp-sur{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;box-sizing:border-box}
+.wz-body .rp-grid.juz-grid.rp-sur .chip{height:auto!important;min-height:66px!important;width:100%!important;min-width:0!important;padding:8px 2px!important;font-size:16.5px!important;font-weight:900!important;line-height:1.35!important;white-space:normal!important;border-radius:18px!important;display:grid;place-items:center;text-align:center;box-sizing:border-box}
 /* تحديد الصفحات بنفسي: مربعات الصفحات مثل مربعات الأجزاء تماماً، والسور موسّعة بعرض الشاشة */
 .wz-body .th-pick .pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;width:100%;box-sizing:border-box}
 .wz-body .th-pick .pgrid .pgsq{height:66px!important;min-height:66px!important;aspect-ratio:auto!important;width:100%!important;min-width:0!important;padding:0!important;font-size:22px!important;font-weight:900!important;border-radius:18px!important;border:2px solid var(--brand-3,#cfd8d3)!important;display:grid;place-items:center;box-sizing:border-box}
