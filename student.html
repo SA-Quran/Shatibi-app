@@ -1918,6 +1918,14 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .th-opt:active,.th-cnt .chip:active,.th-pick .chip:active,.th-pick .pgsq:active,.th-pick .srow:active{transform:translateY(4px)!important;box-shadow:0 1px 0 rgba(0,0,0,.14)!important}
 .th-opt.on,.th-cnt .chip.on,.th-pick .chip.on,.th-pick .pgsq.on{background:linear-gradient(180deg,#f6dc82 0%,#e2b640 55%,#c9961f 100%)!important;border-color:#b8891f!important;color:#3a2800!important;box-shadow:0 5px 0 #8a6510,0 14px 22px -8px rgba(201,150,31,.65)!important;animation:goldPress .4s ease-out}
 </style>
+<style>
+/* أزرار الأجزاء في بداية إعداد التثبيت: كبيرة مثل أزرار التعبئة اليومية، ذهبية 3D، شبكة 5×6 */
+.wz-body .th-setup .pk-h{font-size:17px;font-weight:900;margin:6px 0 12px}
+.wz-body .th-setup .juz-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+.wz-body .th-setup .juz-grid .chip{height:66px!important;min-height:66px!important;aspect-ratio:auto!important;font-size:22px!important;font-weight:900!important;border-radius:18px!important;border:2px solid var(--brand-3,#cfd8d3)!important;box-shadow:0 5px 0 rgba(0,0,0,.14),0 12px 20px -10px rgba(0,0,0,.35)!important}
+.wz-body .th-setup .juz-grid .chip:active{transform:translateY(4px)!important;box-shadow:0 1px 0 rgba(0,0,0,.14)!important}
+.wz-body .th-setup .juz-grid .chip.on{background:linear-gradient(180deg,#f6dc82 0%,#e2b640 55%,#c9961f 100%)!important;border-color:#b8891f!important;color:#3a2800!important;box-shadow:0 5px 0 #8a6510,0 14px 22px -8px rgba(201,150,31,.65)!important}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4562,7 +4570,7 @@ function setupFlow(acc) {
       if (id === 'thabit' || id === 'thlink') {
         const th = S0.thabit || (S0.thabit = { start: 1, count: 4 });
         const sum = () => { const el = body.querySelector('#thSum'); if (el) { const q = th.count ? spanWrap(th.start - th.count + 1, th.count) : []; el.innerHTML = id === 'thabit' ? `الوجه الذي تبدأ منه: وجه <b>${th.start}</b> (${esc(S.surahOfPage(th.start))}) · التالي وجه ${wrapPage(th.start + 1)}` : `آخر الربط: وجه <b>${th.start}</b> (${esc(S.surahOfPage(th.start))}) · الربط الحالي <b>${th.count}</b> وجهاً${th.count ? ' · ' + esc(segTxt(q)) : ''} · التالي وجه ${wrapPage(th.start + 1)}`; } };
-        if (id === 'thabit') gridPick(body.querySelector('#thGrid'), { cur: th.start, cls: 'th-pick', onPick: (pg) => { th.start = pg; sum(); c.refresh(); } });
+        if (id === 'thabit') gridPick(body.querySelector('#thGrid'), { cur: th.start, cls: 'th-pick th-setup', onPick: (pg) => { th.start = pg; sum(); c.refresh(); } });
         if (id === 'thlink') body.onclick = (e) => { const b = e.target.closest('[data-tc]'); if (!b) return; th.count = +b.dataset.tc; body.querySelectorAll('[data-tc]').forEach((x) => x.classList.toggle('on', x === b)); S.haptic(6); sum(); c.refresh(); };
         sum(); c.refresh();
       }
@@ -5015,7 +5023,7 @@ function startThabitWizard(k, request) {
   const prevN = prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.length : THABIT_DAILY;
   const prevStart = prev && prev.thabit && Array.isArray(prev.thabit.newPages) && prev.thabit.newPages.length ? prev.thabit.newPages[0] : state.cursor;
   const D = { k, request: !!request, amount: Math.max(1, Math.min(10, prevN)), more: prevN > 4, pick: false, pickSet: new Set(prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.map(Number) : []), pickSaved: false,
-    doneNew: null, doneLink: null, doneOld: null,
+    doneNew: null, doneLink: null,
     rev: prev && Array.isArray(prev.rev) ? prev.rev.slice() : null, revPg: revPgFrom(prev), revMode: prev && prev.revMode === 'surah' ? 'surah' : 'juz' };
   revSync(D); if (!D.revPages.length) D.rev = prev && prev.rev === 'none' ? 'none' : null;
   const entered = () => (D.pick ? [...D.pickSet] : D.amount); // صفحات مفردة بترتيب نقرها، لا إلزام بالتتابع
@@ -5026,7 +5034,7 @@ function startThabitWizard(k, request) {
   openWizard({
     title: request ? 'تعويض يوم منسي · التثبيت' : 'إحصاء اليوم · التثبيت', sub: `${S.DAYS[S.dayIdx(S.fromKey(k))]} · ${S.hijri(S.fromKey(k))}`,
     ids: () => (D.pick ? ['amount', 'pick', 'today', 'rev', 'review'] : ['amount', 'today', 'rev', 'review']),
-    valid: (id) => id === 'pick' ? (D.pickSaved && D.pickSet.size >= 1 && D.pickSet.size <= 10) : id === 'today' ? !!(D.doneNew && D.doneLink && (plan().oldPages.length ? D.doneOld : true)) : id === 'rev' ? (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)) : true,
+    valid: (id) => id === 'pick' ? (D.pickSaved && D.pickSet.size >= 1 && D.pickSet.size <= 10) : id === 'today' ? !!(D.doneNew && D.doneLink) : id === 'rev' ? (D.rev === 'none' || (Array.isArray(D.rev) && D.rev.length > 0)) : true,
     dirty: () => !!(D.doneNew || D.doneLink || D.pickSet.size || (Array.isArray(D.rev) && D.rev.length)),
     html: (id) => {
       const pl = plan();
@@ -5047,15 +5055,13 @@ function startThabitWizard(k, request) {
       if (id === 'today') return `<span class="step-k">برنامج التثبيت</span><h2>تسجيل اليوم</h2>
         <p class="lead">الربط العام الآن ${state.queue.length ? esc(thabitLinkTxt(state.queue)) : 'لا ربط بعد'} · ${state.queue.length} من ${THABIT_MAX} وجهاً${pl.dropped.length ? ` · عند حفظ إتقان اليوم تنقص أقدم ${pl.dropped.length} أوجه من تحت (${esc(segTxt(pl.dropped))}) وتزيد الجديدة من فوق فيبقى ${pl.queueAfter.length}` : ` · بعد حفظ إتقان اليوم يصير ${pl.queueAfter.length} وجهاً`}. إن لم تُدخل إتقانًا اليوم لا ينقص الربط ولا يزيد.</p>
         ${sec('١ · الإتقان الجديد', pl.newPages, 'doneNew', D.doneNew, '')}
-        ${sec('٢ · الربط العام', state.queue, 'doneLink', D.doneLink, 'لا ربط بعد، يتراكم من إتقان اليوم', thabitLinkTxt(state.queue) + ' · ' + state.queue.length + ' وجهاً · ' + linkAjzaLabel(state.queue.length))}
-        ${pl.oldPages.length ? sec(`٣ · المراجعة القديمة · الجزء ${state.oldJuz} · اليوم ${state.oldDay + 1} من 5`, pl.oldPages, 'doneOld', D.doneOld, '') : '<p class="small muted" style="margin-top:12px">المراجعة القديمة تبدأ بعد بلوغ الربط العام 82 وجهاً.</p>'}`;
+        ${sec('٢ · الربط العام', state.queue, 'doneLink', D.doneLink, 'لا ربط بعد، يتراكم من إتقان اليوم', thabitLinkTxt(state.queue) + ' · ' + state.queue.length + ' وجهاً · ' + linkAjzaLabel(state.queue.length))}`;
       if (id === 'rev') return `<span class="step-k">المراجعة</span><h2>ما الذي راجعته اليوم؟</h2><p class="lead">مراجعتك تحددها أنت: اختر الأجزاء أو السور بالنقر.</p><div id="revP"></div><div id="revS"></div>
         <button class="opt tap ${D.rev === 'none' ? 'on' : ''}" data-rnone style="margin-top:12px;width:100%"><span class="oi">${ic.x}</span><span class="grow">لم أراجع اليوم</span><span class="ck">${ic.check}</span></button>`;
       const r = (kk, v) => `<div class="li"><div class="grow"><div class="s">${kk}</div><div class="t" style="font-size:14.5px">${v}</div></div></div>`;
       return `<span class="step-k">المراجعة</span><h2>راجع إحصاء اليوم</h2><div class="list">
         ${r('الإتقان الجديد', esc(segTxt(pl.newPages)) + ' · ' + pl.newPages.length + ' أوجه · ' + (D.doneNew === 'yes' ? 'تم' : 'لم يتم'))}
         ${r('الربط العام', `${state.queue.length} وجهاً يصير ${D.doneNew === 'yes' ? pl.queueAfter.length : state.queue.length}${D.doneNew === 'yes' && pl.dropped.length ? ' · ينقص من تحت ' + esc(segTxt(pl.dropped)) : ''} · ${D.doneLink === 'yes' ? 'تم' : 'لم يتم'}`)}
-        ${pl.oldPages.length ? r('المراجعة القديمة', esc(segTxt(pl.oldPages)) + ' · ' + (D.doneOld === 'yes' ? 'تم' : 'لم يتم')) : ''}
         ${r('المراجعة', D.rev === 'none' ? 'لم أراجع' : esc(revCount(D).replace('\n', ' · ')) + ' · ' + esc(revLabel(D)))}
         </div>`;
     },
@@ -5093,7 +5099,7 @@ function startThabitWizard(k, request) {
         amount: D.doneNew === 'yes' ? n : 0, link: D.doneLink, rev: D.rev === 'none' || !D.rev ? 'none' : D.rev,
         status: request ? 'pending' : 'ok', late: !!request, at: Date.now(), requestedAt: request ? Date.now() : null,
         thabit: { newPages: pl.newPages, entered: n, doneNew: D.doneNew, queueBefore: state.queue, queueAfter: D.doneNew === 'yes' ? pl.queueAfter : state.queue,
-          dropped: D.doneNew === 'yes' ? pl.dropped : [], oldPages: pl.oldPages, doneOld: D.doneOld || null,
+          dropped: D.doneNew === 'yes' ? pl.dropped : [], oldPages: pl.oldPages, doneOld: pl.oldPages.length ? 'yes' : null, // المراجعة القديمة محسوبة تلقائياً، بلا سؤال في التعبئة
           cursorBefore: state.cursor, cursorAfter: D.doneNew === 'yes' ? pl.cursorAfter : state.cursor } };
       if (D.doneNew === 'yes') { entry.hifz = { from: pl.newPages[0], pages: pl.newPages, n }; entry.stop = pl.newPages[n - 1]; entry.linkPages = pl.queueAfter.slice(); }
       if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revCount(D); entry.revDetail = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
@@ -5102,7 +5108,7 @@ function startThabitWizard(k, request) {
       if (!request) {
         up[`daily/${k}/${st.sid}`] = { name: st.me.name, at: Date.now() };
         const next = { queue: entry.thabit.queueAfter, total: state.total + (D.doneNew === 'yes' ? n : 0), cursor: entry.thabit.cursorAfter,
-          oldJuz: D.doneOld === 'yes' ? adv.oldJuz : state.oldJuz, oldDay: D.doneOld === 'yes' ? adv.oldDay : state.oldDay, oldStarted: !!state.oldStarted || state.queue.length >= THABIT_MAX,
+          oldJuz: pl.oldPages.length ? adv.oldJuz : state.oldJuz, oldDay: pl.oldPages.length ? adv.oldDay : state.oldDay, oldStarted: !!state.oldStarted || state.queue.length >= THABIT_MAX,
           startedAt: state.startedAt || Date.now(), updatedAt: Date.now() };
         up[`students/${st.sid}/thabit`] = next;
         if (entry.stop) up[`students/${st.sid}/position`] = { page: entry.stop, surah: S.surahOfPage(entry.stop), at: Date.now() };
