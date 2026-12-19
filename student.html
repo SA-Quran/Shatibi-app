@@ -1945,6 +1945,33 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .wz-body .th-pick .juz-grid .chip:active,.wz-body .th-pick .pgrid .pgsq:active,.wz-body .th-pick .juz-grid .chip.on,.wz-body .th-pick .pgrid .pgsq.on{transform:none!important;animation:none!important}
 .wz-body .th-pick .juz-grid .chip.on,.wz-body .th-pick .pgrid .pgsq.on{background:linear-gradient(180deg,#f6dc82 0%,#e2b640 55%,#c9961f 100%)!important;border-color:#b8891f!important;color:#3a2800!important;box-shadow:0 5px 0 #8a6510,0 14px 22px -8px rgba(201,150,31,.65)!important}
 </style>
+<style id="font-moderate">
+/* خطوط معتدلة واضحة في كل بوابات التطبيق؛ التكبير يبقى في PDF/الورقة المطبوعة فقط */
+body{font-size:14.5px!important}
+.hero .name{font-size:20px!important}.topbar h1{font-size:17px!important}
+.sec h3,.hzh h3,.sheet .sh-head h3,.dialog h3{font-size:15.5px!important}
+.step h2,.wz-body h2{font-size:19px!important}.hz-title{font-size:22px!important}
+.tile .tv{font-size:24px!important}.tile .tk{font-size:12.5px!important}.tile .td{font-size:12px!important}
+.lkbox b{font-size:19px!important}.lkfull .lkbox b{font-size:22px!important}.lkbox.sm b{font-size:16px!important}
+.six-alert .six-title{font-size:18px!important}
+.dsum{font-size:14px!important}.dsum span{font-size:14px!important}
+.stg b{font-size:22px!important}.wk2 .tv{font-size:23px!important}.rc2 b{font-size:18px!important}.zb b{font-size:16px!important}
+.opt{font-size:14.5px!important}.hzb{font-size:15.5px!important}.btn.lg{font-size:15px!important}
+.li .t{font-size:14.5px!important}.li .s{font-size:12px!important}
+.wz-body .th-setup .juz-grid .chip,.wz-body .th-pick .juz-grid .chip,.wz-body .th-pick .pgrid .pgsq,.wz-body .th-pick .mush .pg{font-size:19px!important}
+.wz-body .th-pick .srow{font-size:17px!important}
+.keypad button{font-size:20px!important}
+.gate h1{font-size:23px!important}.welcome h1{font-size:22px!important}.royal h1{font-size:26px!important}
+</style>
+<style id="th-pick-wide">
+/* تحديد الصفحات بنفسي: شبكة الأجزاء على كامل عرض الشاشة بمربعات كبيرة متناسقة، لا مضغوطة في جهة */
+#pkGrid,.pick5.th-pick{width:100%!important;max-width:none!important;box-sizing:border-box}
+.wz-body .th-pick .juz-grid{width:100%!important;max-width:none!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;justify-content:stretch!important;box-sizing:border-box}
+.wz-body .th-pick .juz-grid .chip{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;height:66px!important;min-height:66px!important;max-height:66px!important;padding:0!important;box-sizing:border-box}
+/* مربعات عريضة تملأ العرض كاملاً لا بيضاوية نحيفة: إلغاء نسبة العرض للارتفاع التي كانت تصغّر الزر */
+.wz-body .th-pick .juz-grid,.wz-body .th-setup .juz-grid,.wz-body .pick5 .juz-grid{width:100%!important;max-width:none!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;justify-content:stretch!important;box-sizing:border-box}
+.wz-body .th-pick .juz-grid .chip,.wz-body .th-setup .juz-grid .chip,.wz-body .pick5 .juz-grid .chip{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;aspect-ratio:auto!important;height:64px!important;min-height:64px!important;max-height:64px!important;padding:0!important;border-radius:18px!important;display:grid!important;place-items:center!important;box-sizing:border-box}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4033,7 +4060,7 @@ const linkBoxesHTML = (li, sm) => linkSegments(li).map((g) => `<span class="lkse
 const linkAjzaLabel = (n) => (!n ? '' : S.ajzaRoundLabel(Math.min(n, 82))); // أقصاه 82 وجهاً = أربعة أجزاء // عدد أجزاء الربط مقرّباً لأقرب جزء (82 وجهاً = أربعة أجزاء)
 const thabitLinkRange = (q) => (q && q.length ? [[q[0], q[q.length - 1]]] : []);
 const thabitLinkTxt = (q) => (!q || !q.length ? 'لا ربط بعد' : q[0] === q[q.length - 1] ? 'وجه ' + q[0] : 'من صفحة ' + q[0] + ' إلى صفحة ' + q[q.length - 1]);
-const thabitLinkHTML = (q) => (q && q.length ? `<div class="lkfull">${linkBoxes(thabitLinkRange(q))}<div class="lkcnt">سورة ${esc(S.surahOfPage(q[0]))} إلى سورة ${esc(S.surahOfPage(q[q.length - 1]))}<br>${q.length} وجهاً · ${linkAjzaLabel(q.length)}</div></div>` : '<p class="small muted">يتراكم حتى 82 وجهاً</p>');
+const thabitLinkHTML = (q) => (q && q.length ? `<div class="lkfull">${linkBoxes(thabitLinkRange(q))}<div class="lkcnt">${q.length} وجهاً · ${linkAjzaLabel(q.length)}</div></div>` : '<p class="small muted">يتراكم حتى 82 وجهاً</p>');
 const outboxGet = () => (st.sid && S.ls.get('outbox.' + st.sid)) || [];
 const outboxPut = (list) => S.ls.set('outbox.' + st.sid, list);
 async function flushOutbox() {
@@ -4723,7 +4750,7 @@ function renderHome() {
     <div class="tiles rise" style="--i:1">
       ${thS ? `<div class="tile dark"><span class="tk">الوجه المتقن</span><b class="tv">${thLast}</b><span class="td">${esc(S.surahOfPage(thLast))}</span></div>` : isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       <button class="tile light tap tbtn" data-open="week"><span class="tk">${thS ? 'عدد الأوجه المتقنة' : 'هذا الأسبوع'}</span><b class="tv">${thS ? thS.total : isK ? revW.done.length : weekPages(wk).size}</b><span class="td">${thS ? 'وجهاً متقناً في البرنامج · اضغط للتفاصيل' : isK ? 'جزءاً مراجعة' : 'وجهاً محفوظاً · اضغط للتفاصيل'}</span></button>
-      <div class="tile light"><span class="tk">الربط العام</span>${thS ? (thS.queue.length ? linkBoxes(thabitLinkRange(thS.queue)) + `<span class="lksur">سورة ${esc(S.surahOfPage(thS.queue[0]))} إلى سورة ${esc(S.surahOfPage(thS.queue[thS.queue.length - 1]))}</span>` : '<b class="tv sm">لا يوجد ربط بعد</b>') : li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${thS ? li.count + ' صفحة · ' + linkAjzaLabel(li.count) : li.count + ' صفحة'}</span></div>
+      <div class="tile light"><span class="tk">الربط العام</span>${thS ? (thS.queue.length ? linkBoxes(thabitLinkRange(thS.queue)) : '<b class="tv sm">لا يوجد ربط بعد</b>') : li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${thS ? li.count + ' صفحة · ' + linkAjzaLabel(li.count) : li.count + ' صفحة'}</span></div>
       <button class="tile light tap tbtn" data-open="rev"><span class="tk">أجزاء المراجعة</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
     </div>
     ${ex ? `<div class="sec rise" style="--i:5"><h3>نتيجة الاختبار الأسبوعي</h3></div>${S.examCardHTML(ex, false)}` : ''}
@@ -5080,7 +5107,7 @@ function startThabitWizard(k, request) {
         <div class="sum th-day-sum" id="pkSum"></div>
         <button class="btn lime block tap" data-pick-save style="margin-top:14px" ${D.pickSet.size ? '' : 'disabled'}>${D.pickSaved ? 'تم الحفظ ✓' : 'حفظ'}</button>`;
       if (id === 'today') return `<span class="step-k">برنامج التثبيت</span><h2>تسجيل اليوم</h2>
-        <p class="lead">الربط العام الآن ${state.queue.length ? esc(thabitLinkTxt(state.queue)) : 'لا ربط بعد'} · ${state.queue.length} من ${THABIT_MAX} وجهاً${pl.dropped.length ? ` · عند حفظ إتقان اليوم ينقص مقدار اليوم الأقدم ${pl.dropped.length} أوجه من تحت (${esc(segTxt(pl.dropped))}) وتزيد الجديدة من فوق فيبقى ${pl.queueAfter.length}` : ` · بعد حفظ إتقان اليوم يصير ${pl.queueAfter.length} وجهاً`}. إن لم تُدخل إتقانًا اليوم لا ينقص الربط ولا يزيد.</p>
+        <p class="lead">الربط العام الآن ${state.queue.length} من ${THABIT_MAX} وجهاً${pl.dropped.length ? ` · عند حفظ إتقان اليوم ينقص مقدار اليوم الأقدم ${pl.dropped.length} أوجه من تحت (${esc(segTxt(pl.dropped))}) وتزيد الجديدة من فوق فيبقى ${pl.queueAfter.length}` : ` · بعد حفظ إتقان اليوم يصير ${pl.queueAfter.length} وجهاً`}. إن لم تُدخل إتقانًا اليوم لا ينقص الربط ولا يزيد.</p>
         ${sec('١ · الإتقان الجديد', pl.newPages, 'doneNew', D.doneNew, '')}
         ${sec('٢ · الربط العام', state.queue, 'doneLink', D.doneLink, 'لا ربط بعد، يتراكم من إتقان اليوم', thabitLinkTxt(state.queue) + ' · ' + state.queue.length + ' وجهاً · ' + linkAjzaLabel(state.queue.length))}`;
       if (id === 'rev') return `<span class="step-k">المراجعة</span><h2>ما الذي راجعته اليوم؟</h2><p class="lead">مراجعتك تحددها أنت: اختر الأجزاء أو السور بالنقر.</p><div id="revP"></div><div id="revS"></div>
