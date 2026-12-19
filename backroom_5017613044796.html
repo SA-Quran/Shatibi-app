@@ -4599,7 +4599,7 @@ function renderRequests() {
     const a = e.target.closest('[data-app]'), r = e.target.closest('[data-rej]');
     if (a) {
       const [sid, dk] = a.dataset.app.split('|');
-      try { const e = (st.logs[sid] || {})[dk] || {}, latestDay = !Object.keys(st.logs[sid] || {}).some((x) => x > dk && st.logs[sid][x] && (isCounted(st.logs[sid][x]) || st.logs[sid][x].status === 'pending'));
+      try { const e = (st.logs[sid] || {})[dk] || {}, latestDay = !Object.keys(st.logs[sid] || {}).some((x) => x > dk && st.logs[sid][x] && (S.isCounted(st.logs[sid][x]) || st.logs[sid][x].status === 'pending'));
         const up = {}; up[`logs/${sid}/${dk}/status`] = 'approved'; up[`logs/${sid}/${dk}/approvedAt`] = Date.now();
         if (latestDay && e.stop) up[`students/${sid}/position`] = { page: e.stop, surah: S.surahOfPage(e.stop), at: Date.now() }; // اعتماد منسي أقدم من آخر يوم في الورقة لا يُرجع موضع الوقوف
         if (latestDay && e.thabit && Array.isArray(e.thabit.queueAfter)) { const cur = (st.students[sid] && st.students[sid].thabit) || {}; up[`students/${sid}/thabit`] = { ...cur, queue: e.thabit.queueAfter.slice(-82), days: e.thabit.daysAfter || cur.days, cursor: e.thabit.cursorAfter || cur.cursor, updatedAt: Date.now() }; }
@@ -4864,7 +4864,7 @@ function dayEditSheet(sid, s, dk, old, done) {
     if (rv.length) { ne.rev = rv; const pg = []; rv.forEach((j) => { for (let p = S.juzStart(j); p <= S.juzEnd(j); p++) pg.push(p); }); ne.revPages = pg; ne.revTxt = S.juzNums(rv) + (rv.length >= 2 ? '\n' + S.revAjzaCountLabel(rv.length) : ''); delete ne.revDetail; }
     else { ne.rev = 'none'; delete ne.revPages; delete ne.revTxt; delete ne.revDetail; }
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
-    const latestDay = !Object.keys((st.logs || {})[sid] || {}).some((x) => x > dk && st.logs[sid][x] && (isCounted(st.logs[sid][x]) || st.logs[sid][x].status === 'pending'));
+    const latestDay = !Object.keys((st.logs || {})[sid] || {}).some((x) => x > dk && st.logs[sid][x] && (S.isCounted(st.logs[sid][x]) || st.logs[sid][x].status === 'pending'));
     if (ne.status === 'ok' && ne.stop && latestDay) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() }; // تعديل/تعبئة يوم منسي أقدم لا تُرجع موضع الوقوف عن آخر يوم في الورقة
     try { await S.commit(S.ref().update(up)); S.toast('تم حفظ الإحصاء'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
   };
