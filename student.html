@@ -4169,13 +4169,17 @@ function revSummaryHTML(sel = [], wk = S.weekKey(new Date()), show = false) {
   </div>`;
 }
 function lastPosition() { return st.me && st.me.position && st.me.position.page ? st.me.position : null; }
-/* آخر وجه حفظه الطالب ورفعه فعلياً في التطبيق: آخر وجه في أحدث سجل معتمد قبل اليوم،
-   لا آخر نقطة ضغطها في الواجهة (موضع الوقوف قد يتغير بالنقر دون رفع) */
+/* آخر وجه في الورقة بتاريخه الأحدث قبل اليوم المطلوب، لا آخر تعبئة كتبها الطالب:
+   تعبئة يوم منسي (مثاله صفحة 302) محفوظة في يومها، فإذا كان في الورقة يوم أحدث منها
+   بدأ الحفظ الجديد من بعد ذلك اليوم الأحدث حتى لا يُعدّ الوجه مرتين ولا يتقدم خطأ.
+   المعلّق بانتظار المشرف محسوب في الاقتراح فقط بتاريخه، والمرفوض لا. */
 function lastUploadedHifzPage(beforeKey) {
-  const keys = Object.keys(st.logs).filter((k) => k < beforeKey).sort().reverse();
-  for (const k of keys) { const e = st.logs[k]; if (isCounted(e) && e.hifz) { const pg = arr(e.hifz.pages); if (pg.length) return pg[pg.length - 1]; } }
+  const keys = Object.keys(st.logs).filter((k) => k < beforeKey).sort().reverse(); // ترتيب بالتاريخ لا بوقت الكتابة
+  for (const k of keys) { const e = st.logs[k]; if ((isCounted(e) || (e && e.status === 'pending')) && e.hifz) { const pg = arr(e.hifz.pages); if (pg.length) return pg[pg.length - 1]; } }
   return 0;
 }
+/* هل هذا اليوم هو أحدث يوم في الورقة؟ تعبئة يوم منسي أقدم لا تُرجع موضع الوقوف ولا حالة التثبيت */
+const isLatestSheetDay = (k) => !Object.keys(st.logs).some((x) => x > k && st.logs[x] && (isCounted(st.logs[x]) || st.logs[x].status === 'pending'));
 function lastCountedEntry(beforeKey) {
   const keys = Object.keys(st.logs).filter((k) => k < beforeKey).sort().reverse();
   for (const k of keys) { const e = st.logs[k]; if (isCounted(e)) return e; }
@@ -5108,7 +5112,13 @@ function openThabitMove() {
 }
 function startThabitWizard(k, request) {
   const prev = st.logs[k] && (isCounted(st.logs[k]) || st.logs[k].status === 'pending' || st.logs[k].status === 'rejected') ? st.logs[k] : null;
-  const state = thabitState();
+  let state = thabitState();
+  if (request && !isLatestSheetDay(k)) { // يوم منسي أقدم من آخر يوم في الورقة: يُعبَّأ في يومه من حالة ما قبل تاريخه، ولا يقدّم موضع الوقوف الحالي
+    const before = Object.keys(st.logs).filter((x) => x < k).sort().reverse().map((x) => st.logs[x]).find((e) => e && (isCounted(e) || e.status === 'pending') && e.thabit && Array.isArray(e.thabit.queueAfter));
+    const lastUp = lastUploadedHifzPage(k);
+    state = { ...state, queue: before ? before.thabit.queueAfter.slice(-THABIT_MAX) : state.queue, days: before && before.thabit.daysAfter ? before.thabit.daysAfter : state.days,
+      cursor: before && before.thabit.cursorAfter ? wrapPage(before.thabit.cursorAfter) : lastUp ? wrapPage(lastUp + 1) : state.cursor };
+  }
   const prevN = prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.length : THABIT_DAILY;
   const prevStart = prev && prev.thabit && Array.isArray(prev.thabit.newPages) && prev.thabit.newPages.length ? prev.thabit.newPages[0] : state.cursor;
   const D = { k, request: !!request, amount: Math.max(1, Math.min(10, prevN)), more: prevN > 4, pick: false, pickSet: new Set(prev && prev.thabit && Array.isArray(prev.thabit.newPages) ? prev.thabit.newPages.map(Number) : []), pickSaved: false,
@@ -5194,7 +5204,7 @@ function startThabitWizard(k, request) {
       if (Array.isArray(D.rev) && D.rev.length) { entry.revTxt = revCount(D); entry.revDetail = revLabel(D); entry.revPages = D.revPages; entry.revMode = D.revMode; }
       Object.keys(entry).forEach((kk) => (entry[kk] === undefined || entry[kk] === null) && delete entry[kk]);
       const up = {}; up[`logs/${st.sid}/${k}`] = entry;
-      if (!request) {
+      if (!request && isLatestSheetDay(k)) { // يوم أقدم من آخر يوم في الورقة: يُحفظ في يومه فقط ولا يُرجع حالة التثبيت/موضع الوقوف
         up[`daily/${k}/${st.sid}`] = { name: st.me.name, at: Date.now() };
         const next = { queue: entry.thabit.queueAfter, days: entry.thabit.daysAfter, total: state.total + (D.doneNew === 'yes' ? n : 0), cursor: entry.thabit.cursorAfter,
           oldJuz: pl.oldPages.length ? adv.oldJuz : state.oldJuz, oldDay: pl.oldPages.length ? adv.oldDay : state.oldDay, oldStarted: !!state.oldStarted || state.queue.length >= THABIT_MAX,
@@ -5205,7 +5215,7 @@ function startThabitWizard(k, request) {
       }
       if (!S.online) { outboxPut([...outboxGet(), up]); close(); S.toast('حُفظت الإحصائية على جهازك، وستُرسل تلقائياً عند الاتصال', 'ok', 5000); go('home'); return; }
       await S.commit(S.ref().update(up));
-      if (!request && up[`students/${st.sid}/thabit`]) st.me.thabit = up[`students/${st.sid}/thabit`];
+      if (!request && isLatestSheetDay(k) && up[`students/${st.sid}/thabit`]) st.me.thabit = up[`students/${st.sid}/thabit`];
       close(); S.toast(request ? 'أُرسل طلب التعويض إلى المشرف' : 'أُرسلت إحصائية اليوم', 'ok'); go('home');
     }
   });
@@ -5425,7 +5435,7 @@ function startWizard(k, request) {
     up[`logs/${st.sid}/${D.k}`] = entry;
     if (!D.request) {
       up[`daily/${D.k}/${st.sid}`] = { name: st.me.name, at: Date.now() };
-      if (entry.stop && !REDO) up[`students/${st.sid}/position`] = { page: entry.stop, surah: S.surahOfPage(entry.stop), at: Date.now() };
+      if (entry.stop && !REDO && isLatestSheetDay(D.k)) up[`students/${st.sid}/position`] = { page: entry.stop, surah: S.surahOfPage(entry.stop), at: Date.now() }; // تعبئة منسية أقدم لا تُرجع موضع الوقوف
     }
     if (!S.online) { outboxPut([...outboxGet(), up]); close(); S.toast('حُفظت الإحصائية على جهازك، وستُرسل تلقائياً عند الاتصال بالإنترنت', 'ok', 5000); go('home'); return; }
     const r = await S.commit(S.ref().update(up));
