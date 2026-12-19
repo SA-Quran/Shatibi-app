@@ -1929,6 +1929,11 @@ body:has(.shell) .shell{height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-
 .wz-body .th-pick .juz-grid,.wz-body .th-pick .mush,.wz-body .rp-grid.juz-grid{width:100%!important;gap:12px!important}
 .wz-body .th-pick .juz-grid .chip,.wz-body .th-pick .mush .pg,.wz-body .rp-grid.juz-grid .chip{min-height:66px!important;font-size:22px!important;font-weight:900!important;border-radius:18px!important}
 .wz-body .th-pick .srow,.wz-body .rp-grid .chip{min-height:64px!important;font-size:19px!important}
+/* تحديد الصفحات بنفسي: مربعات الصفحات مثل مربعات الأجزاء تماماً، والسور موسّعة بعرض الشاشة */
+.wz-body .th-pick .pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;width:100%;box-sizing:border-box}
+.wz-body .th-pick .pgrid .pgsq{height:66px!important;min-height:66px!important;aspect-ratio:auto!important;width:100%!important;min-width:0!important;padding:0!important;font-size:22px!important;font-weight:900!important;border-radius:18px!important;border:2px solid var(--brand-3,#cfd8d3)!important;display:grid;place-items:center;box-sizing:border-box}
+.wz-body .th-pick .surah-list{display:grid;gap:12px!important;width:100%;box-sizing:border-box}
+.wz-body .th-pick .srow{width:100%!important;min-height:66px!important;padding:16px 18px!important;font-size:20px!important;font-weight:900!important;border-radius:18px!important;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -4173,8 +4178,8 @@ function multiPagePicker(host, set, onChange, startPage) {
   const sum = () => `<span><b>${set.size}</b> وجهاً مختاراً${set.size ? ' · ' + S.pageRanges([...set]) : ''}</span>`;
   const draw = () => {
     if (view === 'juz') host.innerHTML = `<div class="pick5 th-pick"><div class="pk-h">اختر الجزء</div><div class="juz-grid">${Array.from({ length: 30 }, (_, i) => `<button type="button" class="chip tap num ${juz === i + 1 ? 'on' : ''}" data-pj="${i + 1}">${i + 1}</button>`).join('')}</div><div class="mush-sum">${sum()}</div></div>`;
-    else if (view === 'surah') host.innerHTML = `<div class="pick5"><div class="pk-h">اختر السورة في الجزء ${juz}</div><div class="surah-list">${surahsInJuz(juz).map((x) => `<button type="button" class="srow tap" data-ps="${x.idx}"><span>${S.SURAHS[x.idx]}</span><span class="sp">من صفحة ${x.from} إلى ${x.to}</span></button>`).join('')}</div><div class="mush-sum">${sum()}</div><button type="button" class="btn ghost block tap" data-pback="juz" style="margin-top:12px">رجوع إلى الأجزاء</button></div>`;
-    else host.innerHTML = `<div class="pick5"><div class="pk-h">سورة ${S.SURAHS[sur]} · اضغط الأوجه</div><div class="pgrid">${pageSpan(S.SURAH_START[sur], surahEnd(sur)).map((p) => `<button type="button" class="pgsq tap ${set.has(p) ? 'on' : ''}" data-pp="${p}">${p}</button>`).join('')}</div><div class="mush-sum" id="pgSum">${sum()}</div><button type="button" class="btn ghost block tap" data-pback="surah" style="margin-top:12px">رجوع إلى السور</button></div>`;
+    else if (view === 'surah') host.innerHTML = `<div class="pick5 th-pick"><div class="pk-h">اختر السورة في الجزء ${juz}</div><div class="surah-list">${surahsInJuz(juz).map((x) => `<button type="button" class="srow tap" data-ps="${x.idx}"><span>${S.SURAHS[x.idx]}</span><span class="sp">من صفحة ${x.from} إلى ${x.to}</span></button>`).join('')}</div><div class="mush-sum">${sum()}</div><button type="button" class="btn ghost block tap" data-pback="juz" style="margin-top:12px">الرجوع للجزء</button></div>`;
+    else host.innerHTML = `<div class="pick5 th-pick"><div class="pk-h">سورة ${S.SURAHS[sur]} · اضغط الأوجه</div><div class="pgrid">${pageSpan(S.SURAH_START[sur], surahEnd(sur)).map((p) => `<button type="button" class="pgsq tap ${set.has(p) ? 'on' : ''}" data-pp="${p}">${p}</button>`).join('')}</div><div class="mush-sum" id="pgSum">${sum()}</div><div class="grid2" style="margin-top:12px;gap:10px"><button type="button" class="btn ghost tap" data-pback="surah">الرجوع إلى السور</button><button type="button" class="btn ghost tap" data-pback="juz">تحديد موضع آخر</button></div></div>`;
   };
   host.onclick = (e) => {
     const j = e.target.closest('[data-pj]'), su = e.target.closest('[data-ps]'), pg = e.target.closest('[data-pp]'), bk = e.target.closest('[data-pback]');
