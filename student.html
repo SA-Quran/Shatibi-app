@@ -1991,6 +1991,21 @@ body{font-size:14.5px!important}
 .rc-tot b span{font-size:15px!important;line-height:1.4!important}
 .rc-tot b small{display:inline!important;font-size:13px!important;margin-inline-start:6px}
 </style>
+<style id="review-wide">
+/* راجع إجاباتك: بنود عريضة تملأ عرض الشاشة كاملاً بمسافات متناسقة وخط معتدل، وزر الإرسال واضح أسفلها */
+.wz-body .step{width:100%;align-items:stretch;box-sizing:border-box}
+.wz-body .step-k{align-self:center}
+.wz-body .list.review,.wz-body .list{width:100%;max-width:none;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.wz-body .list.review .ri,.wz-body .list .li{width:100%;max-width:none;box-sizing:border-box;min-height:64px;padding:14px 16px;margin:0;text-align:right;justify-content:flex-start;align-items:center}
+.wz-body .list.review .ri .grow,.wz-body .list .li .grow{flex:1;min-width:0;text-align:right}
+.wz-body .list.review .ri .k,.wz-body .list .li .s{font-size:13px!important;line-height:1.5}
+.wz-body .list.review .ri .v,.wz-body .list .li .t{font-size:15px!important;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.wz-body .list.review .ri .ed{margin-inline-start:auto;flex:none}
+.rev-total{font-size:15px;font-weight:700;line-height:1.6}
+.wz-body .list .v span,.wz-body .list .t span{font-size:15px!important;font-weight:700!important;line-height:1.6!important}
+.wz-foot{width:100%;max-width:none;box-sizing:border-box;padding-inline:18px}
+.wz-next{min-height:56px;font-size:16px}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4946,8 +4961,8 @@ function revLabel(D) {
 function revCount(D) { if (!D.revPages && D.revPg && D.revPg.size) revSync(D); const e = { revPages: D.revPages || [], rev: D.rev }; return S.revSheetLabel(S.revTotalOf(e), S.revCoverageOf(e)) || S.revPagesLabel(0); }
 function revText(D) {
   if (!Array.isArray(D.rev) || !D.rev.length) return 'لم أراجع';
-  // المجموع الكامل كبير بارز فقط، والتفاصيل تظهر عند الضغط على المراجعة
-  return `<span style="font-size:1.35em;font-weight:800;line-height:1.3">${S.revLabelHTML(revCount(D))}</span><details style="margin-top:4px"><summary class="small muted" style="cursor:pointer;font-weight:700">تفاصيل المراجعة</summary><div class="small muted" style="font-weight:500;margin-top:2px">${esc(revLabel(D))}</div></details>`;
+  // المجموع الكامل بخط معتدل واضح فقط، والتفاصيل تظهر عند الضغط على المراجعة
+  return `<span class="rev-total">${esc(revCount(D).replace('\n',' · '))}</span><details style="margin-top:4px"><summary class="small muted" style="cursor:pointer;font-weight:700">تفاصيل المراجعة</summary><div class="small muted" style="font-weight:500;margin-top:2px">${esc(revLabel(D))}</div></details>`;
 }
 function revPicker(host, D, onChange, doneSet) {
   D.revPg = D.revPg || new Set();
