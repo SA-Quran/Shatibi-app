@@ -4352,7 +4352,7 @@ async function boot() {
   st.staff = BR ? await backGate() : await S.staffGate({ role: 'admin', title: 'لوحة المشرف', sub: S.CONFIG.ORG, icon: ic.shield });
   S.staffNm = st.staff;
   go = S.portal({
-    tabs: [['dash', 'المتابعة', ic.chart], ['requests', 'الطلبات', ic.clock], ['students', 'الطلاب', ic.users], ['six', 'تكرار 6', ic.check]].concat(BR ? [['raw', 'البيانات', ic.shield]] : []).concat([['settings', 'الإعدادات', ic.gear]]),
+    tabs: [['dash', 'المتابعة', ic.chart], ['requests', 'الطلبات', ic.clock], ['students', 'الطلاب', ic.users], ['six', 'تكرار الست', ic.check]].concat(BR ? [['raw', 'البيانات', ic.shield]] : []).concat([['settings', 'الإعدادات', ic.gear]]),
     onTab: (k) => { st.tab = k; render(); }
   });
   S.watchTags(); document.addEventListener('tagschanged', () => render());
@@ -4420,6 +4420,7 @@ function renderDash() {
       <input type="date" class="input" id="dashDate" value="${dk}" max="${tk()}" style="margin-top:10px" aria-label="اختيار تاريخ المتابعة">
     </div>
 
+    <button class="btn ghost block tap rise" id="dashStat" style="--i:3;margin-top:12px">${ic.chart} إحصاءات</button>
     <div class="sec rise" style="--i:3"><h3>إنجاز الأسبوع</h3><span class="small faint">${S.weekTitle(S.weekKey(now))}</span></div>
     <div class="card rise" style="--i:4;padding:16px 12px">
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px">
@@ -4437,6 +4438,7 @@ function renderDash() {
         return S.studentRowHTML(id, st.students[id], st.filter === 'sent'
           ? `<span class="badge ok">${ic.check} ${at ? new Date(at).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' }) : 'أرسل'}</span>`
           : `<span class="badge bad"><i class="dot"></i>لم يرسل</span>`, i, S.memoSub(st.students[id], st.logs[id])); }).join('')}</div>`}`;
+  const dsb = v.querySelector('#dashStat'); if (dsb) dsb.onclick = () => openStats();
   $$('[data-f]', v).forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; renderDash(); }));
   $$('[data-day]', v).forEach((b) => (b.onclick = () => { const n = Number(b.dataset.day); st.dk = n === 0 ? tk() : S.dkey(S.addDays(S.fromKey(dk), n)); if (st.dk > tk()) st.dk = tk(); renderDash(); }));
   const di = v.querySelector('#dashDate'); if (di) di.onchange = () => { if (di.value && di.value <= tk()) { st.dk = di.value; renderDash(); } else di.value = dk; };
@@ -4445,7 +4447,21 @@ function renderDash() {
 }
 
 
-/* ---------- قسم تكرار 6 المستقل ---------- */
+/* إحصاءات عامة ظاهرة من المتابعة والإعدادات، وفيها ملخص تكرار الست */
+function sixSummaryHTML() {
+  const wk = S.weekKey(new Date());
+  const all = ids().filter((id) => (!st.students[id] || !st.students[id].khatim || st.students[id].track === 'redo'));
+  const groups = { yes: [], no: [], none: [] };
+  all.forEach((id) => { const r = S.sixOfWeek((st.six || {})[id], wk); groups[r && r.ans === 'yes' ? 'yes' : r && r.ans === 'no' ? 'no' : 'none'].push(id); });
+  const grp = (k, l) => `<div class="sec" style="margin-top:14px"><h3>${l}</h3><span class="small faint">${S.fmtN(groups[k].length)}</span></div>${groups[k].length ? `<div class="list">${groups[k].map((id, i) => S.studentRowHTML(id, st.students[id], k === 'yes' ? '<span class="badge ok">قام بتكرار الست</span>' : k === 'no' ? '<span class="badge warn">لم يكرر</span>' : '<span class="badge">لم يحدد</span>', i)).join('')}</div>` : ''}`;
+  return `<section data-six-section="${BR ? 'backroom-stats' : 'admin-stats'}" style="margin:18px 0 0">
+    <div class="sec"><h3>تكرار الست</h3><span class="small faint">أسبوع ${esc(S.weekTitle(wk))}</span></div>
+    <div class="stg"><div><b>${S.fmtN(groups.yes.length)}</b><span>الذين قاموا بتكرار الست</span></div><div class="w"><b>${S.fmtN(groups.no.length)}</b><span>الذين لم يكرروا</span></div><div class="r"><b>${S.fmtN(groups.none.length)}</b><span>الذين لم يحددوا</span></div></div>
+    ${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</section>`;
+}
+function openStats() { S.statsSheet({ students: st.students, allExams: st.exams, nowWk: () => S.weekKey(new Date()), sixHTML: sixSummaryHTML() }); }
+
+/* ---------- قسم تكرار الست المستقل ---------- */
 function renderSix() {
   const v = $('#v-six'); if (!v) return;
   if (!st.sixDk || st.sixDk > tk()) st.sixDk = tk();
@@ -4456,14 +4472,14 @@ function renderSix() {
   all.forEach((id) => groups[stateOf(id)].push(id));
   const b = (k, l, n) => `<button data-sixf="${k}" class="${st.sixF === k ? 'on' : ''}">${l} (${S.fmtN(n)})</button>`;
   const grp = (k, l) => (st.sixF === 'all' || st.sixF === k) ? `<div class="sec" style="margin-top:14px"><h3>${l}</h3><span class="small faint">${S.fmtN(groups[k].length)}</span></div>${groups[k].length ? `<div class="list">${groups[k].map((id, i) => S.studentRowHTML(id, st.students[id], k === 'yes' ? '<span class="badge ok">كرر 6</span>' : k === 'no' ? '<span class="badge bad">لم يكرر 6</span>' : '<span class="badge warn">لم يحدد 6</span>', i, S.memoSub(st.students[id], st.logs[id]))).join('')}</div>` : '<div class="card"><div class="empty"><h4>لا أحد</h4></div></div>'}` : '';
-  v.innerHTML = `<section data-six-section="${BR ? 'backroom' : 'admin'}">${S.portalHead('تكرار 6', 'أسبوع ' + S.weekTitle(wk))}
+  v.innerHTML = `<section data-six-section="${BR ? 'backroom' : 'admin'}">${S.portalHead('تكرار الست', 'أسبوع ' + S.weekTitle(wk))}
     <div class="card" style="padding:12px;margin-bottom:12px">
       <div class="seg"><button data-sixday="-1">اليوم السابق</button><button data-sixday="0" class="${isToday ? 'on' : ''}">اليوم</button><button data-sixday="1" ${isToday ? 'disabled style="opacity:.35"' : ''}>اليوم التالي</button></div>
       <div class="small muted center" style="margin-top:8px">${S.DAYS[S.dayIdx(dDate)]} · ${S.hijri(dDate)}</div>
-      <input type="date" class="input" id="sixDate" value="${dk}" max="${tk()}" style="margin-top:10px" aria-label="اختيار تاريخ تكرار 6">
+      <input type="date" class="input" id="sixDate" value="${dk}" max="${tk()}" style="margin-top:10px" aria-label="اختيار تاريخ تكرار الست">
     </div>
-    <div class="seg" style="margin-bottom:4px">${b('all', 'الكل', all.length)}${b('yes', 'كرروا 6', groups.yes.length)}${b('no', 'لم يكرروا', groups.no.length)}${b('none', 'لم يحددوا', groups.none.length)}</div>
-    ${grp('yes', 'الذين كرروا 6')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</section>`;
+    <div class="seg" style="margin-bottom:4px">${b('all', 'الكل', all.length)}${b('yes', 'كرروا الست', groups.yes.length)}${b('no', 'لم يكرروا', groups.no.length)}${b('none', 'لم يحددوا', groups.none.length)}</div>
+    ${grp('yes', 'الذين قاموا بتكرار الست')}${grp('no', 'الذين لم يكرروا')}${grp('none', 'الذين لم يحددوا')}</section>`;
   $$('[data-sixf]', v).forEach((x) => (x.onclick = () => { st.sixF = x.dataset.sixf; renderSix(); }));
   $$('[data-sixday]', v).forEach((x) => (x.onclick = () => { const n = Number(x.dataset.sixday); st.sixDk = n === 0 ? tk() : S.dkey(S.addDays(S.fromKey(dk), n)); if (st.sixDk > tk()) st.sixDk = tk(); renderSix(); }));
   const di = v.querySelector('#sixDate'); if (di) di.onchange = () => { if (di.value && di.value <= tk()) { st.sixDk = di.value; renderSix(); } else di.value = dk; };
@@ -4600,10 +4616,12 @@ function studentSheet(sid) {
       ${row('phone', ic.pen, 'رقم الجوال', s.phone ? `<span dir="ltr">${esc(s.phone)}</span>` : 'غير مسجل')}
       ${row('tag', ic.users, 'المجموعة', esc((S.tags || {})[s.tag] || 'بلا مجموعة'))}
       ${row('pass', ic.eye, 'كلمة المرور', 'اضغط لعرضها ونسخها وإرسالها للطالب')}
+      ${row('reset', ic.key, 'تعيين كلمة مرور جديدة', '')}
       ${row('pos', ic.book, 'موضع الحفظ', pos ? 'الوجه ' + pos.page : '')}
       ${row('today', ic.pen, 'إحصاء عن الطالب', 'سجّل إحصائية اليوم نيابةً عنه')}
       ${row('rec', ic.clock, 'سجلات الطالب', '')}
-      ${s.khatim ? row('track', ic.book, 'مسار الخاتم', s.track === 'review' ? 'مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : 'غير محدد') : ''}
+      ${row('khatim', ic.book, s.khatim ? 'إلغاء صفة الخاتم' : 'تسجيله خاتماً للقرآن', '')}
+      ${s.khatim ? row('track', ic.book, 'مسار الخاتم', s.track === 'review' ? 'مراجعة فقط' : s.track === 'redo' ? 'إعادة البرنامج على الأوجه غير المتقنة' : s.track === 'thabit' ? 'برنامج التثبيت' : 'غير محدد') : ''}
     </div>
     <div class="ps-foot"><button class="icon-btn danger tap" data-a="del" aria-label="حذف الطالب">${ic.trash}</button></div>` });
   const body = sh.body;
@@ -4789,6 +4807,7 @@ function renderSettings() {
     <div class="rise" style="--i:3">${S.palPickerHTML()}</div>
     <div class="sec rise" style="--i:3"><h3>معلومات</h3></div>
     <div class="list rise" style="--i:4;margin-top:12px">
+      <button class="li tap" data-a="stat"><span class="lic">${ic.chart}</span><span class="grow t">إحصاءات</span></button>
       <button class="li tap" data-a="att"><span class="lic">${ic.cal}</span><span class="grow t">الحضور والغياب</span></button>
     <button class="li tap" data-a="wkatt"><span class="lic">${ic.pdf}</span><span class="grow t">الكشف الأسبوعي للحضور (PDF)</span></button>
       <button class="li tap" data-a="mypass"><span class="lic">${ic.key}</span><span class="grow t">${BR ? 'تغيير رمز الدخول' : 'تغيير كلمة المرور'}</span></button>
@@ -4807,6 +4826,7 @@ function renderSettings() {
     else if (a === 'pdfup') S.progPdfAdmin();
     else if (a === 'sortcfg') sortConfigSheet();
     else if (a === 'groups') groupsSheet();
+    else if (a === 'stat') openStats();
     else if (a === 'att') S.attendanceSheet({ students: st.students });
     else if (a === 'wkatt') S.weeklyAttSheet({ students: st.students });
     else if (a === 'wabulk') S.waBulkSheet({ students: st.students });
