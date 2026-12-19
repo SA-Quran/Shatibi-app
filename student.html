@@ -1972,6 +1972,25 @@ body{font-size:14.5px!important}
 .wz-body .th-pick .juz-grid,.wz-body .th-setup .juz-grid,.wz-body .pick5 .juz-grid{width:100%!important;max-width:none!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;justify-content:stretch!important;box-sizing:border-box}
 .wz-body .th-pick .juz-grid .chip,.wz-body .th-setup .juz-grid .chip,.wz-body .pick5 .juz-grid .chip{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;aspect-ratio:auto!important;height:64px!important;min-height:64px!important;max-height:64px!important;padding:0!important;border-radius:18px!important;display:grid!important;place-items:center!important;box-sizing:border-box}
 </style>
+<style id="sijilli-fix">
+/* سجلّي: مراجعة اليوم مرة واحدة بخط معتدل، خانات متناسقة بلا فراغات ولا تداخل؛ التكبير في PDF فقط */
+.rc2{grid-template-columns:1fr 1fr!important}
+.rc2.one{grid-template-columns:1fr!important}
+.rc2>div{padding:12px 10px!important;min-height:64px;box-sizing:border-box}
+.rc2 span{font-size:12px!important}
+.rc2 b{font-size:15px!important;line-height:1.5!important;max-width:100%;overflow-wrap:anywhere}
+.rc2 b span{font-size:15px!important;line-height:1.5!important}
+.rc2 b small{display:inline!important;font-size:13px!important;margin-inline-start:6px}
+.rc-head{align-items:center!important}
+.rc-t{font-size:15px!important;line-height:1.4}
+.rc-days{margin:10px 0!important}
+.rd{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+.rc-tot{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px!important}
+.rc-tot span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:10px 6px!important;box-sizing:border-box;font-size:12.5px!important;line-height:1.4;overflow-wrap:anywhere}
+.rc-tot b{font-size:16px!important;line-height:1.4;margin:0!important;max-width:100%;overflow-wrap:anywhere}
+.rc-tot b span{font-size:15px!important;line-height:1.4!important}
+.rc-tot b small{display:inline!important;font-size:13px!important;margin-inline-start:6px}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -5505,10 +5524,10 @@ function renderHistory() {
     }).join('');
     const pages = [...weekPages(wk)].length, rs = S.revSummary(st.me, st.logs, wk);
     return `<article class="rcard rise" style="--i:${Math.min(idx, 8)}">
-      <div class="rc-head"><div><div class="rc-t">${esc(S.weekTitle(wk))}</div><div class="rc-s">${esc(S.weekRangeLong(wk))}</div></div>
+      <div class="rc-head"><div class="rc-t">الأسبوع ${esc(S.weekTitle(wk))}</div>
         <span class="badge ${weekSent(wk) === 7 ? 'ok' : ''}">${weekSent(wk)} من 7</span></div>
       <div class="rc-days">${dots}</div>
-      <div class="rc-tot"><span>${isThabit() ? 'الوجه' : 'الأوجه'} <b>${pages}</b></span>${isThabit() ? `<span>الربط العام <b>${thabitState().queue.length}</b></span>` : ''}<span>مراجعة اليوم <b>${st.logs[tk] && isCounted(st.logs[tk]) && S.revTotalOf(st.logs[tk]) ? S.revLabelHTML(S.revLabelOf(st.logs[tk])) : '—'}</b></span></div>
+      <div class="rc-tot"><span>${isThabit() ? 'الوجه' : 'الأوجه'} <b>${pages}</b></span>${isThabit() ? `<span>الربط العام <b>${thabitState().queue.length}</b></span>` : ''}<span>مراجعة الأسبوع <b>${rs.done.length ? S.revAjzaCountLabel(rs.done.length) : '—'}</b></span></div>
       <div class="rc-act">
         <button class="btn primary sm tap" data-view="${wk}">${ic.eye} عرض الورقة</button>
         <button class="btn ghost sm tap" data-exp="${wk}" data-fmt="pdf">${ic.pdf} PDF</button>
@@ -5516,7 +5535,7 @@ function renderHistory() {
       </div></article>`;
   }).join('');
   v.innerHTML = `<div class="topbar rise"><img class="logo" src="${S.CONFIG.LOGO}" alt=""><div class="grow"><h1>سجلّي</h1><p>ورقة كل أسبوع كما تُطبع تماماً</p></div></div>
-    ${(() => { const wk0 = S.weekKey(new Date()), kh = !!st.me.khatim, td = st.logs[tk]; return `<div class="rc2 rise${kh ? ' two' : ''}">${kh ? '' : `<div><span>أوجه الحفظ هذا الأسبوع</span><b>${weekPages(wk0).size}</b></div>`}<div><span>مراجعة اليوم</span><b style="font-size:1.05em;line-height:1.25">${td && isCounted(td) && S.revTotalOf(td) ? S.revLabelHTML(S.revLabelOf(td)) : '—'}</b></div></div>`; })()}
+    ${(() => { const wk0 = S.weekKey(new Date()), kh = !!st.me.khatim, td = st.logs[tk]; return `<div class="rc2 rise${kh ? ' one' : ''}">${kh ? '' : `<div><span>أوجه الحفظ هذا الأسبوع</span><b>${weekPages(wk0).size}</b></div>`}<div><span>مراجعة اليوم</span><b>${td && isCounted(td) && S.revTotalOf(td) ? S.revLabelHTML(S.revLabelOf(td)) : '—'}</b></div></div>`; })()}
     ${cards || '<div class="empty"><div class="ei">' + ic.clock + '</div><h4>لا توجد سجلات بعد</h4></div>'}`;
   v.onclick = (e) => {
     const vb = e.target.closest('[data-view]'); if (vb) return openSheetViewer(vb.dataset.view);
