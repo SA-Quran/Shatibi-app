@@ -3458,7 +3458,6 @@ S.sheetPages = function ({ wk, me: ME, name: rawName, createdAt, logs: LOGS, six
         <div style="flex:1"><span>رقم الورقة</span><b style="font-size:1.3em;line-height:1.2">${num}</b></div>
         <div style="flex:2.2"><span>الاسم</span><b>${name}</b></div>
         <div style="flex:3.2"><span>الأسبوع من كذا إلى كذا</span><b style="font-size:1.2em;line-height:1.25">${esc(S.hijri(S.fromKey(wk), false))} – ${esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
-        <div style="flex:1.9"><span>عدد أجزاء الربط العام</span><b style="font-size:1.6em;line-height:1.2">${blank ? '' : S.sheetLinkAjzaLabel(LOGS, wk)}</b></div>
         <div style="flex:1.5"><span>عدد الأوجه المتقنة هذا الأسبوع</span><b style="font-size:1.6em;line-height:1.2">${blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه'}</b></div>
         <div style="flex:1.7"><span>المراجعة العامة</span><b style="font-size:1.6em;line-height:1.2">${blank ? '' : S.revWeekTotalLabel(LOGS, wk)}</b></div>
         ${EXAM && EXAM.percent != null ? `<div><span>نتيجة الاختبار</span><b>${esc(String(EXAM.overall || ''))}</b></div>` : ''}
@@ -3597,7 +3596,6 @@ S.reviewSheetPage = function ({ wk, name: rawName, createdAt, logs: LOGS, issuer
         <div style="flex:1"><span>رقم الورقة</span><b style="font-size:1.3em;line-height:1.2">${num}</b></div>
         <div style="flex:2.2"><span>الاسم</span><b>${S.esc(rawName || '')}</b></div>
         <div style="flex:3.2"><span>الأسبوع من كذا إلى كذا</span><b style="font-size:1.2em;line-height:1.25">${S.esc(S.hijri(S.fromKey(wk), false))} – ${S.esc(S.hijri(S.addDays(S.fromKey(wk), 6), false))}</b></div>
-        <div style="flex:1.3"><span>عدد أجزاء الربط العام</span><b style="font-size:1.6em;line-height:1.2">${S.sheetLinkAjzaLabel(LOGS, wk)}</b></div>
         <div style="flex:1.5"><span>عدد الأوجه المتقنة هذا الأسبوع</span><b style="font-size:1.6em;line-height:1.2">${S.weekPagesOf(LOGS, wk)} وجه</b></div>
         <div style="flex:1.7"><span>المراجعة العامة</span><b style="font-size:1.6em;line-height:1.2">${S.revWeekTotalLabel(LOGS, wk)}</b></div>
       </div>
@@ -3652,7 +3650,7 @@ S.reviewSheetCanvas = async (o) => {
   txt('ورقة المراجعة · للخاتمين', R - 92, 86, F(800, 25), GOLDL, 'right');
   if (issuer) txt(issuer === 'student' ? 'تم الإصدار من الطالب' : 'تم الإصدار من المشرف', 70, 68, F(500, 14), '#9fc4b2', 'left');
   // بيانات الورقة
-  const cells = [['رقم الورقة', num, 100], ['الاسم', rawName || '', 240], ['الأسبوع من كذا إلى كذا', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 300], ['عدد أجزاء الربط العام', S.sheetLinkAjzaLabel(LOGS, wk), 150], ['عدد الأوجه المتقنة هذا الأسبوع', S.weekPagesOf(LOGS, wk) + ' وجه', 140], ['المراجعة العامة', S.revWeekTotalLabel(LOGS, wk), 143]];
+  const cells = [['رقم الورقة', num, 100], ['الاسم', rawName || '', 300], ['الأسبوع من كذا إلى كذا', S.hijri(S.fromKey(wk), false) + ' – ' + S.hijri(S.addDays(S.fromKey(wk), 6), false), 360], ['عدد الأوجه المتقنة هذا الأسبوع', S.weekPagesOf(LOGS, wk) + ' وجه', 140], ['المراجعة العامة', S.revWeekTotalLabel(LOGS, wk), 173]];
   let cx = R;
   cells.forEach(([l, v, w]) => {
     const x = cx - w; box(x + 3, 110, w - 6, 52, 12, '#f3f7f4', LINE, 1.2);
@@ -3791,7 +3789,7 @@ S.sheetCanvas = async (o) => {
   const lastPages = blank ? '' : (weekPages(LOGS, prevWk).size || 0);
   const created = createdAt ? S.weekKey(new Date(createdAt)) : wk;
   const num = blank ? '' : Math.max(1, Math.round((S.fromKey(wk) - S.fromKey(created)) / 604800000) + 1);
-  const metas = [['رقم الورقة', num, 1.1], ['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع من كذا إلى كذا', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['عدد أجزاء الربط العام', blank ? '' : S.sheetLinkAjzaLabel(LOGS, wk), 1.9], ['عدد الأوجه المتقنة هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة العامة', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 1.9]];
+  const metas = [['رقم الورقة', num, 1.1], ['الاسم', blank ? (o.printName || '') : (rawName || ''), 2.4], ['الأسبوع من كذا إلى كذا', `${S.hijri(S.fromKey(wk), false)} – ${S.hijri(S.addDays(S.fromKey(wk), 6), false)}`, 3.3], ['عدد الأوجه المتقنة هذا الأسبوع', blank ? '' : S.weekPagesOf(LOGS, wk) + ' وجه', 1.6], ['المراجعة العامة', blank ? '' : S.revWeekTotalLabel(LOGS, wk), 1.9]];
   const mTot = metas.reduce((a, m) => a + m[2], 0); let mx = R; const MY = 94, MH = 52, MG = 5;
   metas.forEach(([k, v, f]) => {
     const w = (CW - MG * (metas.length - 1)) * f / mTot, x1 = mx, x0 = mx - w; mx = x0 - MG;
@@ -4710,7 +4708,7 @@ function renderHome() {
     <div class="tiles rise" style="--i:1">
       ${thS ? `<div class="tile dark"><span class="tk">الوجه المتقن</span><b class="tv">${thLast}</b><span class="td">${esc(S.surahOfPage(thLast))}</span></div>` : isK ? `<div class="tile dark"><span class="tk">أيام الإرسال</span><b class="tv">${weekSent(wk)}<small> من 7</small></b><span class="td">هذا الأسبوع</span></div>` : `<div class="tile dark"><span class="tk">موضع الوقوف</span><b class="tv">${pt.big}</b><span class="td">${pt.small}</span></div>`}
       <button class="tile light tap tbtn" data-open="week"><span class="tk">${thS ? 'عدد الأوجه المتقنة' : 'هذا الأسبوع'}</span><b class="tv">${thS ? thS.total : isK ? revW.done.length : weekPages(wk).size}</b><span class="td">${thS ? 'وجهاً متقناً في البرنامج · اضغط للتفاصيل' : isK ? 'جزءاً مراجعة' : 'وجهاً محفوظاً · اضغط للتفاصيل'}</span></button>
-      <div class="tile light"><span class="tk">الربط العام</span>${thS ? (thS.queue.length ? linkBoxes(thabitLinkRange(thS.queue)) + `<span class="lksur">سورة ${esc(S.surahOfPage(thS.queue[0]))} إلى سورة ${esc(S.surahOfPage(thS.queue[thS.queue.length - 1]))}</span>` : '<b class="tv sm">لا يوجد ربط بعد</b>') : li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${li.count} صفحة · ${linkAjzaLabel(li.count)}</span></div>
+      <div class="tile light"><span class="tk">الربط العام</span>${thS ? (thS.queue.length ? linkBoxes(thabitLinkRange(thS.queue)) + `<span class="lksur">سورة ${esc(S.surahOfPage(thS.queue[0]))} إلى سورة ${esc(S.surahOfPage(thS.queue[thS.queue.length - 1]))}</span>` : '<b class="tv sm">لا يوجد ربط بعد</b>') : li.count ? linkBoxesHTML(li) : '<b class="tv sm">لا يوجد ربط بعد</b>'}<span class="td">${thS ? li.count + ' صفحة · ' + linkAjzaLabel(li.count) : li.count + ' صفحة'}</span></div>
       <button class="tile light tap tbtn" data-open="rev"><span class="tk">أجزاء المراجعة</span><b class="tv">${revW.done.length}<small> من ${revW.need}</small></b><span class="td">${revW.need ? `تبقى ${revW.left.length} جزءاً · اضغط للتفاصيل` : 'لا يوجد محفوظ بعد'}</span></button>
     </div>
     ${ex ? `<div class="sec rise" style="--i:5"><h3>نتيجة الاختبار الأسبوعي</h3></div>${S.examCardHTML(ex, false)}` : ''}
