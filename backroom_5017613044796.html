@@ -1703,24 +1703,34 @@ body{font-size:14.5px!important}
 </style>
 <style id="adm-date-track-fix">
 /* لوحة المشرف: التاريخ في النص وزر إحصاءات بجنبه، تنقّل أيام واختيار تاريخ يعملان */
-.adm-date-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:stretch}
+.adm-date-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.adm-date-row>*{min-height:56px;height:100%;border-radius:16px;text-align:center}
 .adm-day-nav{min-height:52px;padding:0 12px;white-space:nowrap}
 .adm-date-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 8px;border:1.5px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--ink);text-align:center;cursor:pointer}
 .adm-date-center b{font-size:15.5px;line-height:1.35}
 .adm-date-center small{font-size:11.5px;color:var(--ink-2);direction:ltr}
 .adm-date-stats{min-height:52px;padding:0 12px;white-space:nowrap}
-.adm-date-sub{display:flex;gap:8px;align-items:center;margin-top:8px}
-.adm-date-sub .input{flex:1;min-width:0;height:44px!important;font-size:15px!important;text-align:center}
-.adm-date-sub .btn{min-height:44px;padding:0 16px;white-space:nowrap}
+.adm-date-sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:stretch;margin-top:8px}
+.adm-date-sub>*{min-height:48px;height:100%;border-radius:14px}
+.adm-date-sub .input{min-width:0;height:48px!important;font-size:15px!important;text-align:center}
+.adm-date-sub .btn{min-height:48px;padding:0 16px;white-space:nowrap}
 .adm-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
 .adm-weekdays button{min-height:46px;padding:5px 2px;border:1.5px solid var(--line-2);border-radius:13px;background:var(--surface);color:var(--ink);font-weight:700;font-size:12.5px;line-height:1.3}
 .adm-weekdays button small{display:block;font-size:10.5px;color:var(--ink-2);font-weight:600}
 .adm-weekdays button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .adm-weekdays button.on small{color:#fff}
 .adm-weekdays button:disabled{opacity:.35}
-@media(max-width:430px){.adm-date-row{grid-template-columns:auto minmax(0,1fr) auto}.adm-date-stats{grid-column:1/-1;min-height:44px}.adm-day-nav{padding:0 9px}}
+@media(max-width:430px){.adm-date-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.adm-date-stats{grid-column:1/-1;min-height:48px}.adm-day-nav{padding:0 6px;font-size:13px}}
 </style>
 
+<style id="br-3d-only">
+/* المعلومات المشفرة فقط: مظهر ثلاثي الأبعاد، وبقية الصفحات على وضعها */
+.card,.li,.adm-banner,.hero,.datebox,.seg,.adm-date-center,.adm-weekdays button{box-shadow:0 10px 22px rgba(0,0,0,.20),0 3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(0)}
+.btn,.gold-btn,.tabbar button{box-shadow:0 6px 14px rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .12s,box-shadow .12s}
+.btn:active,.gold-btn:active,.li:active,.adm-weekdays button:active{transform:translateY(3px);box-shadow:0 2px 6px rgba(0,0,0,.20),0 0 0 rgba(0,0,0,0),inset 0 1px 0 rgba(255,255,255,.3)}
+.adm-banner,.hero{background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(0,0,0,.16))}
+.avatar,.lic{box-shadow:0 4px 9px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+</style>
 </head>
 <body>
 <div class="splash" id="splash"></div>
@@ -4658,9 +4668,18 @@ function startAutoApprovals() {
   setTimeout(checkAutoApprovals, 2500);
   autoApproveTimer = setInterval(checkAutoApprovals, 30000);
 }
+let showDoneReq = false;
+function completedList() {
+  const out = [];
+  Object.keys(st.logs).forEach((sid) => {
+    if (!st.students[sid]) return;
+    Object.keys(st.logs[sid] || {}).forEach((dk) => { const e = st.logs[sid][dk]; if (e && e.status === 'approved' && e.requestedAt) out.push({ sid, dk, e }); });
+  });
+  return out.sort((a, b) => (b.e.approvedAt || b.e.requestedAt || 0) - (a.e.approvedAt || a.e.requestedAt || 0)).slice(0, 60);
+}
 function renderRequests() {
   const v = $('#v-requests'); if (!v) return;
-  const list = pendingList(), sp = staffPending();
+  const list = pendingList(), sp = staffPending(), done = completedList();
   v.innerHTML = `${S.portalHead('الطلبات', `${list.length + sp.length} طلباً بانتظار القرار`)}
     <div class="sec"><h3>طلبات الطاقم</h3><span class="small faint">${sp.length}</span></div>
     ${!sp.length ? `<div class="card rise"><div class="empty"><h4>لا توجد طلبات طاقم معلّقة</h4><p>ستظهر هنا طلبات انضمام الطاقم</p></div></div>`
@@ -4678,8 +4697,13 @@ function renderRequests() {
           <div class="small muted" style="margin-top:4px">إن لم يُقبل أو يُرفض يُقبل تلقائيًا بعد ${autoMin} ${autoMin >= 11 ? 'دقيقة' : 'دقائق'} من وقت الطلب</div>
           <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost sm grow tap" data-rej="${r.sid}|${r.dk}">رفض</button><button class="btn lime sm grow tap" data-app="${r.sid}|${r.dk}">${ic.check} اعتماد</button></div>
         </div>`;
-      }).join('')}`;
+      }).join('')}
+    <div class="sec" style="margin-top:18px"><h3>المهام المكتملة</h3><span class="small faint">${done.length}</span></div>
+    <button type="button" class="btn ghost block tap" data-done-toggle aria-expanded="${showDoneReq}">${showDoneReq ? 'إخفاء المهام المكتملة' : 'عرض المهام المكتملة'}</button>
+    ${showDoneReq ? (!done.length ? `<div class="card rise" style="margin-top:10px"><div class="empty"><h4>لا توجد مهام مكتملة بعد</h4></div></div>`
+      : `<div class="list" style="margin-top:10px">${done.map((r) => { const s = st.students[r.sid], d = S.fromKey(r.dk); return `<div class="li"><span class="lic">${ic.check}</span><div class="grow"><div class="t" style="font-size:14.5px">${esc(s.name)}</div><div class="s">${S.DAYS[S.dayIdx(d)]} · ${S.hijri(d)} · ${r.e.hifz && r.e.hifz.n ? 'الحفظ: ' + S.hifzText(r.e) : 'بدون حفظ جديد'} · المراجعة: ${S.revText(r.e.rev)}</div></div><span class="badge ok">${r.e.approvedAuto ? 'قُبل تلقائيًا' : 'قُبل يدويًا'}</span></div>`; }).join('')}</div>`) : ''}`;
   v.onclick = async (e) => {
+    if (e.target.closest('[data-done-toggle]')) { showDoneReq = !showDoneReq; renderRequests(); return; }
     const so = e.target.closest('[data-staff-ok]'), sn = e.target.closest('[data-staff-no]');
     if (so || sn) {
       const [role, nk] = ((so || sn).dataset.staffOk || (so || sn).dataset.staffNo).split('|');
@@ -4963,12 +4987,21 @@ function dayEditSheet(sid, s, dk, old, done) {
   if (d) d.onclick = async () => { if (!(await S.confirm({ title: 'حذف اليوم', msg: 'سيُحذف سجل هذا اليوم لهذا الطالب.', ok: 'حذف' }))) return; const up = {}; up[`logs/${sid}/${dk}`] = null; up[`daily/${dk}/${sid}`] = null; try { await S.commit(S.setPaths(up)); S.toast('تم الحذف'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
 }
 
+/* التعبئة عن طالب آخر: اختيار طالب ثم فتح بوابته باسمه */
+function fillAsSheet() {
+  const sh = S.sheet({ title: 'التعبئة عن طالب آخر', full: true, html: `<p class="muted small" style="margin-top:0">اضغط اسم الطالب، فتفتح صفحته كأنك داخل باسمه بالضبط، وتعبّئ وترسل عنه.</p><div class="list">${ids().map((id, i) => S.studentRowHTML(id, st.students[id], '', i)).join('')}</div>` });
+  sh.body.onclick = (e) => { const r = e.target.closest('[data-sid]'); if (!r) return;
+    try { sessionStorage.setItem('fillAs', r.dataset.sid); sessionStorage.setItem('fillReturn', location.pathname.split('/').pop()); } catch (err) {}
+    location.href = 'student.html';
+  };
+}
 /* ---------- الإعدادات ---------- */
 function renderSettings() {
   const v = $('#v-settings'); if (!v) return;
   v.innerHTML = `${S.portalHead('الإعدادات', S.CONFIG.ORG)}
     <div class="sec rise" style="--i:2"><h3>الطاقم</h3></div>
     <div class="list rise" style="--i:2">
+      <button class="li tap" data-a="fillas"><span class="lic">${ic.users}</span><span class="grow"><span class="t">التعبئة عن طالب آخر</span><br><span class="s">ادخل صفحة الطالب وعبّئ وأرسل باسمه</span></span></button>
       <button class="li tap" data-a="staff"><span class="lic">${ic.users}</span><span class="grow t">حسابات الطاقم وطلبات الانضمام وكلمات المرور</span></button>
     </div>
     <div class="sec rise" style="--i:3"><h3>التصنيفات والمجموعات</h3></div>
@@ -5003,7 +5036,8 @@ function renderSettings() {
   v.onclick = async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'pin') pinSheet(); else if (a === 'passes') passCenter(); else if (a === 'nopass') toggleFlag('noPass'); else if (a === 'regclosed') toggleFlag('regClosed'); else if (a === 'tidy2') tidyData(); else if (a === 'staff') S.staffAccountSheet();
+    if (a === 'pin') pinSheet(); else if (a === 'passes') passCenter(); else if (a === 'nopass') toggleFlag('noPass'); else if (a === 'regclosed') toggleFlag('regClosed'); else if (a === 'tidy2') tidyData(); else if (a === 'fillas') fillAsSheet();
+    else if (a === 'staff') S.staffAccountSheet();
     else if (a === 'prog') S.programSheet();
     else if (a === 'about') S.staffAbout();
     else if (a === 'pdfup') S.progPdfAdmin();
