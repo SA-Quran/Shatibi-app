@@ -2344,6 +2344,48 @@ S.commit = (promise) => {
     S.sleep(8000).then(() => ({ queued: true }))
   ]);
 };
+/* طلبات التعويض: يقبلها المشرف يدويًا، وإن لم يُبتّ فيها قُبلت تلقائيًا بعد مدة غير ثابتة
+   (٥ أو ٦ أو ٧ أو ١٠ أو ١١ أو ٣٠ دقيقة من وقت الطلب، تختلف من طلب لآخر وثابتة للطلب نفسه) */
+S.AUTO_APPROVE_MINUTES = [5, 6, 7, 10, 11, 30];
+S.autoApproveMinutes = (sid, dk, e) => {
+  const seed = String(sid) + '|' + String(dk) + '|' + String((e && (e.requestedAt || e.at)) || '');
+  let h = 0; for (let i = 0; i < seed.length; i++) h = ((h * 31) + seed.charCodeAt(i)) >>> 0;
+  return S.AUTO_APPROVE_MINUTES[h % S.AUTO_APPROVE_MINUTES.length];
+};
+S.autoApproveDueAt = (sid, dk, e) => {
+  const at = Number(e && (e.requestedAt || e.at)) || 0;
+  return at ? at + S.autoApproveMinutes(sid, dk, e) * 60000 : null;
+};
+// بناء تحديث اعتماد طلب تعويض واحد، منقّى من أي قيمة undefined (Firebase يرفض التحديث كله إن وجدت)
+S.approvePendingUpdate = (sid, dk, e, logs, student, auto, now) => {
+  if (!sid || !dk || !e || e.status !== 'pending') return null;
+  const at = now || Date.now(), up = {};
+  up[`logs/${sid}/${dk}/status`] = 'approved';
+  up[`logs/${sid}/${dk}/approvedAt`] = at;
+  if (auto) up[`logs/${sid}/${dk}/approvedAuto`] = true;
+  // اعتماد يوم منسي أقدم من آخر يوم في الورقة لا يُرجع موضع الوقوف ولا حالة التثبيت
+  const latestDay = !Object.keys(logs || {}).some((x) => x > dk && logs[x] && (logs[x].status === 'ok' || logs[x].status === 'approved' || logs[x].status === 'pending'));
+  const stop = Number(e.stop) || 0;
+  if (latestDay && stop >= 1 && stop <= 604) up[`students/${sid}/position`] = { page: stop, surah: S.surahOfPage ? S.surahOfPage(stop) : '', at };
+  if (latestDay && e.thabit && Array.isArray(e.thabit.queueAfter)) {
+    const cur = (student && student.thabit) || {};
+    const th = { ...cur, queue: e.thabit.queueAfter.filter((p) => Number.isFinite(Number(p))).map(Number).slice(-82), updatedAt: at };
+    const days = e.thabit.daysAfter != null ? e.thabit.daysAfter : cur.days; if (days != null) th.days = days;
+    const cursor = e.thabit.cursorAfter != null ? e.thabit.cursorAfter : cur.cursor; if (cursor != null) th.cursor = cursor;
+    Object.keys(th).forEach((k) => { if (th[k] === undefined) delete th[k]; });
+    up[`students/${sid}/thabit`] = th;
+  }
+  return up;
+};
+S._approvingPending = S._approvingPending || new Set();
+S.approvePending = async (sid, dk, e, logs, student, auto) => {
+  const key = sid + '|' + dk;
+  if (S._approvingPending.has(key)) return null;
+  const up = S.approvePendingUpdate(sid, dk, e, logs, student, auto);
+  if (!up) return null;
+  S._approvingPending.add(key);
+  try { return await S.commit(S.ref().update(up)); } finally { S._approvingPending.delete(key); }
+};
 // قراءة مرة واحدة مع مهلة (للعمل دون اتصال)
 S.get = (path, ms = 9000) => Promise.race([
   S.ref(path).once('value').then((s) => s.val()),
@@ -4335,8 +4377,27 @@ async function boot() {
     await S.hideSplash(2000); renderAuth('login');
   }
 }
+
+/* قبول طلب التعويض تلقائيًا بعد مدته غير الثابتة إن لم يبتّ فيه المشرف */
+let autoApproveTimer = null, autoApproveBusy = false;
+async function checkAutoApproveMine() {
+  if (autoApproveBusy || !st.sid || !S.online) return;
+  autoApproveBusy = true;
+  try {
+    for (const dk of Object.keys(st.logs || {})) {
+      const e = st.logs[dk], due = S.autoApproveDueAt(st.sid, dk, e);
+      if (due && due <= Date.now()) { try { await S.approvePending(st.sid, dk, e, st.logs, st.me, true); } catch (err) {} }
+    }
+  } finally { autoApproveBusy = false; }
+}
+function startAutoApproveMine() {
+  if (autoApproveTimer) return;
+  setTimeout(checkAutoApproveMine, 2500);
+  autoApproveTimer = setInterval(checkAutoApproveMine, 30000);
+}
 function subscribe() {
   unsub();
+  startAutoApproveMine();
   const on = (path, fn) => { const r = S.ref(path); r.on('value', fn, (e) => S.toast(S.errMsg(e), 'bad', 5000)); st.subs.push(() => r.off('value', fn)); };
   flushOutbox();
   on('students/' + st.sid, (s) => {
