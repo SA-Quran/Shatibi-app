@@ -1853,7 +1853,34 @@ try {
   S.db = firebase.database();
   S.fbReady = true;
 } catch (e) { console.error('Firebase init', e); }
-S.ref = (p) => S.db.ref(p);
+// تنقية أي قيمة تُكتب في Firebase: حذف undefined وNaN وInfinity من العمق كله،
+// لأن Firebase يرفض التحديث كله إن وجدت قيمة واحدة منها ويظهر «حدث خطأ غير متوقع»
+S.cleanVal = (v) => {
+  if (v === undefined) return undefined;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+  if (Array.isArray(v)) return v.map(S.cleanVal).filter((x) => x !== undefined);
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { const c = S.cleanVal(v[k]); if (c !== undefined) o[k] = c; }); return o; }
+  return v;
+};
+const wrapRef = (r) => {
+  if (!r || r.__cleanWrapped) return r;
+  const oSet = r.set.bind(r), oUpd = r.update.bind(r), oPush = r.push.bind(r), oTx = r.transaction.bind(r);
+  r.set = (v, ...a) => { const c = S.cleanVal(v); return oSet(c === undefined ? null : c, ...a); };
+  r.update = (v, ...a) => oUpd(S.cleanVal(v) || {}, ...a);
+  r.push = (v, ...a) => wrapRef(v === undefined ? oPush() : oPush(S.cleanVal(v), ...a));
+  r.transaction = (fn, ...a) => oTx((cur) => { const nv = fn(cur); return nv === undefined ? undefined : S.cleanVal(nv); }, ...a);
+  r.__cleanWrapped = true;
+  return r;
+};
+S.ref = (p) => wrapRef(S.db.ref(p));
+// كتابة مسارات متعددة كلٌّ وحده على مستوى الابن، لا تحديث واحد على الجذر،
+// توافقًا مع قواعد Firebase التي تسمح بالكتابة على أبناء المسار فقط لا على جذره.
+// حالة الطلب وحذف إشعاره آخر ما يُكتب حتى يبقى الطلب معلّقًا إن فشل شيء قبلها
+S.setPaths = async (up) => {
+  const rank = (p) => (p.startsWith('adminNotes/') && p.split('/').length === 2 ? 2 : p.endsWith('/status') ? 1 : 0);
+  const entries = Object.entries(up || {}).filter(([, v]) => v !== undefined);
+  for (const r of [0, 1, 2]) await Promise.all(entries.filter(([p]) => rank(p) === r).map(([p, v]) => S.ref(p).set(v)));
+};
 S.ts = () => firebase.database.ServerValue.TIMESTAMP;
 
 // حالة الدخول المجهول: 'pending' | 'ok' | 'disabled' | 'failed' | 'skipped'
@@ -1961,7 +1988,8 @@ S.errMsg = (e) => {
   if (/network|offline|disconnect/i.test(c)) return 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وسيُعاد الإرسال تلقائياً.';
   if (/taken/.test(c)) return 'اسم المستخدم محجوز، اختر اسماً آخر.';
   if (/timeout/i.test(c)) return 'استغرق الخادم وقتاً طويلاً، حاول مرة أخرى.';
-  return 'حدث خطأ غير متوقع: ' + c.slice(0, 120);
+  if (/undefined|NaN|invalid.*path|contains.*invalid/i.test(c)) return 'قيمة غير صالحة في البيانات المرسلة: ' + c.slice(0, 200);
+  return 'حدث خطأ غير متوقع: ' + c.slice(0, 200);
 };
 
 /* ---------- الاتصال المباشر ---------- */
@@ -2022,7 +2050,7 @@ S.notesSheet = () => {
   };
   S._notesRedraw = draw; draw();
   const unread = Object.entries(S.NOTES.list || {}).filter(([, n]) => !n.read).map(([id]) => id);
-  if (unread.length) { const up = {}; unread.forEach((id) => (up['adminNotes/' + id + '/read'] = true)); S.ref().update(up).catch(() => {}); }
+  if (unread.length) { const up = {}; unread.forEach((id) => (up['adminNotes/' + id + '/read'] = true)); S.setPaths(up).catch(() => {}); }
   sh.body.onclick = async (e) => {
     const jok = e.target.closest('[data-jok]'), jno = e.target.closest('[data-jno]');
     if (jok || jno) {
@@ -2039,25 +2067,25 @@ S.notesSheet = () => {
       if (nt.type === 'rng') {
         try { const rq = await S.get('students/' + nt.sid + '/rangeReq/' + nt.kind, 12000), up = {}; up['students/' + nt.sid + '/rangeReq/' + nt.kind] = null; up['adminNotes/' + id] = null;
           if (ok && rq) { if (nt.kind === 'memo') up['students/' + nt.sid + '/baseMemo'] = rq.pages || null; else { up['students/' + nt.sid + '/baseLink'] = rq.link || null; if (rq.revLink != null) up['students/' + nt.sid + '/revLink'] = rq.revLink; } }
-          await S.ref().update(up);
+          await S.setPaths(up);
           S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تعديل ' + (nt.kind === 'memo' ? 'المحفوظ السابق' : 'الربط العام') : 'لم تتم الموافقة على تعديل ' + (nt.kind === 'memo' ? 'المحفوظ السابق' : 'الربط العام'), role: 'admin', by: 'المشرف' }).catch(() => {}); S.toast(ok ? 'تمت الموافقة' : 'تم الرفض'); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
         return;
       }
       if (nt.type === 'hdir') {
-        try { const up = {}; up['students/' + nt.sid + '/hifzDirReq'] = null; if (ok) up['students/' + nt.sid + '/hifzDir'] = nt.to; up['adminNotes/' + id] = null; await S.ref().update(up);
+        try { const up = {}; up['students/' + nt.sid + '/hifzDirReq'] = null; if (ok) up['students/' + nt.sid + '/hifzDir'] = nt.to; up['adminNotes/' + id] = null; await S.setPaths(up);
           S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تغيير مسار الحفظ' : 'لم تتم الموافقة على تغيير مسار الحفظ', role: 'admin', by: 'المشرف' }).catch(() => {}); S.toast(ok ? 'تمت الموافقة' : 'تم الرفض'); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
         return;
       }
       try {
         const up = {}; up['students/' + nt.sid + '/trackReq'] = null; if (ok) up['students/' + nt.sid + '/track'] = nt.to; up['adminNotes/' + id] = null;
-        await S.ref().update(up);
+        await S.setPaths(up);
         S.sendMsg({ to: [nt.sid], text: ok ? 'تمت الموافقة على تغيير مسارك' : 'لم تتم الموافقة على تغيير مسارك', role: 'admin', by: 'المشرف' }).catch(() => {});
         S.toast(ok ? 'تمت الموافقة' : 'تم الرفض');
       } catch (er) { S.toast(S.errMsg(er), 'bad'); }
       return;
     }
     const d = e.target.closest('[data-ndel]'), c = e.target.closest('[data-nclear]');
-    try { if (d) await S.ref('adminNotes/' + d.dataset.ndel).remove(); if (c && (await S.confirm({ title: 'حذف كل الإشعارات', msg: 'ستُحذف جميع الإشعارات.', ok: 'حذف' }))) await S.ref('adminNotes').remove(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+    try { if (d) await S.ref('adminNotes/' + d.dataset.ndel).remove(); if (c && (await S.confirm({ title: 'حذف كل الإشعارات', msg: 'ستُحذف جميع الإشعارات.', ok: 'حذف' }))) await S.setPaths(Object.fromEntries(Object.keys(S.NOTES.list || {}).map((id) => ['adminNotes/' + id, null]))); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
   };
 };
 setTimeout(() => S.watchNotes(), 0);
@@ -2117,7 +2145,7 @@ S.approvePending = async (sid, dk, e, logs, student, auto) => {
   const up = S.approvePendingUpdate(sid, dk, e, logs, student, auto);
   if (!up) return null;
   S._approvingPending.add(key);
-  try { return await S.commit(S.ref().update(up)); } finally { S._approvingPending.delete(key); }
+  try { return await S.commit(S.setPaths(up)); } finally { S._approvingPending.delete(key); }
 };
 // قراءة مرة واحدة مع مهلة (للعمل دون اتصال)
 S.get = (path, ms = 9000) => Promise.race([
@@ -2707,7 +2735,7 @@ S.createStudent = async ({ name, username, password, page }) => {
 S.deleteStudent = async (sid, ukey) => {
   const up = {}; ['students', 'logs', 'exams', 'archive'].forEach((k) => (up[`${k}/${sid}`] = null));
   if (ukey) up['usernames/' + ukey] = null;
-  await S.ref().update(up);
+  await S.setPaths(up);
 };
 
 /* ---------- ورقة سجلات طالب (للمشرفين) ---------- */
@@ -3922,7 +3950,7 @@ S.cascadeDelete = async (sid, s) => {
   try { const d = (await S.get('daily', 20000)) || {}; Object.keys(d).forEach((dk) => { if (d[dk] && d[dk][sid] !== undefined) up[`daily/${dk}/${sid}`] = null; }); } catch (e) {}
   try { const a = (await S.get('attendance', 20000)) || {}; Object.keys(a).forEach((dk) => Object.keys(a[dk] || {}).forEach((p) => { if (a[dk][p] && a[dk][p][sid] !== undefined) up[`attendance/${dk}/${p}/${sid}`] = null; })); } catch (e) {}
   try { const u = (await S.get('usernames', 20000)) || {}; Object.keys(u).forEach((k) => { if (u[k] === sid) up['usernames/' + k] = null; }); } catch (e) {}
-  await S.ref().update(up);
+  await S.setPaths(up);
 };
 S.staffDelete = (sid, s) => S.cascadeDelete(sid, s);
 
@@ -4929,10 +4957,10 @@ function dayEditSheet(sid, s, dk, old, done) {
     const up = {}; up[`logs/${sid}/${dk}`] = ne; up[`daily/${dk}/${sid}`] = ne.status === 'ok' ? { name: s.name, at: Date.now() } : null;
     const latestDay = !Object.keys((st.logs || {})[sid] || {}).some((x) => x > dk && st.logs[sid][x] && (S.isCounted(st.logs[sid][x]) || st.logs[sid][x].status === 'pending'));
     if (ne.status === 'ok' && ne.stop && latestDay) up[`students/${sid}/position`] = { page: ne.stop, surah: S.surahOfPage(ne.stop), at: Date.now() }; // تعديل/تعبئة يوم منسي أقدم لا تُرجع موضع الوقوف عن آخر يوم في الورقة
-    try { await S.commit(S.ref().update(up)); S.toast('تم حفظ الإحصاء'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
+    try { await S.commit(S.setPaths(up)); S.toast('تم حفظ الإحصاء'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); }
   };
   const d = sh.body.querySelector('#deD');
-  if (d) d.onclick = async () => { if (!(await S.confirm({ title: 'حذف اليوم', msg: 'سيُحذف سجل هذا اليوم لهذا الطالب.', ok: 'حذف' }))) return; const up = {}; up[`logs/${sid}/${dk}`] = null; up[`daily/${dk}/${sid}`] = null; try { await S.commit(S.ref().update(up)); S.toast('تم الحذف'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
+  if (d) d.onclick = async () => { if (!(await S.confirm({ title: 'حذف اليوم', msg: 'سيُحذف سجل هذا اليوم لهذا الطالب.', ok: 'حذف' }))) return; const up = {}; up[`logs/${sid}/${dk}`] = null; up[`daily/${dk}/${sid}`] = null; try { await S.commit(S.setPaths(up)); S.toast('تم الحذف'); sh.close(); done && done(); } catch (er) { S.toast(S.errMsg(er), 'bad'); } };
 }
 
 /* ---------- الإعدادات ---------- */
@@ -5139,13 +5167,13 @@ async function browse(path) {
     const x = e.target.closest('[data-x]'); if (!x) return;
     if (x.dataset.x === 'edit') {
       const s2 = S.sheet({ title: 'تعديل ' + path, full: true, html: `<textarea class="input" id="jV" dir="ltr" style="height:55vh;font-family:monospace;font-size:12.5px;padding:12px">${esc(jtxt(val))}</textarea><div class="form-err" id="jE"></div><button class="btn lime block tap" id="jG" style="margin-top:12px">حفظ</button>` });
-      S.$('#jG', s2.el).onclick = async () => { let nv; try { nv = JSON.parse(S.$('#jV', s2.el).value); } catch (er) { S.$('#jE', s2.el).textContent = 'JSON غير صالح'; return; } try { await S.commit(S.ref(path).set(nv)); s2.close(); S.toast('تم الحفظ'); draw(); } catch (er) { S.$('#jE', s2.el).textContent = S.errMsg(er); } };
+      S.$('#jG', s2.el).onclick = async () => { let nv; try { nv = JSON.parse(S.$('#jV', s2.el).value); } catch (er) { S.$('#jE', s2.el).textContent = 'JSON غير صالح'; return; } try { if (!path.includes('/') && nv && typeof nv === 'object') { const up = {}; Object.keys(val || {}).forEach((ck) => { if (!(ck in nv)) up[path + '/' + ck] = null; }); Object.entries(nv).forEach(([ck, cv]) => (up[path + '/' + ck] = cv)); await S.commit(S.setPaths(up)); } else await S.commit(S.ref(path).set(nv)); s2.close(); S.toast('تم الحفظ'); draw(); } catch (er) { S.$('#jE', s2.el).textContent = S.errMsg(er); } };
     } else if (x.dataset.x === 'add') {
       const s2 = S.sheet({ title: 'إضافة مفتاح', html: `<input class="input" id="aK" dir="ltr" placeholder="المفتاح"><textarea class="input" id="aV" dir="ltr" style="height:120px;margin-top:10px;padding:12px" placeholder='القيمة بصيغة JSON، مثل "نص" أو 5 أو {"a":1}'></textarea><div class="form-err" id="aE"></div><button class="btn lime block tap" id="aG" style="margin-top:12px">إضافة</button>` });
       S.$('#aG', s2.el).onclick = async () => { const key = S.$('#aK', s2.el).value.trim(); let nv; try { nv = JSON.parse(S.$('#aV', s2.el).value); } catch (er) { S.$('#aE', s2.el).textContent = 'القيمة ليست JSON صالحاً'; return; } if (!key) { S.$('#aE', s2.el).textContent = 'اكتب المفتاح'; return; } try { await S.commit(S.ref(path + '/' + key).set(nv)); s2.close(); S.toast('تمت الإضافة'); draw(); } catch (er) { S.$('#aE', s2.el).textContent = S.errMsg(er); } };
     } else if (x.dataset.x === 'del') {
       if (!(await S.confirm({ title: 'حذف ' + path, msg: 'سيُحذف هذا المسار وكل ما تحته نهائياً.', ok: 'حذف' }))) return;
-      try { await S.commit(S.ref(path).remove()); S.toast('تم الحذف'); draw(); } catch (er) { S.toast(S.errMsg(er), 'bad', 5000); }
+      try { if (!path.includes('/') && val && typeof val === 'object') await S.commit(S.setPaths(Object.fromEntries(Object.keys(val).map((ck) => [path + '/' + ck, null])))); else await S.commit(S.ref(path).remove()); S.toast('تم الحذف'); draw(); } catch (er) { S.toast(S.errMsg(er), 'bad', 5000); }
     }
   };
 }
@@ -5159,7 +5187,7 @@ function rawImport() {
     const f = inp.files[0]; if (!f) return;
     let data; try { data = JSON.parse(await f.text()); } catch (e) { return S.toast('ملف غير صالح', 'bad'); }
     if (!(await S.confirm({ title: 'استعادة من ملف', msg: 'ستُستبدل بيانات الأقسام الموجودة في الملف. هل تتابع؟', ok: 'استعادة' }))) return;
-    try { for (const [k, v] of Object.entries(data)) if (v != null && RAW_NODES.some(([n]) => n === k) && k !== 'names') await S.ref(k).set(v); if (data.names) { await S.ref('names').update(data.names); } S.toast('تمت الاستعادة'); } catch (e) { S.toast(S.errMsg(e), 'bad', 6000); }
+    try { for (const [k, v] of Object.entries(data)) if (v != null && typeof v === 'object' && RAW_NODES.some(([n]) => n === k)) { const cur = (await S.get(k, 20000)) || {}, up = {}; Object.keys(cur).forEach((ck) => { if (!(ck in v)) up[k + '/' + ck] = null; }); Object.entries(v).forEach(([ck, cv]) => (up[k + '/' + ck] = cv)); await S.setPaths(up); } S.toast('تمت الاستعادة'); } catch (e) { S.toast(S.errMsg(e), 'bad', 6000); }
   };
   inp.click();
 }
@@ -5308,7 +5336,7 @@ async function tidyData() {
       <div class="list">${sizes.map(([l, x]) => `<div class="li"><span class="grow t">${esc(l)}</span><span class="s" dir="ltr">${kb(x)}</span></div>`).join('')}</div>
       <div class="card flat" style="margin-top:14px;padding:12px"><b>${n}</b> عنصر قابل للحذف: بيانات طلاب محذوفين، وحضور أقدم من 90 يوماً.</div>
       <button class="btn danger solid block tap" id="tdGo" style="margin-top:14px" ${n ? '' : 'disabled'}>حذف الآن</button>`;
-    sh.body.querySelector('#tdGo').onclick = async (e) => { e.target.classList.add('loading'); try { await S.ref().update(up); sh.close(); S.toast('تم التنظيف'); } catch (er) { e.target.classList.remove('loading'); S.toast(S.errMsg(er), 'bad', 5000); } };
+    sh.body.querySelector('#tdGo').onclick = async (e) => { e.target.classList.add('loading'); try { await S.setPaths(up); sh.close(); S.toast('تم التنظيف'); } catch (er) { e.target.classList.remove('loading'); S.toast(S.errMsg(er), 'bad', 5000); } };
   } catch (er) { sh.body.innerHTML = '<p class="muted">' + esc(S.errMsg(er)) + '</p>'; }
 }
 
@@ -5402,7 +5430,7 @@ async function wipeData(all) {
     e.target.classList.add('loading');
     try {
       const nodes = all ? ['students', 'logs', 'daily', 'exams', 'six', 'comments', 'archive', 'notices', 'attendance', 'usernames'] : ['logs', 'daily', 'exams', 'six', 'comments', 'archive', 'attendance'];
-      for (const k of nodes) await S.ref(k).remove();
+      for (const k of nodes) { const cur = (await S.get(k, 20000)) || {}; await S.setPaths(Object.fromEntries(Object.keys(cur).map((ck) => [k + '/' + ck, null]))); }
       if (all) { const nm = (await S.get('names')) || {}; const u = {}; Object.keys(nm).forEach((k) => (u[k] = null)); if (Object.keys(u).length) await S.ref('names').update(u); }
       sh.close(); S.toast('تم الحذف');
     } catch (er) { e.target.classList.remove('loading'); S.toast(S.errMsg(er), 'bad', 5000); }
