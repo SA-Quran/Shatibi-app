@@ -2036,6 +2036,48 @@ S.commit = (promise) => {
     S.sleep(8000).then(() => ({ queued: true }))
   ]);
 };
+/* طلبات التعويض: يقبلها المشرف يدويًا، وإن لم يُبتّ فيها قُبلت تلقائيًا بعد مدة غير ثابتة
+   (٥ أو ٦ أو ٧ أو ١٠ أو ١١ أو ٣٠ دقيقة من وقت الطلب، تختلف من طلب لآخر وثابتة للطلب نفسه) */
+S.AUTO_APPROVE_MINUTES = [5, 6, 7, 10, 11, 30];
+S.autoApproveMinutes = (sid, dk, e) => {
+  const seed = String(sid) + '|' + String(dk) + '|' + String((e && (e.requestedAt || e.at)) || '');
+  let h = 0; for (let i = 0; i < seed.length; i++) h = ((h * 31) + seed.charCodeAt(i)) >>> 0;
+  return S.AUTO_APPROVE_MINUTES[h % S.AUTO_APPROVE_MINUTES.length];
+};
+S.autoApproveDueAt = (sid, dk, e) => {
+  const at = Number(e && (e.requestedAt || e.at)) || 0;
+  return at ? at + S.autoApproveMinutes(sid, dk, e) * 60000 : null;
+};
+// بناء تحديث اعتماد طلب تعويض واحد، منقّى من أي قيمة undefined (Firebase يرفض التحديث كله إن وجدت)
+S.approvePendingUpdate = (sid, dk, e, logs, student, auto, now) => {
+  if (!sid || !dk || !e || e.status !== 'pending') return null;
+  const at = now || Date.now(), up = {};
+  up[`logs/${sid}/${dk}/status`] = 'approved';
+  up[`logs/${sid}/${dk}/approvedAt`] = at;
+  if (auto) up[`logs/${sid}/${dk}/approvedAuto`] = true;
+  // اعتماد يوم منسي أقدم من آخر يوم في الورقة لا يُرجع موضع الوقوف ولا حالة التثبيت
+  const latestDay = !Object.keys(logs || {}).some((x) => x > dk && logs[x] && (logs[x].status === 'ok' || logs[x].status === 'approved' || logs[x].status === 'pending'));
+  const stop = Number(e.stop) || 0;
+  if (latestDay && stop >= 1 && stop <= 604) up[`students/${sid}/position`] = { page: stop, surah: S.surahOfPage ? S.surahOfPage(stop) : '', at };
+  if (latestDay && e.thabit && Array.isArray(e.thabit.queueAfter)) {
+    const cur = (student && student.thabit) || {};
+    const th = { ...cur, queue: e.thabit.queueAfter.filter((p) => Number.isFinite(Number(p))).map(Number).slice(-82), updatedAt: at };
+    const days = e.thabit.daysAfter != null ? e.thabit.daysAfter : cur.days; if (days != null) th.days = days;
+    const cursor = e.thabit.cursorAfter != null ? e.thabit.cursorAfter : cur.cursor; if (cursor != null) th.cursor = cursor;
+    Object.keys(th).forEach((k) => { if (th[k] === undefined) delete th[k]; });
+    up[`students/${sid}/thabit`] = th;
+  }
+  return up;
+};
+S._approvingPending = S._approvingPending || new Set();
+S.approvePending = async (sid, dk, e, logs, student, auto) => {
+  const key = sid + '|' + dk;
+  if (S._approvingPending.has(key)) return null;
+  const up = S.approvePendingUpdate(sid, dk, e, logs, student, auto);
+  if (!up) return null;
+  S._approvingPending.add(key);
+  try { return await S.commit(S.ref().update(up)); } finally { S._approvingPending.delete(key); }
+};
 // قراءة مرة واحدة مع مهلة (للعمل دون اتصال)
 S.get = (path, ms = 9000) => Promise.race([
   S.ref(path).once('value').then((s) => s.val()),
@@ -3883,7 +3925,7 @@ S.attText = (r) => {
 };
 
 /* ===== الكشف الأسبوعي للحضور: كل الأسماء وكل الفترات، نحو 15 طالباً في الورقة ===== */
-S.ATT_SYM = { p: [null, '#127a4b'], l: ['متأخر', '#b7791f'], a: ['غائب', '#c0392b'], x: ['غائب|بعذر', '#c0392b'], e: ['مستأذن', '#7a4fb3'], s: ['مريض', '#2b6cb0'], o: ['آخر', '#555555'] };
+S.ATT_SYM = { p: [null, '#127a4b'], l: ['متأخر', '#b7791f'], a: ['غائب', '#c0392b'], x: ['مستأذن', '#7a4fb3'], e: ['مستأذن', '#7a4fb3'], s: ['مريض', '#2b6cb0'], o: ['آخر', '#555555'] };
 S.ATT_PER_PAGE = 15;
 S.weeklyAttData = async (wk) => {
   const dates = S.weekDates(wk), out = {};
@@ -3907,13 +3949,13 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
   txt(`من ${S.DAYS[0]} ${S.hijri(ds[0], false)} إلى ${S.DAYS[6]} ${S.hijri(ds[6])}`, 50, 48, F(600, 24), '#fff', 'left');
   txt(`الصفحة ${pages > 1 ? (pageNo + 1) + ' من ' + pages : '1'} · عدد الطلاب ${ids.length}`, 50, 92, F(500, 20), '#d9ebe4', 'left');
   // الأعمدة من اليمين
-  const M = 40, nW = 52, nameW = 420, cw = 70, tw = 90, pw = 0, x0 = W - M;
+  const M = 40, nW = 52, nameW = 420, cw = 70, tw = 66, pw = 0, x0 = W - M;
   const xNo = x0 - nW, xName = xNo - nameW;
   const dayX = (i) => xName - (i + 1) * cw * 2; // يسار عمود اسم الطالب
   const top = 150, hH1 = 56, hH2 = 40, rh = 58;
   const colRight = x0; let y = top;
   // رأس الجدول
-  c.fillStyle = GREEN; c.fillRect(xName - 14 * cw - 2 * tw - pw, y, x0 - (xName - 14 * cw - 2 * tw - pw), hH1 + hH2);
+  c.fillStyle = GREEN; c.fillRect(xName - 14 * cw - 3 * tw - pw, y, x0 - (xName - 14 * cw - 3 * tw - pw), hH1 + hH2);
   txt('م', x0 - nW / 2, y + (hH1 + hH2) / 2, F(700, 22), '#fff');
   txt('اسم الطالب', xNo - nameW / 2, y + (hH1 + hH2) / 2, F(700, 24), '#fff');
   ds.forEach((d, i) => {
@@ -3923,38 +3965,38 @@ S.weeklyAttCanvas = (wk, students, data, pageNo) => {
     c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(xr - cw * 2, y, 1.5, hH1 + hH2);
   });
   const tx0 = xName - 14 * cw;
-  [['حاضر', 0], ['غائب', 1]].forEach(([t, i]) => { txt(t, tx0 - i * tw - tw / 2, y + (hH1 + hH2) / 2, F(700, 20), '#f3dfa0'); });
+  [['حاضر', 0], ['غائب', 1], ['مستأذن', 2]].forEach(([t, i]) => { txt(t, tx0 - i * tw - tw / 2, y + (hH1 + hH2) / 2, F(700, 17), '#f3dfa0'); });
   y += hH1 + hH2;
-  const left = tx0 - 2 * tw - pw;
+  const left = tx0 - 3 * tw - pw;
   list.forEach((id, r) => {
     const yy = y + r * rh;
     c.fillStyle = r % 2 ? '#e9f1ed' : '#fff'; c.fillRect(left, yy, x0 - left, rh); c.fillStyle = '#f6efd9'; c.fillRect(xNo - nameW, yy + 1, nameW, rh - 2);
     txt(pageNo * S.ATT_PER_PAGE + r + 1, x0 - nW / 2, yy + rh / 2, F(600, 20), '#5b6b66');
     let nm = String(students[id].name), fs = 30; c.font = F(800, fs); while (c.measureText(nm).width > nameW - 24 && fs > 16) { fs--; c.font = F(800, fs); }
     txt(nm, xNo - 12, yy + rh / 2, F(800, fs), '#000000', 'right');
-    let P = 0, A = 0;
+    let P = 0, A = 0, E = 0;
     ds.forEach((d, i) => {
       const rec = data[S.dkey(d)] || {};
       ['asr', 'maghrib'].forEach((per, j) => {
         const r0 = rec[per] && rec[per][id], cx = xName - i * cw * 2 - cw / 2 - j * cw;
         if (!r0) { txt('·', cx, yy + rh / 2, F(500, 20), '#b5c0bb'); return; }
-        const okP = r0.s === 'p' || r0.s === 'l', sy = okP ? S.ATT_SYM.p : S.ATT_SYM.a, cy = yy + rh / 2;
+        const okP = r0.s === 'p' || r0.s === 'l', sy = okP ? S.ATT_SYM.p : (S.ATT_SYM[r0.s] || S.ATT_SYM.a), cy = yy + rh / 2;
         if (okP) { c.fillStyle = '#e3f4ea'; c.beginPath(); c.arc(cx, cy, 17, 0, 7); c.fill(); c.strokeStyle = sy[1]; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - 8, cy + 1); c.lineTo(cx - 2, cy + 8); c.lineTo(cx + 9, cy - 7); c.stroke(); }
         else { const ln = sy[0].split('|'); c.fillStyle = sy[1] + '14'; c.fillRect(cx - cw / 2 + 5, yy + 6, cw - 10, rh - 12); ln.forEach((t, q) => txt(t, cx, cy + (q - (ln.length - 1) / 2) * 20, F(700, 17), sy[1])); }
-        if (okP) P++; else A++;
+        if (okP) P++; else if (r0.s === 'e' || r0.s === 'x') E++; else A++; // المستأذن والغائب بعذر لا يُحسبان غيابًا
       });
     });
-    [P, A].forEach((n, i) => txt(n, tx0 - i * tw - tw / 2, yy + rh / 2, F(800, 24), i === 1 && n ? '#c0392b' : GREEN));
+    [P, A, E].forEach((n, i) => txt(n, tx0 - i * tw - tw / 2, yy + rh / 2, F(800, 24), i === 1 && n ? '#c0392b' : i === 2 && n ? '#7a4fb3' : GREEN));
   });
   // الخطوط
   c.strokeStyle = '#4d635c'; c.lineWidth = 2;
   const bot = y + S.ATT_PER_PAGE * rh;
   for (let r = 0; r <= S.ATT_PER_PAGE; r++) { c.beginPath(); c.moveTo(left, y + r * rh); c.lineTo(x0, y + r * rh); c.stroke(); }
-  [x0, xNo, xName, tx0, tx0 - tw, left].forEach((x) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); });
+  [x0, xNo, xName, tx0, tx0 - tw, tx0 - 2 * tw, left].forEach((x) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); });
   for (let i = 1; i <= 7; i++) { const x = xName - i * cw * 2; c.strokeStyle = i === 7 ? LINE : '#9fb0aa'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
   c.strokeStyle = '#e1e8e5'; for (let i = 0; i < 7; i++) { const x = xName - i * cw * 2 - cw; c.beginPath(); c.moveTo(x, y); c.lineTo(x, bot); c.stroke(); }
   // مفتاح الرموز
-  txt('دائرة خضراء بعلامة صح: حاضر   ·   غائب   ·   نقطة: لم يُسجَّل', W / 2, H - 34, F(600, 19), '#44544f');
+  txt('دائرة خضراء بعلامة صح: حاضر   ·   مستأذن: مستأذن أو غائب بعذر   ·   غائب   ·   نقطة: لم يُسجَّل', W / 2, H - 34, F(600, 19), '#44544f');
   txt('تم إصدار الكشف من تطبيق ' + (document.title.split('·')[0].trim()), W / 2, H - 12, F(500, 15), '#8a9a95');
   return cv;
 };
@@ -3963,7 +4005,7 @@ S.weeklyAttSheet = ({ students }) => {
   let wk = S.weekKey(new Date()), urls = [], token = 0;
   const sh = S.sheet({ title: 'الكشف الأسبوعي للحضور', full: true, html: `<div class="rs-weeknav"><button class="icon-btn tap" data-w="-1">${S.ic.chevR}</button><div class="grow center"><div style="font-weight:700" id="wkT"></div><div class="tiny faint" id="wkS"></div></div><button class="icon-btn tap" data-w="1">${S.ic.chevL}</button></div>
     <button class="btn ghost block tap" data-det style="margin-top:10px">المتأخرون والغائبون اليوم (واتساب والأعذار)</button>
-    <div class="card flat" style="padding:12px 14px;margin:12px 0 0;line-height:1.9"><div style="font-weight:800;margin-bottom:4px">طريقة قراءة الكشف</div><div class="small">✔ دائرة خضراء بعلامة صح: <b>حاضر</b></div><div class="small">كلمة <b>غائب</b>: لم يحضر</div><div class="small">نقطة صغيرة: لم يُسجَّل بعد</div><div class="small muted">الأسماء مرتبة حسب التصنيفات، 15 طالباً في كل صفحة</div></div><button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
+    <div class="card flat" style="padding:12px 14px;margin:12px 0 0;line-height:1.9"><div style="font-weight:800;margin-bottom:4px">طريقة قراءة الكشف</div><div class="small">✔ دائرة خضراء بعلامة صح: <b>حاضر</b></div><div class="small">كلمة <b>مستأذن</b>: مستأذن أو غائب بعذر</div><div class="small">كلمة <b>غائب</b>: لم يحضر</div><div class="small">نقطة صغيرة: لم يُسجَّل بعد</div><div class="small muted">الأسماء مرتبة حسب التصنيفات، 15 طالباً في كل صفحة</div></div><button class="btn primary block tap" id="wkPdf" style="margin:12px 0">${S.ic.pdf} تحميل الكشف PDF</button><div id="wkPrev"><div class="skel" style="height:200px"></div></div>` });
   const prev = sh.body.querySelector('#wkPrev'), btn = sh.body.querySelector('#wkPdf');
   const load = async () => {
     const my = ++token, ds = S.weekDates(wk);
